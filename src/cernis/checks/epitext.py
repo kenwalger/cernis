@@ -20,6 +20,13 @@ each distinct URL once):
   canonical, is a defect; ``EQUIVALENT`` is a fact naming each normalization
   that mattered. Both findings take the copy's URL as their subject, so an
   original with several copies still gives every finding its own key.
+  Version 2 (Session 8), the same-article rule: when a side's answer rests on
+  a redirect (``EQUIVALENT`` by redirect, or, for the copy, a declared
+  original that itself redirected), the copy's title is compared with the
+  title of the page the redirect lands on (:func:`title_key`). The same
+  title keeps today's answer; a different one is a defect; a missing one
+  leaves the question ``AMBIGUOUS``. This is a pair-check rule:
+  :func:`cernis.urls.compare_urls` is unchanged for every other check.
 
 A resource Cernis did not get an answer about is ``NOT_DETERMINABLE``, with
 the same reason codes as an unread page (:mod:`cernis.checks.outcomes`):
@@ -44,13 +51,28 @@ from cernis.checks.registry import check
 from cernis.fetch import FetchResult
 from cernis.model import Actor, ErrorKind, Evidence, Finding, ReasonCode, Receipt, Status
 from cernis.parse.extractors import Article, SiteType
-from cernis.parse.html import ParsedPage
-from cernis.urls import UrlMatch, compare_urls, is_absolute_http_url, normalize_url
+from cernis.parse.html import ParsedPage, normalize_text
+from cernis.urls import (
+    UrlComparison,
+    UrlMatch,
+    compare_urls,
+    is_absolute_http_url,
+    normalize_url,
+)
 
 NewId = Callable[[], str]
 """Returns the next finding id in the run."""
 
 _DEV_PLATFORM_EPI = frozenset({"epi.robots.access"})
+
+PLATFORM_TITLE_SUFFIXES: tuple[str, ...] = (" - DEV Community",)
+"""Suffixes a platform adds to every page's ``<title>``, removed before two
+titles are compared by the same-article rule (Session 8). A fixed list, so
+nothing is guessed about a site's own title format."""
+
+LANDING = "the page the redirect lands on"
+"""How pair evidence names the page a redirect led to; a pair finding whose
+evidence has this location came from the same-article rule."""
 
 
 def epi_actor(site: SiteType | None, check_id: str) -> Actor:
@@ -479,12 +501,67 @@ def _canonical_evidence(page: FetchedPage, role: str) -> list[Evidence]:
     ]
 
 
+@dataclass(frozen=True, kw_only=True)
+class Title:
+    """A page's title, as the same-article rule reads it.
+
+    :param text: The title, as written.
+    :param tag: Where it was read: ``meta[property="og:title"]`` (or
+        ``name=``), or ``<title>``.
+    """
+
+    text: str
+    tag: str
+
+
+def article_title(page: FetchedPage) -> Title | None:
+    """Read a page's title for the same-article rule: ``og:title``, else ``<title>``.
+
+    :param page: The page.
+    :return: The first ``og:title`` (``property=`` preferred), else the first
+        ``<title>`` in ``<head>``, that names something once normalized (a
+        title that is only a platform suffix names nothing); ``None`` if the
+        page was not read or has none.
+    """
+    if page.page is None:
+        return None
+    tags = sorted(page.page.og("og:title"), key=lambda tag: tag.attribute != "property")
+    for tag in tags:
+        if tag.content and title_key(tag.content):
+            return Title(text=tag.content, tag=f'meta[{tag.attribute}="og:title"]')
+    for text in page.page.titles:
+        if title_key(text):
+            return Title(text=text, tag="<title>")
+    return None
+
+
+def title_key(text: str) -> str:
+    """Normalize a title for the same-article comparison.
+
+    Unicode NFC and whitespace (:func:`~cernis.parse.html.normalize_text`),
+    case-folding, then one known platform suffix
+    (:data:`PLATFORM_TITLE_SUFFIXES`) removed from the end. A title that is
+    only the suffix becomes empty.
+
+    :param text: The title, as written.
+    :return: The normalized title.
+    """
+    folded = normalize_text(text).casefold()
+    for suffix in PLATFORM_TITLE_SUFFIXES:
+        tail = normalize_text(suffix).casefold()
+        if folded == tail:
+            return ""
+        if folded.endswith(f" {tail}"):
+            return folded.removesuffix(f" {tail}").strip()
+    return folded
+
+
 def _compare_canonical(
     page: FetchedPage,
     role: str,
     against: str,
     redirects: Sequence[Receipt],
-) -> tuple[str, bool, str | None] | None:
+) -> tuple[str, bool, str | None, UrlComparison | None] | None:
     """Compare a page's canonical with a URL.
 
     :param page: The page, read whole.
@@ -493,11 +570,12 @@ def _compare_canonical(
     :param redirects: Receipts whose redirects can make two URLs equivalent.
     :return: ``None`` if the page's canonicals disagree with each other (no
         single canonical to compare); otherwise ``(summary, defect,
-        canonical)``, where ``canonical`` is ``None`` if there is none.
+        canonical, comparison)``, where ``canonical`` and ``comparison`` are
+        ``None`` if there is no canonical.
     """
     canonicals = canonical_urls(page)
     if not canonicals:
-        return ("", False, None)
+        return ("", False, None, None)
     first = canonicals[0]
     for other in canonicals[1:]:
         if compare_urls(first, other, redirects=redirects).outcome is UrlMatch.DIFFERENT:
@@ -506,7 +584,7 @@ def _compare_canonical(
     whose = "copy's" if role == "copy" else "original's"
     target_name = "the original's URL" if role == "copy" else "the original's own URL"
     if result.outcome is UrlMatch.IDENTICAL:
-        return (f"The {whose} canonical URL is {target_name}, {against}.", False, first)
+        return (f"The {whose} canonical URL is {target_name}, {against}.", False, first, result)
     if result.outcome is UrlMatch.EQUIVALENT:
         reasons = ", ".join(result.reasons)
         if result.receipt_id is not None:
@@ -516,12 +594,63 @@ def _compare_canonical(
             f"{reasons}.",
             False,
             first,
+            result,
         )
     return (
         f"The {whose} canonical URL ({first}) is different from {target_name} ({against}).",
         True,
         first,
+        result,
     )
+
+
+def _redirect_relied_on(
+    original: FetchedPage,
+    role: str,
+    comparison: UrlComparison,
+    redirects: Sequence[Receipt],
+) -> Receipt | None:
+    """Find the redirect a side's answer rests on, if it rests on one.
+
+    Either way, the redirect joins the canonical to the original's URL, so it
+    lands on the page Cernis read as the original.
+
+    :param original: The declared original, read whole.
+    :param role: ``copy`` or ``original``.
+    :param comparison: The side's URL comparison.
+    :param redirects: The run's receipts.
+    :return: The receipt that shows the redirect: the one the comparison
+        cites for an ``EQUIVALENT`` by redirect, or, for the copy, the
+        original's own receipt when the declared original redirected (the
+        copy agrees with a URL that leads elsewhere); else ``None``.
+    """
+    if comparison.reasons == ("redirect",) and comparison.receipt_id is not None:
+        return next(r for r in redirects if r.id == comparison.receipt_id)
+    if role == "copy" and comparison.outcome is not UrlMatch.DIFFERENT:
+        assert isinstance(original.outcome, Readable)
+        if original.outcome.receipt.redirect_chain:
+            return original.outcome.receipt
+    return None
+
+
+def _title_evidence(page: FetchedPage, location: str, title: Title | None) -> Evidence:
+    """Record a page's title for the same-article rule, or the search that found none.
+
+    :param page: The page, read whole.
+    :param location: How to name the page in the location.
+    :param title: Its title, or ``None``.
+    :return: The evidence.
+    """
+    assert isinstance(page.outcome, Readable)
+    receipt_id = page.outcome.receipt.id
+    if title is None:
+        return Evidence(
+            receipt_id=receipt_id,
+            location=f"{location} <head>",
+            observed=None,
+            searched_for='a meta[property="og:title"] or a <title> with text',
+        )
+    return Evidence(receipt_id=receipt_id, location=f"{location} {title.tag}", observed=title.text)
 
 
 def pair_canonical(
@@ -583,12 +712,21 @@ def pair_canonical(
             )
         )
     else:
-        findings.append(
-            _pair_side(copy, "copy", original.subject, redirects, subject, copy_question, new_id)
-        )
+        findings.append(_pair_side(copy, "copy", original, copy, redirects, copy_question, new_id))
+    same_article_defect = findings[0].defect and any(
+        e.location.startswith(LANDING) for e in findings[0].evidence
+    )
+    copy_defect = findings[0] if same_article_defect else None
     findings.append(
         _pair_side(
-            original, "original", original.subject, redirects, subject, original_question, new_id
+            original,
+            "original",
+            original,
+            copy,
+            redirects,
+            original_question,
+            new_id,
+            copy_defect=copy_defect,
         )
     )
     return findings
@@ -597,24 +735,30 @@ def pair_canonical(
 def _pair_side(
     page: FetchedPage,
     role: str,
-    against: str,
+    original: FetchedPage,
+    copy: FetchedPage,
     redirects: Sequence[Receipt],
-    subject: str,
     question: str,
     new_id: NewId,
+    *,
+    copy_defect: Finding | None = None,
 ) -> Finding:
     """Build one side of the pair check.
 
     :param page: The page whose canonical is judged, read whole.
     :param role: ``copy`` or ``original``.
-    :param against: The original's URL.
+    :param original: The declared original, read whole.
+    :param copy: The declared copy, whose title the same-article rule needs.
     :param redirects: Receipts for redirect equivalence.
-    :param subject: The pair's subject (the copy's URL).
     :param question: The question, if the answer is ambiguous.
     :param new_id: The run's finding id source.
+    :param copy_defect: For the original's side, the copy's side when it is
+        a defect from the same-article rule.
     :return: The finding.
     """
     check_id = "epi.pair.canonical"
+    against = original.subject
+    subject = copy.subject
     evidence = _canonical_evidence(page, role)
     compared = _compare_canonical(page, role, against, redirects)
     if compared is None:
@@ -632,8 +776,8 @@ def _pair_side(
             question=question,
             reason=reason,
         )
-    summary, defect, canonical = compared
-    if canonical is None:
+    summary, defect, canonical, comparison = compared
+    if canonical is None or comparison is None:
         if role == "copy":
             summary = (
                 f"The copy declares no canonical URL, so it does not name the original, {against}."
@@ -642,6 +786,20 @@ def _pair_side(
         else:
             summary = (
                 "The original declares no canonical URL, so nothing on it contradicts the pairing."
+            )
+    else:
+        via = _redirect_relied_on(original, role, comparison, redirects)
+        if via is not None:
+            return _same_article(
+                role=role,
+                canonical=canonical,
+                original=original,
+                copy=copy,
+                via=via,
+                evidence=evidence,
+                summary=summary,
+                new_id=new_id,
+                copy_defect=copy_defect,
             )
     return _finding(
         new_id=new_id,
@@ -655,14 +813,142 @@ def _pair_side(
     )
 
 
+def _same_article(
+    *,
+    role: str,
+    canonical: str,
+    original: FetchedPage,
+    copy: FetchedPage,
+    via: Receipt,
+    evidence: list[Evidence],
+    summary: str,
+    new_id: NewId,
+    copy_defect: Finding | None = None,
+) -> Finding:
+    """Apply the same-article rule to a side whose answer rests on a redirect.
+
+    One wrong canonical is one defect: when the declared original itself
+    redirected to a different article and the copy's side is already a
+    defect from this rule (the same landing page and titles), the original's
+    side records the same redirect as a fact that points to it.
+
+    :param role: ``copy`` or ``original``.
+    :param canonical: The side's canonical URL.
+    :param original: The declared original, read whole: the page the redirect
+        lands on.
+    :param copy: The declared copy.
+    :param via: The receipt that shows the redirect.
+    :param evidence: The side's canonical evidence, extended here.
+    :param summary: The side's summary as the URL comparison gives it, kept
+        when the article is the same.
+    :param new_id: The run's finding id source.
+    :param copy_defect: For the original's side, the copy's side when it is
+        a defect from the same-article rule.
+    :return: The finding: the comparison's answer for the same title, a
+        defect for a different one (or, on the original's side, a fact when
+        the copy's side carries the defect), and ``NOT_DETERMINABLE`` when a
+        title is missing or the copy could not be read.
+    """
+    check_id = "epi.pair.canonical"
+    landing = original.base
+    question = (
+        "Whether the copy's canonical URL leads to the same article as the copy"
+        if role == "copy"
+        else "Whether the original's URL leads to the same article as the copy"
+    )
+    hops = " -> ".join((*via.redirect_chain, via.final_url or ""))
+    chain = Evidence(receipt_id=via.id, location="redirect chain", observed=hops)
+    landing_title = article_title(original)
+    if isinstance(copy.outcome, Unreadable):
+        reason = Unreadable(
+            reason_code=copy.outcome.reason_code,
+            why=f"the copy could not be read whole, so its title is unknown: {copy.outcome.why}",
+            evidence=(*evidence, *copy.outcome.evidence, chain),
+            actor=Actor.AUTHOR,
+        )
+        return _non_liquet(
+            new_id=new_id,
+            check_id=check_id,
+            subject=copy.subject,
+            target=role,
+            question=question,
+            reason=reason,
+        )
+    copy_title = article_title(copy)
+    evidence = [
+        *evidence,
+        _title_evidence(copy, "the copy's", copy_title),
+        _title_evidence(original, f"{LANDING} ({landing}):", landing_title),
+        chain,
+    ]
+    if copy_title is None or landing_title is None:
+        missing = "the copy" if copy_title is None else f"the page the redirect lands on, {landing}"
+        reason = Unreadable(
+            reason_code=ReasonCode.AMBIGUOUS,
+            why=f"{missing} has no og:title or <title> to compare",
+            evidence=tuple(evidence),
+            actor=Actor.AUTHOR,
+        )
+        return _non_liquet(
+            new_id=new_id,
+            check_id=check_id,
+            subject=copy.subject,
+            target=role,
+            question=question,
+            reason=reason,
+        )
+    defect = title_key(copy_title.text) != title_key(landing_title.text)
+    titles = (
+        f'the copy is titled "{copy_title.text}", and {landing} is titled "{landing_title.text}".'
+    )
+    assert isinstance(original.outcome, Readable)
+    if (
+        defect
+        and role == "original"
+        and copy_defect is not None
+        and original.outcome.receipt.redirect_chain
+    ):
+        defect = False
+        summary = (
+            f"The original's URL ({original.subject}) redirects (receipt {via.id}) to "
+            f"{landing}, a different article from the copy: {titles} The defect is reported "
+            f"once, on the copy's side (finding {copy_defect.id})."
+        )
+    elif defect:
+        lead = (
+            f"The copy's canonical URL ({canonical}) leads to the original's page only "
+            f"through a redirect ({hops}, receipt {via.id}), which lands on {landing}"
+            if role == "copy"
+            else f"The original's canonical URL ({canonical}) matches the original's URL "
+            f"({original.subject}) only through a redirect (receipt {via.id}) that lands on "
+            f"{landing}"
+        )
+        summary = f"{lead}, a different article from the copy: {titles}"
+    return _finding(
+        new_id=new_id,
+        check_id=check_id,
+        subject=copy.subject,
+        target=role,
+        actor=Actor.AUTHOR,
+        summary=summary,
+        evidence=evidence,
+        defect=defect,
+    )
+
+
 __all__ = [
+    "LANDING",
+    "PLATFORM_TITLE_SUFFIXES",
     "FetchedPage",
+    "Title",
+    "article_title",
     "canonical_resolves",
     "canonical_urls",
     "epi_actor",
     "og_image_resolves",
     "og_image_url",
     "pair_canonical",
+    "title_key",
     "unanswered",
 ]
 

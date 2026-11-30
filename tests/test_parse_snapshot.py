@@ -283,7 +283,7 @@ def test_the_snapshot_records_the_extractor_and_normalization_versions() -> None
 
     assert (snapshot.extractor_id, snapshot.extractor_version) == (
         "dev.article",
-        f"1+n{NORMALIZATION_VERSION}",
+        f"2+n{NORMALIZATION_VERSION}",
     )
     assert snapshot.receipt_id == "r-001"
     assert snapshot.extractor_selection is ExtractorSelection.HOST
@@ -322,7 +322,9 @@ def test_the_hashes_of_a_fixture_are_pinned() -> None:
 
     # Version 2 (Session 6c): the head hash is of the per-field values.
     # Version 3 (Session 6e): the fixture's hidden search token loses its value.
-    assert NORMALIZATION_VERSION == "3"
+    # Version 4 (Session 8): DEV's render timestamps leave the head hash; this
+    # fixture has none, so its hashes are version 3's.
+    assert NORMALIZATION_VERSION == "4"
     # Pinning the head hash pins the exact head fields, since it is their hash.
     assert (snapshot.content_sha256, snapshot.head_sha256, snapshot.frame_sha256) == (
         "aee4cd69e2100ae79104d70f6d9a27d936266149ba2accabd8c5d20fd69a659e",
@@ -330,6 +332,16 @@ def test_the_hashes_of_a_fixture_are_pinned() -> None:
         "d5582d62f16146eef0a55bd833f2042c1f46f1834178c74add53f067149f6845",
     )
     assert snapshot.head_sha256 == head_hash(snapshot.head_fields or ())
+
+
+def test_the_hashes_of_a_dev_render_are_pinned() -> None:
+    """Version 4's rule, pinned on a fixture that has both render timestamps."""
+    snapshot = dev_snap(fixture("dev-render-a"))
+
+    assert (snapshot.head_sha256, snapshot.frame_sha256) == (
+        "217784f4ad3625c07342c5f762a2bb0fa51b545e78ea7afe61b787d3e1fdfec4",
+        "c85ce69b4f876afa526ab4234c9c429fe608ffea3e3539d68a79fea5a9b76ba2",
+    )
 
 
 # The head's fields (Session 6c)
@@ -464,7 +476,7 @@ def test_share_buttons_do_not_change_the_wordpress_content_hash() -> None:
     second = build_snapshot(receipt_for(shared), shared, site=SiteType.WORDPRESS)
 
     assert first.content_sha256 == second.content_sha256
-    assert first.extractor_version == "2+n3"
+    assert first.extractor_version == "2+n4"
 
 
 # Frame normalization version 3 (Session 6e): hidden input values and comments
@@ -573,6 +585,112 @@ def test_an_html_comment_does_not_move_the_frame(old: str, new: str) -> None:
 def test_what_is_still_a_frame_change(old: str, new: str) -> None:
     """A hidden input's name, a visible input's value, and rendered text still count."""
     assert moved(form_snap(_FORM_PAGE), form_edit(old, new)) == {"frame"}
+
+
+# Normalization version 4 (Session 8): DEV's render timestamps
+
+DEV_RENDER_URL = "https://dev.to/example-author/a-synthetic-post-1a2b"
+RENDER_FIELDS = ("meta:name:head-cached-at", "meta:name:last-updated")
+
+
+def dev_snap(body: bytes) -> Snapshot:
+    """Snapshot a DEV render, chosen by host.
+
+    :param body: The body.
+    :return: The snapshot.
+    """
+    return snap(body, DEV_RENDER_URL)
+
+
+def test_two_dev_renders_differing_only_in_their_timestamps_hash_the_same() -> None:
+    """C-2c: head-cached-at and last-updated say when DEV rendered the page, not what it says."""
+    a, b = fixture("dev-render-a"), fixture("dev-render-b")
+    assert a != b
+
+    assert moved(dev_snap(a), dev_snap(b)) == set()
+
+
+def test_the_render_timestamps_are_recorded_but_not_hashed() -> None:
+    """They stay on the snapshot, marked as left out of head_sha256."""
+    snapshot = dev_snap(fixture("dev-render-a"))
+
+    assert snapshot.unhashed_head_fields == (
+        ("meta:name:head-cached-at", "1793000000"),
+        ("meta:name:last-updated", "2026-10-27 12:00:00 UTC"),
+    )
+    assert snapshot.head_fields is not None
+    names = {name for name, _ in snapshot.head_fields}
+    assert not names & set(RENDER_FIELDS)
+    assert "meta:name:comment-textarea-script" in names
+    assert snapshot.head_sha256 == head_hash(snapshot.head_fields)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (
+            'content="A hand-written page that imitates a DEV article, for Cernis\'s tests."',
+            'content="Another description."',
+        ),
+        (
+            '<meta property="og:title" content="A Synthetic Post About Fixtures">',
+            '<meta property="og:title" content="A Renamed Post">',
+        ),
+        (
+            '<link rel="canonical" href="https://blog.example.com/',
+            '<link rel="canonical" href="https://blog.example.org/',
+        ),
+        ("CommentTextArea-5a6b7c8d9e0f1a2b.js", "CommentTextArea-0f1e2d3c4b5a6978.js"),
+    ],
+    ids=["description", "og-title", "canonical", "comment-textarea-script"],
+)
+def test_every_other_dev_head_field_still_moves_the_head_hash(old: str, new: str) -> None:
+    """The rule names two fields; a new comment script, for one, is still a change."""
+    base = fixture("dev-render-a")
+
+    assert moved(dev_snap(base), dev_snap(edited("dev-render-a", old, new))) == {"head"}
+
+
+def test_a_comments_timestamp_that_is_not_the_render_time_still_moves_the_frame() -> None:
+    """Only the render timestamps' own values are normalized in the frame, nowhere else."""
+    base = fixture("dev-render-a")
+    changed = edited(
+        "dev-render-a",
+        'data-updated-at="2026-10-27 12:00:00 UTC"',
+        'data-updated-at="2026-10-26 09:00:00 UTC"',
+    )
+
+    assert moved(dev_snap(base), dev_snap(changed)) == {"frame"}
+
+
+def test_the_render_timestamps_are_hashed_on_a_page_that_is_not_dev() -> None:
+    """The rule is DEV's only: on a WordPress page these meta tags are ordinary head fields."""
+    page = fixture("dev-render-a")
+    other = fixture("dev-render-b")
+
+    first = snap(page, WORDPRESS_URL, SiteType.WORDPRESS)
+    second = snap(other, WORDPRESS_URL, SiteType.WORDPRESS)
+
+    assert first.unhashed_head_fields == ()
+    assert {"head", "frame"} <= moved(first, second)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        (("meta:name:last-updated", "b"), ("meta:name:head-cached-at", "a")),
+        (("meta:name:last-updated",),),
+        [("meta:name:last-updated", "a")],
+        (("title", "A Synthetic Post About Fixtures - DEV Community"),),
+    ],
+    ids=["unsorted", "short-pair", "list", "also-hashed"],
+)
+def test_malformed_unhashed_head_fields_are_refused(fields: object) -> None:
+    """Sorted pairs of text in a tuple, none of them also a hashed head field."""
+    snapshot = dev_snap(fixture("dev-render-a"))
+
+    with pytest.raises(ModelError, match="unhashed_head_fields"):
+        dataclasses.replace(snapshot, unhashed_head_fields=fields)  # type: ignore[arg-type]
 
 
 def test_a_hidden_input_keeps_its_name_and_loses_its_value() -> None:

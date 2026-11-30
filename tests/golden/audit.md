@@ -6,8 +6,8 @@ Checks: peri.canonical.present 1 · peri.canonical.single 2 · peri.canonical.ab
 
 Subjects:
 
-- https://dev.to/example-author/a-synthetic-post-1a2b: read whole (receipt r-002); extractor dev.article 1+n3, host
-- https://blog.example.com/two-canonicals/: read whole (receipt r-004); extractor wordpress.entry 2+n3, declared
+- https://dev.to/example-author/a-synthetic-post-1a2b: read whole (receipt r-002); extractor dev.article 2+n4, host
+- https://blog.example.com/two-canonicals/: read whole (receipt r-004); extractor wordpress.entry 2+n4, declared
 - https://blog.example.com/gone/: not read (FETCH_FAILED)
 
 ## Summary

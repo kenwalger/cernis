@@ -53,7 +53,7 @@ def test_the_extractor_is_chosen_by_declared_site_then_host(
 def test_every_extractor_has_a_unique_id_and_a_version() -> None:
     """Extractor id and version go on every snapshot."""
     assert [(e.id, e.version) for e in EXTRACTORS] == [
-        ("dev.article", "1"),
+        ("dev.article", "2"),
         ("wordpress.entry", "2"),
         ("generic", "1"),
     ]

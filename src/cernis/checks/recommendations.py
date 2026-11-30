@@ -177,6 +177,46 @@ TEMPLATES: tuple[RecommendationTemplate, ...] = (
         ),
     ),
     RecommendationTemplate(
+        id="epi.pair.canonical.set-copy-canonical-same-article",
+        check_id="epi.pair.canonical",
+        action='Set the copy\'s canonical URL to the URL of the article titled "{copy_title}".',
+        rationale=(
+            "The copy's canonical URL is {copy_canonical}, and the page Cernis reached for "
+            'it through a redirect, {landing_url}, is an article titled "{landing_title}". '
+            "A canonical URL names the "
+            "preferred URL for the same content (RFC 6596), so it should name the copy's own "
+            "article."
+        ),
+    ),
+    RecommendationTemplate(
+        id="epi.pair.canonical.set-dev-canonical-url-same-article",
+        check_id="epi.pair.canonical",
+        action=(
+            "Set canonical_url in the copy's DEV front matter to the URL of the article "
+            'titled "{copy_title}".'
+        ),
+        rationale=(
+            "The copy's canonical URL is {copy_canonical}, and the page Cernis reached for "
+            'it through a redirect, {landing_url}, is an article titled "{landing_title}". '
+            "A canonical URL names the "
+            "preferred URL for the same content (RFC 6596), and on DEV the copy's canonical "
+            "link comes from canonical_url in its front matter."
+        ),
+    ),
+    RecommendationTemplate(
+        id="epi.pair.canonical.correct-original-url",
+        check_id="epi.pair.canonical",
+        action=(
+            "Correct the original's URL, {original_url}, wherever it is declared, to the URL "
+            'of the article titled "{copy_title}".'
+        ),
+        rationale=(
+            'You declared {original_url} as the original of the copy titled "{copy_title}", '
+            "and the page Cernis reached there, {landing_url}, is an article titled "
+            '"{landing_title}".'
+        ),
+    ),
+    RecommendationTemplate(
         id="epi.canonical.resolves.fix-canonical",
         check_id="epi.canonical.resolves",
         action="Change the canonical URL {url} to the URL of a page that exists.",

@@ -109,6 +109,9 @@ CHECKS: tuple[CheckSpec, ...] = (
         "epi.pair.canonical",
         "A copy's canonical points at its original; the original's, at itself.",
         implemented=True,
+        # Version 2 (Session 8): a redirect counts only when it lands on the same
+        # article as the copy, by title; the November 17 false negative.
+        version="2",
     ),
     _epi(
         "epi.canonical.resolves",

@@ -64,6 +64,14 @@ and sorted attributes), close tags, and text, after these steps:
 The CSRF ``meta`` is metadata, so in ``head_sha256`` its content is ``~``
 too.
 
+**Render timestamps** (normalization version 4, Session 8): an extractor may
+name head fields that say when the platform rendered the page, not what it
+says (``dev.article``: ``head-cached-at`` and ``last-updated``). They are
+kept on the snapshot as ``unhashed_head_fields`` and left out of
+``head_fields`` and ``head_sha256``; and an attribute value in the frame that
+is exactly one of their values (DEV repeats ``last-updated`` as the comments
+section's ``data-updated-at``) becomes ``~``. No other extractor names any.
+
 These rules are part of every extractor's recorded version: a snapshot's
 ``extractor_version`` is ``<extractor version>+n<NORMALIZATION_VERSION>``,
 so changing a rule here shows in history as a ``CHECKER`` change.
@@ -93,7 +101,7 @@ from cernis.parse.html import (
     visible_text,
 )
 
-NORMALIZATION_VERSION = "3"
+NORMALIZATION_VERSION = "4"
 """The version of the normalization rules in this module.
 
 Version 2 (Session 6c): ``head_sha256`` is the hash of the per-field head
@@ -101,7 +109,11 @@ values, which snapshots now keep; the values compared are the same.
 
 Version 3 (Session 6e): the frame keeps no hidden input's ``value``, whatever
 its name (version 2 replaced it only for names containing ``csrf``,
-``token``, or ``nonce``)."""
+``token``, or ``nonce``).
+
+Version 4 (Session 8): an extractor's render timestamps
+(:attr:`~cernis.parse.extractors.Extractor.unhashed_head_fields`) are
+recorded but not hashed, in the head or, by value, in the frame."""
 
 _URL_ATTRIBUTES = frozenset(
     {"href", "src", "srcset", "action", "poster", "data-src", "data-srcset"}
@@ -202,10 +214,12 @@ def _head_fields(tree: LexborHTMLParser) -> HeadFields:
     return tuple(sorted(fields))
 
 
-def _attributes(node: LexborNode) -> list[list[str]]:
+def _attributes(node: LexborNode, rendered: frozenset[str]) -> list[list[str]]:
     """Normalize an element's attributes for ``frame_sha256``.
 
     :param node: An element.
+    :param rendered: Render timestamp values (normalization version 4); an
+        attribute value equal to one of them becomes ``~``.
     :return: ``[name, value]`` pairs, sorted, with volatile tokens replaced.
     """
     attributes = node.attributes
@@ -222,15 +236,19 @@ def _attributes(node: LexborNode) -> list[list[str]]:
         text = value or ""
         if name in _URL_ATTRIBUTES:
             text = defingerprint(text)
-        pairs.append([name, normalize_text(text)])
+        text = normalize_text(text)
+        pairs.append([name, _TOKEN if text in rendered else text])
     return sorted(pairs)
 
 
-def _frame_tokens(tree: LexborHTMLParser, body: LexborNode | None) -> list[list[object]]:
+def _frame_tokens(
+    tree: LexborHTMLParser, body: LexborNode | None, rendered: frozenset[str] = frozenset()
+) -> list[list[object]]:
     """Serialize the frame: the document minus metadata, with the body as a placeholder.
 
     :param tree: The parsed document.
     :param body: The article body element, or ``None``.
+    :param rendered: Render timestamp values to replace in attributes.
     :return: The tokens, in document order.
     """
     tokens: list[list[object]] = []
@@ -255,7 +273,7 @@ def _frame_tokens(tree: LexborHTMLParser, body: LexborNode | None) -> list[list[
         if node.mem_id == skip_body:
             tokens.append(["article-body"])
             continue
-        tokens.append(["open", tag, _attributes(node)])
+        tokens.append(["open", tag, _attributes(node, rendered)])
         stack.append((node, True))
         if tag not in NON_TEXT_ELEMENTS:
             children = list(node.iter(include_text=True))
@@ -287,10 +305,13 @@ def build_snapshot(
     if hashlib.sha256(body).hexdigest() != receipt.body_sha256:
         raise SnapshotError(f"the body given is not the body of receipt {receipt.id}")
     tree, _ = parse_tree(body, receipt.header("content-type"))
-    fields = _head_fields(tree)
     extractor, selection = select_extractor(
         receipt.final_url or receipt.requested_url, site, prefixes
     )
+    every_field = _head_fields(tree)
+    fields = tuple(p for p in every_field if p[0] not in extractor.unhashed_head_fields)
+    unhashed = tuple(p for p in every_field if p[0] in extractor.unhashed_head_fields)
+    rendered = frozenset(value for _, value in unhashed if value)
     match = find_body(tree, extractor)
     content = (
         None
@@ -304,6 +325,7 @@ def build_snapshot(
         extractor_selection=selection,
         content_sha256=content,
         head_sha256=head_hash(fields),
-        frame_sha256=_sha256(_frame_tokens(tree, match.node)),
+        frame_sha256=_sha256(_frame_tokens(tree, match.node, rendered)),
         head_fields=fields,
+        unhashed_head_fields=unhashed,
     )

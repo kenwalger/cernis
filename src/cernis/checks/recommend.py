@@ -20,8 +20,10 @@ recommendation in a run has its own key.
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from urllib.parse import urljoin
 
+from cernis.checks.epitext import LANDING
 from cernis.checks.peritext import canonical_problem
 from cernis.checks.recommendations import template_for
 from cernis.checks.registry import check
@@ -266,6 +268,20 @@ def resource_recommendations(
     return advice
 
 
+@dataclass(frozen=True, kw_only=True)
+class Landing:
+    """What the same-article rule compared, for its recommendations (Session 8).
+
+    :param url: The page a redirect lands on (the page read as the original).
+    :param title: Its title, as written.
+    :param copy_title: The copy's title, as written.
+    """
+
+    url: str
+    title: str
+    copy_title: str
+
+
 def pair_recommendations(
     findings: list[Finding],
     *,
@@ -274,11 +290,15 @@ def pair_recommendations(
     original_canonical: str | None,
     copy_on_dev: bool,
     new_id: NewId,
+    landing: Landing | None = None,
 ) -> list[Finding]:
     """Recommend a change for each ``epi.pair.canonical`` defect.
 
     The pair check's findings are always ``AUTHOR``, since the author
-    declared the pair, so no conditional wording applies.
+    declared the pair, so no conditional wording applies. A defect from the
+    same-article rule (its evidence names :data:`~cernis.checks.epitext.LANDING`)
+    asks for the URL of the copy's own article, since the canonical already
+    names the declared original.
 
     :param findings: The pair's findings.
     :param original_url: The declared original's URL.
@@ -287,6 +307,7 @@ def pair_recommendations(
     :param copy_on_dev: Whether the copy is on DEV, whose front matter sets
         the canonical.
     :param new_id: The run's finding id source.
+    :param landing: The titles both pages have, when both have one.
     :return: The recommendations.
     """
     advice: list[Finding] = []
@@ -294,6 +315,42 @@ def pair_recommendations(
         if not (
             finding.status is Status.OBSERVED and finding.defect and finding.actor in _ACTIONABLE
         ):
+            continue
+        if landing is not None and any(e.location.startswith(LANDING) for e in finding.evidence):
+            titles = {
+                "landing_url": landing.url,
+                "landing_title": landing.title,
+                "copy_title": landing.copy_title,
+            }
+            if finding.target == "copy":
+                template = (
+                    "epi.pair.canonical.set-dev-canonical-url-same-article"
+                    if copy_on_dev
+                    else "epi.pair.canonical.set-copy-canonical-same-article"
+                )
+                advice.append(
+                    _recommend(
+                        template,
+                        finding,
+                        "copy",
+                        new_id,
+                        None,
+                        copy_canonical=copy_canonical or "",
+                        **titles,
+                    )
+                )
+            else:
+                advice.append(
+                    _recommend(
+                        "epi.pair.canonical.correct-original-url",
+                        finding,
+                        "original",
+                        new_id,
+                        None,
+                        original_url=original_url,
+                        **titles,
+                    )
+                )
             continue
         if finding.target == "copy":
             if copy_on_dev:

@@ -89,6 +89,7 @@ def snapshot_as_dict(snapshot: Snapshot) -> dict[str, object]:
         "head_fields": None
         if snapshot.head_fields is None
         else [list(pair) for pair in snapshot.head_fields],
+        "unhashed_head_fields": [list(pair) for pair in snapshot.unhashed_head_fields],
     }
 
 

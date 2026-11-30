@@ -11,6 +11,20 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- The same-article rule in `epi.pair.canonical` (version 2, Session 8): when a
+  side's answer rests on a redirect (an `EQUIVALENT` by redirect, or a
+  declared original that itself redirects, as with `--from-dev-user`), the
+  copy's title is compared with the title of the page the redirect lands on
+  (`og:title` first, else `<title>`; NFC, whitespace, case-folding, and
+  DEV's " - DEV Community" removed). A different article is an `AUTHOR`
+  defect naming both titles, with a recommendation to name the copy's own
+  article; a missing title is `NOT_DETERMINABLE` (`AMBIGUOUS`). One wrong
+  canonical is one defect: when the declared original itself redirected and
+  the copy's side is already the defect, the original's side is an
+  `OBSERVED` fact with the same evidence that points to it.
+  `compare_urls` is unchanged for every other check.
+- `unhashed_head_fields` on snapshots (JSON report and ledger entries): head
+  fields recorded but left out of `head_sha256` (Session 8).
 - `cernis evaluate c4 --run RUN [--format md|json] [--output FILE]` (Session 7,
   `cernis.evaluate`): claim C-4's four rules over one stored run's finding
   records, read back verified, with counts per rule and every violation by
@@ -175,6 +189,12 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Changed
 
+- Normalization version 4 (Session 8): on DEV pages, `head-cached-at` and
+  `last-updated` (when DEV rendered the page) are recorded in
+  `unhashed_head_fields` and left out of `head_sha256`, and their values out
+  of `frame_sha256` (DEV repeats `last-updated` as the comments section's
+  `data-updated-at`). Every other head field, on DEV or elsewhere, is hashed
+  as before. `dev.article` is at version 2; extractor versions read `+n4`.
 - Every command writes UTF-8 to standard output and standard error, whatever
   the console's code page, keeping each stream's error handler (Session 7).
   Windows PowerShell 5.1's own `>` still re-decodes a program's output with

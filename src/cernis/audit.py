@@ -44,6 +44,7 @@ from cernis.checks import robots_access as robots_check
 from cernis.checks import sitemap_listed as sitemap_check
 from cernis.checks.epitext import (
     FetchedPage,
+    article_title,
     canonical_resolves,
     canonical_urls,
     og_image_resolves,
@@ -55,6 +56,7 @@ from cernis.checks.links import HostBudget, LinkLimits, links_resolve
 from cernis.checks.outcomes import Readable, Unreadable, classify, not_determinable_findings
 from cernis.checks.peritext import peritext_findings
 from cernis.checks.recommend import (
+    Landing,
     pair_recommendations,
     recommendations_for,
     resource_recommendations,
@@ -321,6 +323,7 @@ def audit(
         findings.extend(found)
         copy_canonicals = canonical_urls(copy)
         original_canonicals = canonical_urls(original)
+        copy_title, landing_title = article_title(copy), article_title(original)
         findings.extend(
             pair_recommendations(
                 found,
@@ -329,6 +332,11 @@ def audit(
                 original_canonical=original_canonicals[0] if original_canonicals else None,
                 copy_on_dev=copy.site is SiteType.DEV,
                 new_id=new_id,
+                landing=Landing(
+                    url=original.base, title=landing_title.text, copy_title=copy_title.text
+                )
+                if copy_title is not None and landing_title is not None
+                else None,
             )
         )
     return Run(

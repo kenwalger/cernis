@@ -2821,7 +2821,7 @@
     {
       "receipt_id": "r-002",
       "extractor_id": "dev.article",
-      "extractor_version": "1+n3",
+      "extractor_version": "2+n4",
       "extractor_selection": "host",
       "content_sha256": "aee4cd69e2100ae79104d70f6d9a27d936266149ba2accabd8c5d20fd69a659e",
       "head_sha256": "843c18eb7e0276f0a04d87b90066dcda8f94c3ebf39c42866318f83a9ad58e4d",
@@ -2895,12 +2895,13 @@
           "title",
           "A Synthetic Post About Fixtures - DEV Community"
         ]
-      ]
+      ],
+      "unhashed_head_fields": []
     },
     {
       "receipt_id": "r-004",
       "extractor_id": "wordpress.entry",
-      "extractor_version": "2+n3",
+      "extractor_version": "2+n4",
       "extractor_selection": "declared",
       "content_sha256": "c1e5cbd5e76a1f306c89ff7758ded12f7d96e673f5125bf85153984cb2238059",
       "head_sha256": "74d6bd38c8c8f85da63fc240806e672c4863dd6fee852cc04fc8930c2e139a82",
@@ -2930,7 +2931,8 @@
           "title",
           "A Post With Two Canonicals"
         ]
-      ]
+      ],
+      "unhashed_head_fields": []
     }
   ]
 }

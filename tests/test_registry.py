@@ -63,7 +63,8 @@ def test_every_check_is_implemented() -> None:
     peri.robots.directives, epi.og.image.resolves, and epi.og.image.shared to
     2. Session 7's conditional wording for UNKNOWN defects moved each check
     whose recommendation an UNKNOWN defect reaches in a run up by one.
-    Every other check is still at version 1.
+    Session 8's same-article rule moved epi.pair.canonical to 2. Every other
+    check is still at version 1.
     """
     versions = {
         "peri.canonical.single": "2",
@@ -79,6 +80,7 @@ def test_every_check_is_implemented() -> None:
         "epi.og.image.shared": "2",
         "epi.links.resolve": "2",
         "epi.sitemap.listed": "2",
+        "epi.pair.canonical": "2",
     }
     for spec in CHECKS:
         assert spec.version == versions.get(spec.id, "1"), spec.id

@@ -281,6 +281,69 @@ def test_pairs_from_dev_user_audits_each_cross_post(
     assert source["notes"][-1]["note"].startswith("not cross-posted")
 
 
+def test_pairs_from_dev_user_catches_a_canonical_leading_to_another_article(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Session 8: the DEV canonical is the original, so the copy agrees with it by definition.
+
+    The canonical has a stray segment that the original's site redirects to a
+    different article; the pair check must say so.
+    """
+    stray = f"{ORIGINAL}A"
+    other = f"{ORIGIN}/2026/09/an-unrelated-announcement/"
+    copy = "https://dev.to/example-author/a-synthetic-post-1a2b"
+    landing = (
+        fixture("wordpress-entry")
+        .decode("utf-8")
+        .replace("A Synthetic Post About Fixtures", "An Unrelated Announcement")
+        .replace(f"href='{ORIGINAL}'", f"href='{other}'")
+        .encode("utf-8")
+    )
+    html = {"content-type": "text/html"}
+    site = Site()
+    site.add(
+        api(1, 100, "example_author"),
+        answer([{**article("x"), "url": copy, "canonical_url": stray}]),
+    )
+    site.add(stray, respond(301, b"", {"location": other}))
+    site.add(other, respond(200, landing, html))
+    site.add(
+        copy,
+        respond(
+            200,
+            fixture("dev-article").replace(
+                f'href="{ORIGINAL}"'.encode(), f'href="{stray}"'.encode()
+            ),
+            html,
+        ),
+    )
+    scripted(monkeypatch, site)
+
+    code = main(
+        [
+            "pairs",
+            "--from-dev-user",
+            "example_author",
+            "--format",
+            "json",
+            "--cache-dir",
+            str(tmp_path),
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert report["pairs"] == [{"original": stray, "copy": copy}]
+    sides = {
+        f["target"]: f
+        for f in report["findings"]
+        if f["check_id"] == "epi.pair.canonical" and f["status"] == "OBSERVED"
+    }
+    assert sides["copy"]["defect"] is True
+    assert "a different article" in sides["copy"]["summary"]
+    assert sides["copy"]["actor"] == "AUTHOR"
+
+
 def test_audit_from_sitemap_list_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

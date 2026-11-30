@@ -4,7 +4,9 @@ An extractor finds the article body: the part of the page the author wrote.
 Each has an id and a version, recorded on every snapshot, so a change to an
 extractor shows in history as a ``CHECKER`` change, not a page change.
 
-- ``dev.article``: DEV's ``#article-body``.
+- ``dev.article``: DEV's ``#article-body``. Version 2 (Session 8) records
+  DEV's render timestamps (:data:`DEV_RENDER_TIMESTAMPS`) without hashing
+  them.
 - ``wordpress.entry``: ``.entry-content`` (classic themes), else
   ``.wp-block-post-content`` (block themes). Version 2 (Session 5c) leaves
   out share-button containers that plugins insert into the body (Jetpack's
@@ -60,12 +62,17 @@ class Extractor:
     :param exclude: CSS selectors for containers inside the body that are
         not the author's text (share buttons); left out of the text and the
         links.
+    :param unhashed_head_fields: Head field names that say when the platform
+        rendered the page, not what the page says or how it is built: the
+        snapshot records them but leaves them out of ``head_sha256``, and
+        their values out of ``frame_sha256`` (normalization version 4).
     """
 
     id: str
     version: str
     selectors: tuple[str, ...]
     exclude: tuple[str, ...] = ()
+    unhashed_head_fields: frozenset[str] = frozenset()
 
 
 WORDPRESS_SHARE_CONTAINERS: tuple[str, ...] = (
@@ -84,7 +91,17 @@ WORDPRESS_SHARE_CONTAINERS: tuple[str, ...] = (
 (classic and block), AddToAny, Sassy Social Share, Shared Counts, Social
 Warfare, ShareThis, and the Social Sharing block."""
 
-DEV_ARTICLE = Extractor(id="dev.article", version="1", selectors=("#article-body",))
+DEV_RENDER_TIMESTAMPS = frozenset({"meta:name:head-cached-at", "meta:name:last-updated"})
+"""DEV's render timestamps: they change whenever DEV refreshes its cached
+rendering of a page, with nothing about the page changing (claim C-2c,
+Session 8). The rule names these two fields only, and only on DEV."""
+
+DEV_ARTICLE = Extractor(
+    id="dev.article",
+    version="2",
+    selectors=("#article-body",),
+    unhashed_head_fields=DEV_RENDER_TIMESTAMPS,
+)
 WORDPRESS_ENTRY = Extractor(
     id="wordpress.entry",
     version="2",

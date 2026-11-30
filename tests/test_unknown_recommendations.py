@@ -78,6 +78,9 @@ PAIR_TEMPLATES = frozenset(
         "epi.pair.canonical.set-dev-canonical-url",
         "epi.pair.canonical.add-copy-canonical",
         "epi.pair.canonical.set-original-canonical",
+        "epi.pair.canonical.set-copy-canonical-same-article",
+        "epi.pair.canonical.set-dev-canonical-url-same-article",
+        "epi.pair.canonical.correct-original-url",
     }
 )
 """The templates never reachable with ``UNKNOWN``: the pair check's findings are

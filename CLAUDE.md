@@ -43,7 +43,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **Loose ends, C-2c fixed and started, C-4 held (session 7, 2026-11-17).** Every hidden value stays dropped (decision recorded in DESIGN.md section 3). Recommendations on `UNKNOWN` defects are worded on a condition (`variant_of`, `template_for`; ten check versions moved). Every command writes UTF-8, and `runs`, `history`, and `diff` take `--output`. `cernis evaluate c4` (`src/cernis/evaluate/c4.py`). C-2c is fixed in DESIGN.md section 8; run 1 is `20261117T154815Z-407563`, and runs 2 to 5 follow `docs/experiments/2026-11-c2c.md`. The second full audit is `20261117T155809Z-2105cd` (not a C-2c run); C-4 holds over it. A run keeps one snapshot per receipt. DESIGN.md is at draft 2.15.
 
-**Next:** C-2c's runs 2 to 5 (November 18, 19, 20, and 23, at 15:48 UTC or later) and its four diffs, then its result; the `epi.pair.canonical` redirect question (DESIGN.md section 8, the second full audit); the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
+**C-2c falsified, normalization version 4, the same-article rule (session 8, 2026-11-30).** C-2c is recorded in DESIGN.md section 8 (40 of 40 page diffs changed, 0 finding changes); its result is never rewritten. DEV's render timestamps are recorded on snapshots but not hashed (`unhashed_head_fields`; `dev.article` 2, `+n4`). `epi.pair.canonical` 2: a redirect counts only when it lands on the same article as the copy, by title; `compare_urls` is unchanged for every other check. The November 17 false negative is under C-3's notes. C-2d is drafted under Proposed. DESIGN.md is at draft 2.16.
+
+**Next:** Session 8b, a WordPress frame rule (what moves kenwalger.com's frame is still unidentified); the Owner's choice of C-2d's falsifiers, then fixing C-2d before any run; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
 
 ## Principles (DESIGN.md section 2)
 

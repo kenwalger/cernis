@@ -14,10 +14,12 @@ from fetch_support import Reply, Site, make_fetcher, redirect, respond
 from parse_support import DEV_URL, WORDPRESS_URL, fixture
 
 from cernis.audit import PairTarget, Target, audit
+from cernis.checks.epitext import title_key
 from cernis.fetch.cache import Cache
 from cernis.model import Actor, Finding, ReasonCode, Run, Status
 from cernis.parse import SiteType
 from cernis.report import report_markdown
+from cernis.report.json_report import author_defects
 
 HTML = {"content-type": "text/html; charset=utf-8"}
 PNG = {"content-type": "image/png", "etag": '"img1"'}
@@ -295,6 +297,310 @@ def test_a_copy_with_two_disagreeing_canonicals_is_ambiguous(tmp_path: Path) -> 
         Status.NOT_DETERMINABLE,
         ReasonCode.AMBIGUOUS,
     )
+
+
+# The same-article rule (Session 8): a redirect counts only to the same article
+
+STRAY = f"{WORDPRESS_URL}A"
+"""A canonical with a stray path segment, which the original's site redirects."""
+OTHER_ARTICLE = "https://blog.example.com/2026/09/an-unrelated-announcement/"
+
+
+def other_article(title: str | None = "An Unrelated Announcement") -> bytes:
+    """Write a different article on the original's site, naming itself as canonical.
+
+    :param title: Its og:title and <title>; ``None`` for a page with neither.
+    :return: The page.
+    """
+    page = edited("wordpress-entry", f"href='{WORDPRESS_URL}'", f"href='{OTHER_ARTICLE}'")
+    text = page.decode("utf-8")
+    if title is None:
+        text = text.replace(
+            '<meta property="og:title" content="A Synthetic Post About Fixtures" />\n', ""
+        ).replace("<title>A Synthetic Post About Fixtures &#8211; Example Blog</title>\n", "")
+        assert "og:title" not in text
+        assert "<title>" not in text
+    else:
+        text = text.replace("A Synthetic Post About Fixtures", title)
+    return text.encode("utf-8")
+
+
+def stray_web(landing: bytes, copy_html: bytes | None = None) -> Site:
+    """Script a web where the stray canonical redirects to another page.
+
+    :param landing: The page the redirect lands on.
+    :param copy_html: The copy; the DEV fixture with the stray canonical if ``None``.
+    :return: The scripted web.
+    """
+    copy = copy_html or edited("dev-article", f'href="{WORDPRESS_URL}"', f'href="{STRAY}"')
+    site = web(copy_html=copy)
+    site.add(STRAY, redirect(OTHER_ARTICLE))
+    site.add(OTHER_ARTICLE, respond(200, landing, HTML))
+    return site
+
+
+def test_a_canonical_that_redirects_to_a_different_article_is_a_defect(tmp_path: Path) -> None:
+    """The November 17 false negative: the copy agreed with an original that led elsewhere.
+
+    The defect is the copy's; the original's side records the same redirect as
+    a fact that points to it, so one wrong canonical is one defect.
+    """
+    run = pair_run(stray_web(other_article()), tmp_path, original=STRAY)
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    redirect_receipt = next(r for r in run.receipts if r.requested_url == STRAY)
+    assert (copy_side.status, copy_side.defect, copy_side.actor) == (
+        Status.OBSERVED,
+        True,
+        Actor.AUTHOR,
+    )
+    assert (original_side.status, original_side.defect, original_side.actor) == (
+        Status.OBSERVED,
+        False,
+        Actor.AUTHOR,
+    )
+    for side in (copy_side, original_side):
+        assert "a different article" in side.summary
+        assert '"A Synthetic Post About Fixtures"' in side.summary
+        assert '"An Unrelated Announcement"' in side.summary
+        observed = {(e.receipt_id, e.location, e.observed) for e in side.evidence}
+        assert (
+            redirect_receipt.id,
+            "redirect chain",
+            f"{STRAY} -> {OTHER_ARTICLE}",
+        ) in observed
+        titles = {e.observed for e in side.evidence if "og:title" in e.location}
+        assert titles == {"A Synthetic Post About Fixtures", "An Unrelated Announcement"}
+    assert copy_side.summary.startswith(
+        f"The copy's canonical URL ({STRAY}) leads to the original's page only through a "
+        f"redirect ({STRAY} -> {OTHER_ARTICLE}, receipt {redirect_receipt.id}), which lands on "
+        f"{OTHER_ARTICLE}, a different article"
+    )
+    assert original_side.summary.startswith(
+        f"The original's URL ({STRAY}) redirects (receipt {redirect_receipt.id}) to "
+        f"{OTHER_ARTICLE}, a different article from the copy"
+    )
+    assert original_side.summary.endswith(
+        f"The defect is reported once, on the copy's side (finding {copy_side.id})."
+    )
+    (advice,) = [f for f in run.findings if f.based_on == (copy_side.id,)]
+    assert advice.target == "epi.pair.canonical.set-dev-canonical-url-same-article:copy"
+    assert advice.summary == (
+        "Set canonical_url in the copy's DEV front matter to the URL of the article titled "
+        '"A Synthetic Post About Fixtures".'
+    )
+    assert not [f for f in run.findings if f.based_on == (original_side.id,)]
+
+
+def test_the_november_17_case_is_one_author_defect_for_the_pair(tmp_path: Path) -> None:
+    """One wrong canonical is counted once, in the pair check and in the run summary."""
+    site = stray_web(other_article())
+    # The copy's article links answer, so the summary counts the pair alone.
+    for link in (
+        "https://www.example.org/paper",
+        "https://dev.to/example-author/another-post-3c4d",
+    ):
+        site.add(link, respond(200, b"<html></html>", HTML))
+
+    run = pair_run(site, tmp_path, original=STRAY)
+
+    pair_defects = [
+        f for f in pick(run, "epi.pair.canonical") if f.defect and f.actor is Actor.AUTHOR
+    ]
+    assert [f.target for f in pair_defects] == ["copy"]
+    assert author_defects(run)[DEV_URL] == 1
+
+
+def test_the_original_side_keeps_the_defect_when_the_copy_side_has_none(tmp_path: Path) -> None:
+    """The original's side is the one defect when the copy's side is none.
+
+    The copy names its declared original exactly, with no redirect; only the
+    original's own canonical reaches it through one, and the original is
+    another article.
+    """
+    old_slug = "https://blog.example.com/2026/09/an-old-announcement-slug/"
+    original = other_article().replace(
+        f"href='{OTHER_ARTICLE}'".encode(), f"href='{old_slug}'".encode()
+    )
+    copy = edited("dev-article", f'href="{WORDPRESS_URL}"', f'href="{OTHER_ARTICLE}"')
+    site = web(copy_html=copy)
+    site.add(OTHER_ARTICLE, respond(200, original, HTML))
+    site.add(old_slug, redirect(OTHER_ARTICLE))
+
+    run = pair_run(site, tmp_path, original=OTHER_ARTICLE)
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    assert copy_side.defect is False
+    assert original_side.defect is True
+    assert "a different article from the copy" in original_side.summary
+    (advice,) = [f for f in run.findings if f.based_on == (original_side.id,)]
+    assert advice.target == "epi.pair.canonical.correct-original-url:original"
+
+
+def test_an_unrelated_copy_defect_does_not_hide_the_originals(tmp_path: Path) -> None:
+    """Audit aud_uimSrrNKFR: the original's side defers only to a same-article copy defect.
+
+    The copy declares no canonical (its own defect); the declared original
+    redirects to another article. That is a second, separate problem.
+    """
+    copy = edited("dev-article", f'  <link rel="canonical" href="{WORDPRESS_URL}">\n', "")
+
+    run = pair_run(stray_web(other_article(), copy_html=copy), tmp_path, original=STRAY)
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    assert copy_side.defect is True
+    assert "declares no canonical URL" in copy_side.summary
+    assert original_side.defect is True
+    assert "reported once" not in original_side.summary
+
+
+def test_the_copy_summary_names_the_redirect_it_relied_on(tmp_path: Path) -> None:
+    """Audit aud_uimSrrNKFR: the copy names the landing URL, the declared original redirects.
+
+    The summary must not say the copy's canonical redirects to itself.
+    """
+    copy = edited("dev-article", f'href="{WORDPRESS_URL}"', f'href="{OTHER_ARTICLE}"')
+
+    run = pair_run(stray_web(other_article(), copy_html=copy), tmp_path, original=STRAY)
+
+    copy_side = pick(run, "epi.pair.canonical", "copy")[0]
+    assert copy_side.defect is True
+    assert f"({OTHER_ARTICLE}) leads through a redirect" not in copy_side.summary
+    assert f"{STRAY} -> {OTHER_ARTICLE}" in copy_side.summary
+
+
+def test_a_trailing_slash_redirect_of_the_same_article_is_no_defect(tmp_path: Path) -> None:
+    """The common real case: the declared original only gains a slash."""
+    without_slash = WORDPRESS_URL.rstrip("/")
+    copy = edited("dev-article", f'href="{WORDPRESS_URL}"', f'href="{without_slash}"')
+    site = web(copy_html=copy)
+    site.add(without_slash, redirect(WORDPRESS_URL))
+
+    run = pair_run(site, tmp_path, original=without_slash)
+
+    sides = pick(run, "epi.pair.canonical")
+    assert [(f.status, f.defect) for f in sides] == [(Status.OBSERVED, False)] * 2
+    # The copy agrees with a URL that redirected, so its side ran the title rule;
+    # the original's canonical matches its URL by the trailing slash alone.
+    assert any("og:title" in e.location for e in sides[0].evidence)
+
+
+def test_an_unreadable_copy_gives_the_original_side_its_reason(tmp_path: Path) -> None:
+    """The title rule needs the copy's title; an unreadable copy's reason code carries over."""
+    site = stray_web(other_article())
+    site.add(DEV_URL, respond(403))
+
+    run = pair_run(site, tmp_path, original=STRAY)
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    assert (copy_side.status, copy_side.reason_code) == (
+        Status.NOT_DETERMINABLE,
+        ReasonCode.ACCESS_DENIED,
+    )
+    assert (original_side.status, original_side.reason_code) == (
+        Status.NOT_DETERMINABLE,
+        ReasonCode.ACCESS_DENIED,
+    )
+    assert original_side.question == (
+        "Whether the original's URL leads to the same article as the copy"
+    )
+
+
+@pytest.mark.parametrize(
+    ("title", "key"),
+    [
+        ("A Post - DEV Community", "a post"),
+        ("  A   Post  ", "a post"),
+        ("Stra\u00dfe", "strasse"),
+        (" - DEV Community", ""),
+        ("- DEV Community", ""),
+        ("Cafe\u0301", "caf\u00e9"),
+    ],
+    ids=["suffix", "whitespace", "casefold", "suffix-only", "suffix-only-unspaced", "nfc"],
+)
+def test_title_key(title: str, key: str) -> None:
+    """NFC, whitespace, case-folding, and DEV's suffix; a title that is only the suffix is empty."""
+    assert title_key(title) == key
+
+
+def test_a_title_that_is_only_the_platform_suffix_is_no_title(tmp_path: Path) -> None:
+    """Audit aud_uimSrrNKFR: " - DEV Community" alone names no article, so it is not compared."""
+    copy = (
+        edited(
+            "dev-article",
+            '  <meta property="og:title" content="A Synthetic Post About Fixtures">\n',
+            "",
+        )
+        .replace(
+            b"<title>A Synthetic Post About Fixtures - DEV Community</title>",
+            b"<title> - DEV Community</title>",
+        )
+        .replace(f'href="{WORDPRESS_URL}"'.encode(), f'href="{STRAY}"'.encode())
+    )
+
+    run = pair_run(stray_web(other_article(), copy_html=copy), tmp_path, original=STRAY)
+
+    copy_side = pick(run, "epi.pair.canonical", "copy")[0]
+    assert (copy_side.status, copy_side.reason_code) == (
+        Status.NOT_DETERMINABLE,
+        ReasonCode.AMBIGUOUS,
+    )
+
+
+def test_a_canonical_that_redirects_to_the_same_article_stays_equivalent(tmp_path: Path) -> None:
+    """An old slug that redirects to the original, the same article by title: no defect."""
+    old_slug = "https://blog.example.com/2026/10/an-old-slug/"
+    copy = edited("dev-article", f'href="{WORDPRESS_URL}"', f'href="{old_slug}"')
+    site = web(copy_html=copy)
+    site.add(old_slug, redirect(WORDPRESS_URL))
+
+    run = pair_run(site, tmp_path)
+
+    (copy_side,) = pick(run, "epi.pair.canonical", "copy")
+    redirect_receipt = next(r for r in run.receipts if r.requested_url == old_slug)
+    assert (copy_side.status, copy_side.defect) == (Status.OBSERVED, False)
+    assert copy_side.summary == (
+        f"The copy's canonical URL ({old_slug}) is equivalent to the original's URL "
+        f"({WORDPRESS_URL}): redirect, receipt {redirect_receipt.id}."
+    )
+    titles = [e for e in copy_side.evidence if "og:title" in e.location]
+    assert [e.observed for e in titles] == ["A Synthetic Post About Fixtures"] * 2
+
+
+def test_a_missing_title_leaves_the_same_article_question_open(tmp_path: Path) -> None:
+    """Without a title on the page the redirect lands on, Cernis cannot tell the articles apart."""
+    run = pair_run(stray_web(other_article(title=None)), tmp_path, original=STRAY)
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    for side in (copy_side, original_side):
+        assert (side.status, side.reason_code) == (Status.NOT_DETERMINABLE, ReasonCode.AMBIGUOUS)
+    assert copy_side.question == (
+        "Whether the copy's canonical URL leads to the same article as the copy"
+    )
+    searched = [e for e in copy_side.evidence if e.searched_for is not None]
+    assert searched
+    assert "og:title" in (searched[0].searched_for or "")
+
+
+def test_the_dev_suffix_and_case_do_not_make_a_different_article(tmp_path: Path) -> None:
+    """A DEV <title> with " - DEV Community" matches an og:title in other case."""
+    copy = edited(
+        "dev-article",
+        '  <meta property="og:title" content="A Synthetic Post About Fixtures">\n',
+        "",
+    ).replace(f'href="{WORDPRESS_URL}"'.encode(), f'href="{STRAY}"'.encode())
+
+    run = pair_run(
+        stray_web(other_article(title="a synthetic post about FIXTURES"), copy_html=copy),
+        tmp_path,
+        original=STRAY,
+    )
+
+    copy_side, original_side = pick(run, "epi.pair.canonical")
+    assert (copy_side.status, copy_side.defect) == (Status.OBSERVED, False)
+    assert (original_side.status, original_side.defect) == (Status.OBSERVED, False)
+    copy_title = next(e for e in copy_side.evidence if e.location == "the copy's <title>")
+    assert copy_title.observed == "A Synthetic Post About Fixtures - DEV Community"
 
 
 # epi.canonical.resolves

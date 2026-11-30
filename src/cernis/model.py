@@ -554,6 +554,11 @@ class Snapshot:
         as sorted ``(name, value)`` pairs (Session 6c); ``None`` for a
         snapshot stored before them. When present, ``head_sha256`` must be
         :func:`head_hash` of them, so the two can never disagree.
+    :param unhashed_head_fields: Head fields the extractor records but leaves
+        out of ``head_sha256``, as sorted ``(name, value)`` pairs (Session 8,
+        normalization version 4: DEV's render timestamps). None of their names
+        is also in ``head_fields``. Empty for every other extractor, and for a
+        snapshot stored before them.
     :raises ModelError: If an identifier is blank, a hash is malformed, or
         the head fields are malformed or disagree with ``head_sha256``.
     """
@@ -566,6 +571,7 @@ class Snapshot:
     head_sha256: str
     frame_sha256: str
     head_fields: HeadFields | None = None
+    unhashed_head_fields: HeadFields = ()
 
     def __post_init__(self) -> None:
         """Validate the snapshot; the class docstring lists what raises ModelError."""
@@ -579,18 +585,34 @@ class Snapshot:
         _require_sha256(owner, "head_sha256", self.head_sha256)
         _require_sha256(owner, "frame_sha256", self.frame_sha256)
         if self.head_fields is not None:
-            fields = self.head_fields
-            if not isinstance(fields, tuple) or not all(
-                isinstance(pair, tuple)
-                and len(pair) == 2
-                and all(isinstance(part, str) for part in pair)
-                for pair in fields
-            ):
-                raise ModelError(f"{owner}: head_fields must be a tuple of (name, value) strings")
-            if list(fields) != sorted(fields):
-                raise ModelError(f"{owner}: head_fields must be sorted")
-            if head_hash(fields) != self.head_sha256:
+            _require_fields(owner, "head_fields", self.head_fields)
+            if head_hash(self.head_fields) != self.head_sha256:
                 raise ModelError(f"{owner}: head_sha256 is not the hash of head_fields")
+        _require_fields(owner, "unhashed_head_fields", self.unhashed_head_fields)
+        hashed = {name for name, _ in self.head_fields or ()}
+        both = sorted(hashed & {name for name, _ in self.unhashed_head_fields})
+        if both:
+            raise ModelError(
+                f"{owner}: unhashed_head_fields must not repeat a hashed head field: "
+                + ", ".join(both)
+            )
+
+
+def _require_fields(owner: str, name: str, fields: object) -> None:
+    """Raise unless ``fields`` is a sorted tuple of ``(name, value)`` string pairs.
+
+    :param owner: Description of the object being validated, for the message.
+    :param name: The field name, for the message.
+    :param fields: The value.
+    :raises ModelError: If it is not.
+    """
+    if not isinstance(fields, tuple) or not all(
+        isinstance(pair, tuple) and len(pair) == 2 and all(isinstance(part, str) for part in pair)
+        for pair in fields
+    ):
+        raise ModelError(f"{owner}: {name} must be a tuple of (name, value) strings")
+    if list(fields) != sorted(fields):
+        raise ModelError(f"{owner}: {name} must be sorted")
 
 
 class RunError(ModelError):
