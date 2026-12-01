@@ -47,7 +47,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **The WordPress frame identified, C-2d fixed (session 8b, 2026-12-01).** Two captures of one original differ only in the sidebar's Calendar widget (it marks today), a real visible change, so no normalization rule was added and the normalization stays at version 4 (DESIGN.md section 3). C-2d is fixed in DESIGN.md section 8 with falsifiers (a) `UNKNOWN` causes and (b) `UNCLASSIFIED` page changes; its procedure is `docs/experiments/2026-12-c2d.md`, window not chosen. DESIGN.md is at draft 2.17.
 
-**Next:** the Owner chooses C-2d's window and makes its five runs; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
+**The GEO/AEO checks (session 9, 2026-12-01).** `src/cernis/checks/geo.py` (`peri.jsonld.article`, `peri.dates`, `peri.author`, `peri.content.served`) and `src/cernis/checks/llms_txt.py` (site-level `epi.llms_txt`), each at version 1, with sources cited in DESIGN.md section 4. Claim C-6 is fixed in section 8; the first full audit after them is in `docs/experiments/2026-12-geo-review.md`, awaiting the Owner's review. DESIGN.md is at draft 2.18.
+
+**Next:** the Owner marks the C-6 review sheet; the Owner chooses C-2d's window and makes its five runs; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
 
 ## Principles (DESIGN.md section 2)
 

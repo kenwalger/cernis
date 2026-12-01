@@ -105,6 +105,20 @@ CHECKS: tuple[CheckSpec, ...] = (
         "Robots meta tags and the X-Robots-Tag header, reported as facts.",
         version="2",
     ),
+    # Session 9: the GEO/AEO checks, what search and AI answer engines read (claim C-6).
+    _peri(
+        "peri.jsonld.article",
+        "What each Article-type JSON-LD item says: headline, author, dates, image, publisher.",
+    ),
+    _peri(
+        "peri.dates",
+        "Every published and modified date the page states, and whether they agree.",
+    ),
+    _peri("peri.author", "Every author name the page states, and whether they agree."),
+    _peri(
+        "peri.content.served",
+        "The article body's word count in the HTML as served, before any script runs.",
+    ),
     _epi(
         "epi.pair.canonical",
         "A copy's canonical points at its original; the original's, at itself.",
@@ -156,11 +170,16 @@ CHECKS: tuple[CheckSpec, ...] = (
         # what the check can produce changed (the Session 7 audit, aud_BzbIG6RavZ).
         version="2",
     ),
+    _epi(
+        "epi.llms_txt",
+        "Whether the site has an llms.txt (a proposal, not a standard); never a defect.",
+        implemented=True,
+    ),
 )
 """Every registered check, peritext first, in DESIGN.md order."""
 
 
-SITE_LEVEL: frozenset[str] = frozenset({"epi.og.image.shared"})
+SITE_LEVEL: frozenset[str] = frozenset({"epi.og.image.shared", "epi.llms_txt"})
 """Checks whose findings are about a set of audited articles, not one page.
 
 Reports show them in their own "Site" section. Each finding still names one

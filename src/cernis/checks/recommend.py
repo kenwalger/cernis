@@ -19,11 +19,13 @@ about (the observed finding's target, or ``canonical N``), so every
 recommendation in a run has its own key.
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
 from cernis.checks.epitext import LANDING
+from cernis.checks.geo import GOOGLE_RECOMMENDED, NO_AUTHOR, NONE_PARSED, NOT_SEARCHED
 from cernis.checks.peritext import canonical_problem
 from cernis.checks.recommendations import template_for
 from cernis.checks.registry import check
@@ -437,3 +439,136 @@ def sitemap_recommendation(
             count=str(others),
         )
     ]
+
+
+_ARTICLE_MEANING = {
+    "headline": "the article's title",
+    "author": "the author as a Person or Organization with a name",
+    "datePublished": "the date and time the article was first published, with a time zone",
+    "dateModified": "the date and time the article was last modified, with a time zone",
+    "image": "the URL of an image representative of the article",
+}
+_ITEM = re.compile(
+    r"^\w+ is (?:present in|absent from) the (\w+) item in JSON-LD block (\d+)"
+    r"(?: \((?:\[\d+\])?@graph(?:\[\d+\])?\)| \(\[\d+\]\))?(.*)$",
+    re.DOTALL,
+)
+"""A ``peri.jsonld.article`` property summary, as :mod:`cernis.checks.geo` writes it:
+the item's kind, its block, and the rest, which is compared whole, never searched."""
+
+
+def geo_recommendations(
+    findings: list[Finding], *, site: SiteType | None, new_id: NewId
+) -> list[Finding]:
+    """Recommend changes for GEO/AEO findings the author can act on, or might.
+
+    Each rests on one ``OBSERVED`` finding (``based_on``), and each fact it
+    rests on is a fact, not a defect, except a date:
+
+    - a page with no article item: add Article or BlogPosting structured data
+      (``peri.jsonld.article.add-article``), unless a JSON-LD block did not
+      parse, since the item may be in it (``peri.jsonld.parses`` asks for
+      the fix);
+    - a property Google Search Central's Article documentation recommends
+      (:data:`~cernis.checks.geo.GOOGLE_RECOMMENDED`) that an article item
+      lacks (absent, empty, or an author with no name);
+    - a date that is not ISO 8601 (a defect);
+    - a page that names no author in any source: add the author to the
+      structured data (``peri.author.add-author``), on the article item when
+      there is one. It stands in for an item's missing ``author``, which then
+      gets no recommendation of its own.
+
+    A property finding's summary is read with an anchored pattern (:data:`_ITEM`)
+    and its remainder compared whole, so a value on the page cannot change
+    which recommendation is made. A date recommendation does not quote the
+    page's value; it is in the finding's evidence.
+
+    ``publisher`` is reported but never recommended, since that documentation
+    does not recommend it. ``peri.dates`` and ``peri.content.served`` never
+    lead to a recommendation.
+
+    :param findings: The page's findings from :func:`cernis.checks.geo.geo_findings`.
+    :param site: The page's site type, for the wording of ``UNKNOWN`` findings.
+    :param new_id: The run's finding id source.
+    :return: The recommendations, in the order of the findings they rest on.
+    """
+    advice: list[Finding] = []
+    no_author = any(
+        f.check_id == "peri.author" and f.target == "agreement" and f.summary.startswith(NO_AUTHOR)
+        for f in findings
+    )
+    first_item = next(
+        (
+            match
+            for f in findings
+            if f.check_id == "peri.jsonld.article" and f.target == "headline"
+            for match in [_ITEM.match(f.summary)]
+            if match is not None
+        ),
+        None,
+    )
+    item_text = (
+        f"its {first_item.group(1)} item (JSON-LD block {first_item.group(2)})"
+        if first_item is not None
+        else "its Article or BlogPosting item"
+    )
+    for finding in findings:
+        if not (finding.status is Status.OBSERVED and finding.actor in _ACTIONABLE):
+            continue
+        if finding.check_id == "peri.author":
+            if finding.target == "agreement" and finding.summary.startswith(NO_AUTHOR):
+                advice.append(
+                    _recommend("peri.author.add-author", finding, "", new_id, site, item=item_text)
+                )
+            continue
+        if finding.check_id != "peri.jsonld.article":
+            continue
+        if not finding.target:
+            if not finding.summary.startswith((NOT_SEARCHED, NONE_PARSED)):
+                advice.append(
+                    _recommend("peri.jsonld.article.add-article", finding, "", new_id, site)
+                )
+            continue
+        prop = finding.target.rsplit(" ", 1)[-1]
+        item = _ITEM.match(finding.summary)
+        assert item is not None, finding.summary
+        kind, block, rest = item.group(1), item.group(2), item.group(3)
+        if finding.defect:
+            advice.append(
+                _recommend(
+                    "peri.jsonld.article.fix-date",
+                    finding,
+                    finding.target,
+                    new_id,
+                    site,
+                    prop=prop,
+                    kind=kind,
+                    block=block,
+                )
+            )
+            continue
+        if prop not in GOOGLE_RECOMMENDED or (prop == "author" and no_author):
+            continue
+        if rest == ".":
+            state = f"has no {prop}"
+        elif rest == ", but empty.":
+            state = f"has an empty {prop}"
+        elif rest == ", but gives no name.":
+            state = f"has an {prop} with no name"
+        else:
+            continue
+        advice.append(
+            _recommend(
+                "peri.jsonld.article.add-property",
+                finding,
+                finding.target,
+                new_id,
+                site,
+                prop=prop,
+                kind=kind,
+                block=block,
+                meaning=_ARTICLE_MEANING[prop],
+                state=state,
+            )
+        )
+    return advice

@@ -37,7 +37,7 @@ from urllib.parse import urlsplit
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from cernis.model import ExtractorSelection
-from cernis.parse.html import Link, links_in, visible_text
+from cernis.parse.html import Link, TimeElement, links_in, times_in, visible_text
 from cernis.urls import normalize_url
 
 
@@ -314,6 +314,8 @@ class Article:
     :param links: The ``<a href>`` links in the body, in order; empty if not
         found.
     :param problem: Why no body was found, or ``None``.
+    :param times: The ``<time datetime>`` elements in the body, in order
+        (Session 9, for ``peri.dates``); empty if not found.
     """
 
     extractor: Extractor
@@ -321,6 +323,7 @@ class Article:
     text: str | None
     links: tuple[Link, ...]
     problem: str | None
+    times: tuple[TimeElement, ...] = ()
 
 
 def read_article(
@@ -348,4 +351,5 @@ def read_article(
         text=visible_text(match.node, skip),
         links=links_in(match.node, skip),
         problem=None,
+        times=times_in(match.node, skip),
     )

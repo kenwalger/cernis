@@ -16,7 +16,12 @@ Every conditional wording must also say whose change it is otherwise
 (:data:`HEDGES`). Like the no-promise phrase list, it is a floor, not a
 proof: an imperative verb not on the list is not caught. When review finds a
 case the list missed, add it here (the Session 7 audit, ``aud_BzbIG6RavZ``,
-added the clause rule, the hedge, and three verbs).
+added the clause rule, the hedge, and three verbs; Session 9 added "write",
+which ``peri.jsonld.article.fix-date`` opens with).
+
+Since Session 9, a recommendation can also rest on an ``UNKNOWN`` fact:
+``peri.jsonld.article.add-property`` asks for a property Google's Article
+documentation recommends, which is not a defect. The same rule applies.
 """
 
 import itertools
@@ -27,8 +32,10 @@ import pytest
 from parse_support import DEV_URL, receipt_for
 
 from cernis.checks.epitext import epi_actor
+from cernis.checks.geo import geo_findings
 from cernis.checks.peritext import peritext_findings
 from cernis.checks.recommend import (
+    geo_recommendations,
     recommendations_for,
     resource_recommendations,
     sitemap_recommendation,
@@ -37,6 +44,8 @@ from cernis.checks.recommendations import TEMPLATES, template_for
 from cernis.checks.registry import check
 from cernis.model import Actor, Evidence, Finding, Status
 from cernis.parse import SiteType, parse_page
+from cernis.parse.extractors import read_article
+from cernis.parse.html import parse_tree
 from cernis.promises import find_outcome_language
 
 IMPERATIVES: tuple[str, ...] = (
@@ -56,6 +65,7 @@ IMPERATIVES: tuple[str, ...] = (
     "update",
     "use",
     "verify",
+    "write",
 )
 """Imperative openings that instruct the reader to change something."""
 
@@ -100,19 +110,32 @@ REACHABLE_GENERIC = frozenset(
         "epi.og.image.resolves.fix-image",
         "epi.links.resolve.fix-link",
         "epi.sitemap.listed.add-page",
+        "peri.jsonld.article.add-property",
+        "peri.jsonld.article.fix-date",
+        "peri.jsonld.article.add-article",
+        "peri.author.add-author",
     }
 )
-"""Every template an ``UNKNOWN`` defect reaches on a page with no site type."""
+"""Every template an ``UNKNOWN`` defect (or, for Session 9's ``add-property``,
+``add-article``, and ``add-author``, fact) reaches on a page with no site type."""
 
 REACHABLE_DEV = frozenset(
     {
         "peri.og.core.add-required",
         "peri.jsonld.parses.fix-json",
         "epi.og.image.resolves.fix-image",
+        "peri.jsonld.article.add-property",
+        "peri.jsonld.article.fix-date",
+        "peri.jsonld.article.add-article",
+        "peri.author.add-author",
     }
 )
-"""Every template an ``UNKNOWN`` defect reaches on DEV: og:image and JSON-LD,
-which head_fields.toml lists as ``UNKNOWN`` there."""
+"""Every template an ``UNKNOWN`` defect (or fact) reaches on DEV: og:image and
+JSON-LD, which head_fields.toml lists as ``UNKNOWN`` there; Session 9's checks
+read the same file for JSON-LD."""
+
+BORN_CONDITIONAL = frozenset({"peri.jsonld.article", "peri.author"})
+"""Checks added after Session 7 with their conditional wordings from version 1."""
 
 
 def unconditional_instructions(text: str) -> list[str]:
@@ -151,6 +174,11 @@ GENERIC_PAGES: tuple[bytes, ...] = (
     b"<meta property='og:image' content='https://pages.example.org/i.png'>"
     b"<meta property='og:url' content='https://pages.example.org/another/'>"
     b"</head><body></body></html>",
+    # An article item with no image and a date that is not ISO 8601 (Session 9).
+    b"<html lang='en'><head><script type='application/ld+json'>"
+    b'{"@type":"BlogPosting","headline":"A post","author":{"name":"A"},'
+    b'"datePublished":"20/10/2026","dateModified":"2026-10-21"}'
+    b"</script></head><body></body></html>",
 )
 
 DEV_PAGE = (
@@ -160,9 +188,26 @@ DEV_PAGE = (
     "<script type='application/ld+json'>{not json</script></head><body></body></html>"
 ).encode()
 
+DEV_ARTICLE_PAGE = (
+    f"<html lang='en'><head><link rel='canonical' href='{DEV_URL}'>"
+    "<meta property='og:title' content='A post'><meta property='og:type' content='article'>"
+    f"<meta property='og:url' content='{DEV_URL}'>"
+    "<script type='application/ld+json'>"
+    '{"@type":"Article","headline":"A post","author":{"name":"A"},'
+    '"datePublished":"20/10/2026","dateModified":"2026-10-21"}'
+    "</script></head><body></body></html>"
+).encode()
+"""A DEV page whose Article item has no image and a date that is not ISO 8601."""
+
+DEV_BARE_PAGE = (
+    f"<html lang='en'><head><link rel='canonical' href='{DEV_URL}'></head><body></body></html>"
+).encode()
+"""A DEV page with no JSON-LD and no author anywhere (``DEV_PAGE``'s block does not
+parse, and a page with an unparsed block gets no add-article recommendation)."""
+
 
 def _peritext(body: bytes, url: str, site: SiteType | None) -> list[Finding]:
-    """Run the peritext checks and their recommendations over one page.
+    """Run the peritext and GEO/AEO checks and their recommendations over one page.
 
     :param body: The page.
     :param url: Its URL.
@@ -173,7 +218,18 @@ def _peritext(body: bytes, url: str, site: SiteType | None) -> list[Finding]:
     page = parse_page(receipt, body)
     new_id = _ids()
     observed = peritext_findings(page, receipt, subject_url=url, site=site, new_id=new_id)
-    return recommendations_for(observed, page=page, receipt=receipt, site=site, new_id=new_id)
+    advice = recommendations_for(observed, page=page, receipt=receipt, site=site, new_id=new_id)
+    tree, _ = parse_tree(body, receipt.header("content-type"))
+    geo = geo_findings(
+        page,
+        receipt,
+        tree=tree,
+        article=read_article(tree, url, site),
+        subject_url=url,
+        site=site,
+        new_id=new_id,
+    )
+    return advice + geo_recommendations(geo, site=site, new_id=new_id)
 
 
 def _defect(
@@ -237,7 +293,11 @@ def rendered(site: SiteType | None) -> list[Finding]:
     :return: The recommendations, all with actor ``UNKNOWN``.
     """
     if site is SiteType.DEV:
-        advice = _peritext(DEV_PAGE, DEV_URL, site)
+        advice = [
+            r
+            for page in (DEV_PAGE, DEV_ARTICLE_PAGE, DEV_BARE_PAGE)
+            for r in _peritext(page, DEV_URL, site)
+        ]
         return [r for r in advice + _resources(DEV_URL, site) if r.actor is Actor.UNKNOWN]
     advice = [r for body in GENERIC_PAGES for r in _peritext(body, GENERIC_URL, None)]
     advice += _resources(GENERIC_URL, None)
@@ -336,9 +396,12 @@ def test_every_unknown_wording_says_whose_change_it_is_otherwise(
 
 
 def test_every_check_with_a_conditional_wording_moved_its_version() -> None:
-    """Session 7 changed what these checks produce, so none is still at version 1."""
+    """Session 7 changed what these checks produce, so none is still at version 1.
+
+    Checks born with their conditional wording (:data:`BORN_CONDITIONAL`) are exempt.
+    """
     for template in TEMPLATES:
-        if template.variant_of:
+        if template.variant_of and template.check_id not in BORN_CONDITIONAL:
             assert check(template.check_id).version != "1", template.check_id
 
 

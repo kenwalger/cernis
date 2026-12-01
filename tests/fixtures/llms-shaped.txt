@@ -1,0 +1,9 @@
+# Example Blog
+
+> A hand-written llms.txt in the shape the llms.txt proposal describes.
+
+Notes for agents reading this synthetic site.
+
+## Posts
+
+- [Notes on Synthetic Dates](https://blog.example.com/2026/10/notes-on-synthetic-dates/): a synthetic post

@@ -474,6 +474,194 @@ TEMPLATES: tuple[RecommendationTemplate, ...] = (
             "under {section} but not {url}."
         ),
     ),
+    # Session 9: peri.jsonld.article. add-property rests on a fact (a property
+    # Google's Article documentation recommends is absent, empty, or nameless),
+    # fix-date on a defect (a date that is not ISO 8601).
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-property",
+        check_id="peri.jsonld.article",
+        action=(
+            "Add {prop} to the {kind} item in the page's JSON-LD (block {block}), giving {meaning}."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends {prop} "
+            "in article structured data, and the page's {kind} item {state}."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-property.if-unknown",
+        check_id="peri.jsonld.article",
+        action=(
+            "If you control the page's structured data, add {prop} to its {kind} item (JSON-LD "
+            "block {block}), giving {meaning}; if a theme, plugin, or platform writes it, the "
+            "change is theirs to make."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends {prop} "
+            "in article structured data, and the page's {kind} item {state}."
+        ),
+        variant_of="peri.jsonld.article.add-property",
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.fix-date",
+        check_id="peri.jsonld.article",
+        action=(
+            "Write {prop} in the {kind} item of the page's JSON-LD (block {block}) as an ISO 8601 "
+            "date or date-time, such as 2026-10-28 or 2026-10-28T12:38:00+00:00."
+        ),
+        rationale=(
+            "schema.org gives {prop} the type Date or DateTime, both ISO 8601 values, and the "
+            "value the page gives (in this recommendation's finding) is not one."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.fix-date.if-unknown",
+        check_id="peri.jsonld.article",
+        action=(
+            "If you control the page's structured data, write {prop} in its {kind} item (JSON-LD "
+            "block {block}) as an ISO 8601 date or date-time, such as 2026-10-28 or "
+            "2026-10-28T12:38:00+00:00; if a theme, plugin, or platform writes it, the change "
+            "is theirs to make."
+        ),
+        rationale=(
+            "schema.org gives {prop} the type Date or DateTime, both ISO 8601 values, and the "
+            "value the page gives (in this recommendation's finding) is not one."
+        ),
+        variant_of="peri.jsonld.article.fix-date",
+    ),
+    # Session 9, at the Owner's request: recommendations resting on the fact
+    # that the page has no article item, or names no author anywhere.
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-article",
+        check_id="peri.jsonld.article",
+        action=(
+            "Add Article or BlogPosting structured data to the page as a JSON-LD block, with "
+            "headline, author (with a name), datePublished, dateModified, and image."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "Article, NewsArticle, or BlogPosting structured data for an article, with no "
+            "required properties, and recommends author, dateModified, datePublished, "
+            "headline, and image; the page's JSON-LD has no Article, BlogPosting, "
+            "NewsArticle, or TechArticle item."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-article.if-unknown",
+        check_id="peri.jsonld.article",
+        action=(
+            "If you control the page's structured data, add Article or BlogPosting structured "
+            "data to it as a JSON-LD block, with headline, author (with a name), datePublished, "
+            "dateModified, and image; if a theme, plugin, or platform writes it, the change is "
+            "theirs to make."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "Article, NewsArticle, or BlogPosting structured data for an article, with no "
+            "required properties, and recommends author, dateModified, datePublished, "
+            "headline, and image; the page's JSON-LD has no Article, BlogPosting, "
+            "NewsArticle, or TechArticle item."
+        ),
+        variant_of="peri.jsonld.article.add-article",
+    ),
+    RecommendationTemplate(
+        id="peri.author.add-author",
+        check_id="peri.author",
+        action=(
+            "Add the article's author to its structured data, as author with a name (a Person "
+            "or Organization) on {item}."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "author, with author.name, and the page names no author in any source Cernis "
+            "reads: the author meta tag, article:author, JSON-LD author, or rel=author links."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.author.add-author.if-unknown",
+        check_id="peri.author",
+        action=(
+            "If you control the page's structured data, add the article's author to it, as "
+            "author with a name (a Person or Organization) on {item}; if a theme, plugin, or "
+            "platform writes it, the change is theirs to make."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "author, with author.name, and the page names no author in any source Cernis "
+            "reads: the author meta tag, article:author, JSON-LD author, or rel=author links."
+        ),
+        variant_of="peri.author.add-author",
+    ),
+    # DEV wordings for Session 9's templates: DEV's json-ld is UNKNOWN in
+    # head_fields.toml, so the condition is whether the front matter sets it.
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-property.if-unknown-dev",
+        check_id="peri.jsonld.article",
+        variant_of="peri.jsonld.article.add-property",
+        site_type=SiteType.DEV,
+        action=(
+            "If a key in the post's DEV front matter sets {prop} in its {kind} structured data "
+            "(JSON-LD block {block}), set it, giving {meaning}; if DEV writes {prop}, only DEV "
+            "can change it."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends {prop} "
+            "in article structured data, and the page's {kind} item {state}. On DEV, the "
+            "structured data mixes what the post's front matter sets with what DEV writes."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.fix-date.if-unknown-dev",
+        check_id="peri.jsonld.article",
+        variant_of="peri.jsonld.article.fix-date",
+        site_type=SiteType.DEV,
+        action=(
+            "If a key in the post's DEV front matter sets {prop} in its {kind} structured data "
+            "(JSON-LD block {block}), give it an ISO 8601 date or date-time, such as "
+            "2026-10-28 or 2026-10-28T12:38:00+00:00; if DEV writes {prop}, only DEV can "
+            "change it."
+        ),
+        rationale=(
+            "schema.org gives {prop} the type Date or DateTime, both ISO 8601 values, and the "
+            "value the page gives (in this recommendation's finding) is not one. On DEV, the "
+            "structured data mixes what the post's front matter sets with what DEV writes."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.jsonld.article.add-article.if-unknown-dev",
+        check_id="peri.jsonld.article",
+        variant_of="peri.jsonld.article.add-article",
+        site_type=SiteType.DEV,
+        action=(
+            "If a key in the post's DEV front matter controls its structured data, use it to "
+            "add an Article or BlogPosting item with headline, author (with a name), "
+            "datePublished, dateModified, and image; if DEV writes the structured data, only "
+            "DEV can change it."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "Article, NewsArticle, or BlogPosting structured data for an article, with no "
+            "required properties, and recommends author, dateModified, datePublished, "
+            "headline, and image; the page's JSON-LD has no Article, BlogPosting, "
+            "NewsArticle, or TechArticle item."
+        ),
+    ),
+    RecommendationTemplate(
+        id="peri.author.add-author.if-unknown-dev",
+        check_id="peri.author",
+        variant_of="peri.author.add-author",
+        site_type=SiteType.DEV,
+        action=(
+            "If a key in the post's DEV front matter, or your DEV profile, sets the author in "
+            "its structured data, give it the author's name; if DEV writes it, only DEV can "
+            "change it."
+        ),
+        rationale=(
+            "Google Search Central's Article structured data documentation recommends "
+            "author, with author.name, and the page names no author in any source Cernis "
+            "reads: the author meta tag, article:author, JSON-LD author, or rel=author links."
+        ),
+    ),
 )
 """Every recommendation template in the package."""
 

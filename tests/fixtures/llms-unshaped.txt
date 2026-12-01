@@ -1,0 +1,6 @@
+Example Blog
+A hand-written llms.txt whose first line is not an H1 heading.
+
+## Posts
+
+- https://blog.example.com/2026/10/notes-on-synthetic-dates/

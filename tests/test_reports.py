@@ -112,7 +112,7 @@ def test_the_json_report_counts_sections_and_nothing_else(tmp_path: Path) -> Non
 
     statuses = [f["status"] for f in payload["findings"]]
     assert payload["counts"] == {
-        "site": 0,
+        "site": 2,  # each site's llms.txt (Session 9)
         "observed": statuses.count("OBSERVED"),
         "recommendations": statuses.count("RECOMMENDATION"),
         "not_determinable": statuses.count("NOT_DETERMINABLE"),
@@ -144,8 +144,9 @@ def test_the_markdown_report_has_the_header_and_three_sections(tmp_path: Path) -
     headings = [line for line in text.splitlines() if line.startswith("## ")]
     assert headings == [
         "## Summary",
-        "## Site (0)",
-        f"## Observed ({statuses.count('OBSERVED')})",
+        "## Site (2)",
+        # Site-level facts are under Site, not Observed.
+        f"## Observed ({statuses.count('OBSERVED') - 2})",
         f"## Recommendations ({statuses.count('RECOMMENDATION')})",
         f"## Not determinable (non liquet) ({statuses.count('NOT_DETERMINABLE')})",
     ]
@@ -192,9 +193,22 @@ def test_a_single_page_report_is_titled_after_the_page(tmp_path: Path) -> None:
 
 
 def test_an_empty_section_says_none(tmp_path: Path) -> None:
-    """A page with no defects has no recommendations, and the section says so."""
+    """A page with no defects has no recommendations, and the section says so.
+
+    Since Session 9 a page whose structured data lacks what Google's Article
+    documentation recommends, or names no author, gets recommendations too, so
+    the page here has complete structured data.
+    """
     site = Site()
-    site.add(WORDPRESS_PAGE, respond(200, fixture("wordpress-entry"), HTML))
+    site.add(WORDPRESS_PAGE, respond(200, fixture("geo-wordpress"), HTML))
+    site.add(
+        "https://blog.example.com/2026/10/notes-on-synthetic-dates/",
+        respond(200, b"<html></html>", HTML),
+    )
+    site.add(
+        "https://blog.example.com/wp-content/uploads/2026/10/dates.png",
+        respond(200, b"PNG", {"content-type": "image/png"}),
+    )
     site.add(SYNTHETIC_POST, respond(200, b"<html></html>", HTML))
     site.add(WP_IMAGE, respond(200, b"PNG", {"content-type": "image/png"}))
     # The article body's two links (Session 5b) answer too.

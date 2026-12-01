@@ -204,6 +204,18 @@ class Link:
 
 
 @dataclass(frozen=True, kw_only=True)
+class TimeElement:
+    """One ``<time>`` element with a ``datetime`` attribute.
+
+    :param datetime: The ``datetime`` attribute, exactly as written.
+    :param classes: Its class tokens, lowercased, in order.
+    """
+
+    datetime: str
+    classes: tuple[str, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class ParsedPage:
     """What Cernis read from one receipt's body.
 
@@ -436,6 +448,23 @@ def _inside(node: LexborNode, top: LexborNode, skip: frozenset[int]) -> bool:
             return True
         current = current.parent
     return False
+
+
+def times_in(node: LexborNode, skip: frozenset[int] = frozenset()) -> tuple[TimeElement, ...]:
+    """Collect the ``<time datetime>`` elements inside an element.
+
+    :param node: The element.
+    :param skip: The ``mem_id`` of each element whose time elements are left out.
+    :return: The time elements that have a ``datetime`` attribute, in document order.
+    """
+    return tuple(
+        TimeElement(
+            datetime=time.attributes.get("datetime") or "",
+            classes=tuple((time.attributes.get("class") or "").lower().split()),
+        )
+        for time in node.css("time[datetime]")
+        if not (skip and _inside(time, node, skip))
+    )
 
 
 def links_in(node: LexborNode, skip: frozenset[int] = frozenset()) -> tuple[Link, ...]:

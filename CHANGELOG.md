@@ -11,6 +11,29 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- Five GEO/AEO checks, each at version 1 (Session 9, DESIGN.md section 4),
+  whose sources were read on 2026-12-01 and are cited in DESIGN.md:
+  `peri.jsonld.article` (each Article, BlogPosting, NewsArticle, or
+  TechArticle item's headline, author, dates, image, and publisher; a defect
+  only for a date that is not ISO 8601; recommendations, resting on the
+  fact, for the properties Google's Article documentation recommends, and
+  for adding Article or BlogPosting structured data when there is none),
+  `peri.dates` (every published and modified date and whether they agree,
+  as days in UTC), `peri.author` (every author name and whether they agree,
+  after NFC, whitespace, and case-folding; a recommendation to add the author
+  to the structured data when no source names one), `peri.content.served` (the
+  article body's word count as served; `REQUIRES_RENDERING` for an app
+  shell), and the site-level `epi.llms_txt` (each site's llms.txt, at the
+  prefix root and the origin root, once per run; never a defect). Every
+  audit now makes one or two more requests per site. Claim C-6 is fixed in
+  DESIGN.md section 8, and `docs/experiments/2026-12-geo-review.md` is its
+  review sheet. Every JSON-LD finding's actor is the `json-ld` field's control
+  in `head_fields.toml` (`UNKNOWN` on DEV). Dates are read as ISO 8601's
+  date and date-time forms (ASCII digits, value-checked); words are tokens with
+  a letter or digit; llms.txt's H1 follows CommonMark's ATX heading (the
+  Session 9 audit, `aud_oFBFT7QtDC`). No existing check's version changed.
+- `Article.times`: the `<time datetime>` elements in the extracted
+  article body (Session 9).
 - Claim C-2d fixed before any run (Session 8b, DESIGN.md section 8), with
   falsifiers (a) a finding change with cause `UNKNOWN` and (b) a page change
   classified `UNCLASSIFIED`, and its daily procedure,

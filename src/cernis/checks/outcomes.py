@@ -51,6 +51,14 @@ QUESTIONS: tuple[tuple[str, str, str], ...] = (
     ("peri.jsonld.parses", "", "Whether the page's JSON-LD blocks parse"),
     ("peri.title", "", "What the page's title is, and how long it is"),
     ("peri.robots.directives", "", "Which robots directives the page declares"),
+    ("peri.jsonld.article", "", "What the page's article structured data says"),
+    (
+        "peri.dates",
+        "agreement",
+        "Which published and modified dates the page states, and whether they agree",
+    ),
+    ("peri.author", "agreement", "Which author names the page states, and whether they agree"),
+    ("peri.content.served", "", "How many words of the article are in the HTML as served"),
 )
 """Each peritext question, as ``(check id, target, question)``, in DESIGN.md order."""
 

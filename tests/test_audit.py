@@ -82,7 +82,8 @@ def test_a_page_read_whole_is_checked_snapshotted_and_validated(tmp_path: Path) 
     assert run.finished_at > run.started_at
     assert run.subjects == (PAGE,)
     # The page, then its second canonical (its first is the page itself, so
-    # its fetch is reused), then the two places a sitemap is looked for.
+    # its fetch is reused), then the two places a sitemap is looked for, then
+    # the site's llms.txt (Session 9).
     assert [r.requested_url for r in run.receipts] == [
         "https://blog.example.com/robots.txt",
         PAGE,
@@ -90,6 +91,7 @@ def test_a_page_read_whole_is_checked_snapshotted_and_validated(tmp_path: Path) 
         "https://dev.to/example-author/two-canonicals-5e6f",
         "https://blog.example.com/sitemap.xml",
         "https://blog.example.com/wp-sitemap.xml",
+        "https://blog.example.com/llms.txt",
     ]
     (snapshot,) = run.snapshots
     assert (snapshot.receipt_id, snapshot.extractor_id, snapshot.extractor_selection) == (
@@ -98,13 +100,17 @@ def test_a_page_read_whole_is_checked_snapshotted_and_validated(tmp_path: Path) 
         ExtractorSelection.DECLARED,
     )
     statuses = [f.status for f in run.findings]
-    # 14 peritext, 2 canonicals, 14 robots.access, the sitemap, and the links.
-    assert statuses.count(Status.OBSERVED) == 32
-    assert statuses.count(Status.RECOMMENDATION) == 1
-    assert [f.id for f in run.findings] == [f"f-{n:03d}" for n in range(1, 34)]
-    (advice,) = [f for f in run.findings if f.status is Status.RECOMMENDATION]
-    (based,) = advice.based_on
-    assert next(f for f in run.findings if f.id == based).check_id == "peri.canonical.single"
+    # 14 peritext, 2 canonicals, 14 robots.access, the sitemap, and the links;
+    # then (Session 9) one each from the four GEO/AEO checks, since the page has
+    # no JSON-LD, dates, or authors, and the site's llms.txt.
+    assert statuses.count(Status.OBSERVED) == 37
+    # The canonical defect's, and (Session 9) adding article structured data
+    # and an author, since the page has neither.
+    assert statuses.count(Status.RECOMMENDATION) == 3
+    assert [f.id for f in run.findings] == [f"f-{n:03d}" for n in range(1, 41)]
+    advice = [f for f in run.findings if f.status is Status.RECOMMENDATION]
+    based = [next(f for f in run.findings if f.id == a.based_on[0]).check_id for a in advice]
+    assert based == ["peri.canonical.single", "peri.jsonld.article", "peri.author"]
 
 
 def test_run_ids_name_the_start_in_utc_and_a_suffix() -> None:
@@ -141,8 +147,9 @@ def _not_determinable(run: object) -> list[Finding]:
     An unread page still gets ``epi.robots.access`` (one finding per crawler
     name: answered when Cernis fetched its robots.txt, else not determinable),
     and one NOT_DETERMINABLE finding each for ``epi.sitemap.listed`` and
-    ``epi.links.resolve`` with the page's own reason (Session 5b). Every
-    peritext question is NOT_DETERMINABLE.
+    ``epi.links.resolve`` with the page's own reason (Session 5b), and the
+    site's ``epi.llms_txt`` finding, which does not depend on the page
+    (Session 9). Every peritext question is NOT_DETERMINABLE.
 
     :param run: The run.
     :return: Its peritext findings, all NOT_DETERMINABLE, one per question.
@@ -152,8 +159,10 @@ def _not_determinable(run: object) -> list[Finding]:
     assert len(robots) == 14
     around = [f for f in every if f.check_id in ("epi.sitemap.listed", "epi.links.resolve")]
     assert [f.check_id for f in around] == ["epi.sitemap.listed", "epi.links.resolve"]
+    llms = [f for f in every if f.check_id == "epi.llms_txt"]
+    assert len(llms) == 1
     findings = [f for f in every if f.check_id.startswith("peri.")]
-    assert len(findings) + len(robots) + len(around) == len(every)
+    assert len(findings) + len(robots) + len(around) + len(llms) == len(every)
     assert [f.status for f in findings] == [Status.NOT_DETERMINABLE] * len(QUESTIONS)
     assert [(f.check_id, f.target, f.question) for f in findings] == list(QUESTIONS)
     assert run.snapshots == ()  # type: ignore[attr-defined]

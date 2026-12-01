@@ -118,7 +118,8 @@ def test_skipped_links_are_counted_never_dropped(tmp_path: Path) -> None:
         "4 of the article body's 4 links are not checked, by design: "
         "1 fragment-only, 1 javascript:, 1 mailto:, 1 tel:."
     )
-    assert len(site.requests) == 4  # robots.txt, the page, and two sitemap locations
+    # robots.txt, the page, two sitemap locations, and llms.txt (Session 9).
+    assert len(site.requests) == 5
 
 
 @pytest.mark.parametrize("status", [404, 410])

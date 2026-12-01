@@ -155,6 +155,10 @@ Checks on the page itself (peritext):
 | `peri.jsonld.parses` | Whether each JSON-LD block parses, and its types |
 | `peri.title` | The title and its length |
 | `peri.robots.directives` | Any robots meta tag and `X-Robots-Tag` header, as facts |
+| `peri.jsonld.article` | What the article's structured data says: headline, author, dates, image, and publisher, and a date that is not ISO 8601 |
+| `peri.dates` | Every published and modified date the page states, and whether they agree |
+| `peri.author` | Every author name the page states, and whether they agree |
+| `peri.content.served` | How many words of the article are in the HTML as served, before any script runs |
 
 Checks around the page (epitext):
 
@@ -167,6 +171,7 @@ Checks around the page (epitext):
 | `epi.robots.access` | What robots.txt says for general crawlers and for each AI crawler (GPTBot, ClaudeBot, and others), never judged |
 | `epi.sitemap.listed` | Whether the site's sitemap lists the page |
 | `epi.links.resolve` | Whether the links in the article body resolve (at most 100 per page and 5 per external host, configurable) |
+| `epi.llms_txt` | Whether the site has an `llms.txt`, and whether it starts with the heading the proposal requires (a site-level fact; llms.txt is a proposal, not a standard) |
 
 Every report starts with two sections before the findings for each page:
 

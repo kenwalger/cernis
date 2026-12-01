@@ -98,11 +98,14 @@ def test_the_report_puts_site_facts_in_their_own_section(tmp_path: Path) -> None
     result = run(three_pages(), tmp_path, WORDPRESS_URL, SECOND, THIRD)
 
     text = report_markdown(result)
-    site = text.split("## Site (1)", 1)[1].split("## Observed", 1)[0]
+    # The shared image, and the site's llms.txt (Session 9): both site-level.
+    site = text.split("## Site (2)", 1)[1].split("## Observed", 1)[0]
     assert "epi.og.image.shared" in site
+    assert "epi.llms_txt" in site
     assert text.count("epi.og.image.shared ·") == 1
+    assert text.count("epi.llms_txt ·") == 1
     payload = json.loads(report_json(result))
-    assert payload["counts"]["site"] == 1
+    assert payload["counts"]["site"] == 2
 
 
 def test_the_summary_counts_author_defects_per_article(tmp_path: Path) -> None:

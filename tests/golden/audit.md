@@ -2,7 +2,7 @@
 
 Run: 20261030T120000Z-0a1b2c · Cernis 0.1.0.dev0
 Started: 2026-10-30T12:00:00+00:00 · Finished: 2026-10-30T12:00:01+00:00
-Checks: peri.canonical.present 1 · peri.canonical.single 2 · peri.canonical.absolute 2 · peri.meta.description 1 · peri.og.core 4 · peri.og.url_matches_canonical 3 · peri.lang 3 · peri.jsonld.parses 3 · peri.title 2 · peri.robots.directives 2 · epi.canonical.resolves 2 · epi.og.image.resolves 3 · epi.robots.access 1+c1+m2 · epi.sitemap.listed 2 · epi.links.resolve 2
+Checks: peri.canonical.present 1 · peri.canonical.single 2 · peri.canonical.absolute 2 · peri.meta.description 1 · peri.og.core 4 · peri.og.url_matches_canonical 3 · peri.lang 3 · peri.jsonld.parses 3 · peri.title 2 · peri.robots.directives 2 · peri.jsonld.article 1 · peri.dates 1 · peri.author 1 · peri.content.served 1 · epi.canonical.resolves 2 · epi.og.image.resolves 3 · epi.robots.access 1+c1+m2 · epi.sitemap.listed 2 · epi.links.resolve 2 · epi.llms_txt 1
 
 Subjects:
 
@@ -20,11 +20,17 @@ AUTHOR defects per article:
 
 Articles with at least one AUTHOR defect: 2 of 3.
 
-## Site (0)
+## Site (2)
 
-None.
+- PLATFORM · epi.llms_txt · https://dev.to/llms.txt
+  https://dev.to/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.
+  Evidence: `HTTP status`: `404` (receipt r-015)
 
-## Observed (79)
+- AUTHOR · epi.llms_txt · https://blog.example.com/llms.txt
+  https://blog.example.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.
+  Evidence: `HTTP status`: `404` (receipt r-016)
+
+## Observed (94)
 
 ### https://dev.to/example-author/a-synthetic-post-1a2b
 
@@ -85,6 +91,57 @@ None.
   The page declares no robots directives: no robots meta tag and no X-Robots-Tag header.
   Evidence: `the whole document`: searched for a \<meta\> named one of: amazonbot, applebot-extended, bingbot, ccbot, chatgpt-user, claude-searchbot, claude-user, claudebot, google-extended, googlebot, googlebot-news, gptbot, meta-externalagent, oai-searchbot, perplexity-user, perplexitybot, robots, found none (receipt r-002)
   Evidence: `response headers`: searched for an X-Robots-Tag header, found none (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · headline
+  headline is present in the Article item in JSON-LD block 1: "A Synthetic Post About Fixtures".
+  Evidence: `script[type="application/ld+json"] #1 headline`: `A Synthetic Post About Fixtures` (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · author
+  author is present in the Article item in JSON-LD block 1, naming Example Author.
+  Evidence: `script[type="application/ld+json"] #1 author`: `{"@type":"Person","name":"Example Author"}` (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · datePublished
+  datePublished is present in the Article item in JSON-LD block 1: 2026-10-20T12:00:00Z.
+  Evidence: `script[type="application/ld+json"] #1 datePublished`: `2026-10-20T12:00:00Z` (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · dateModified
+  dateModified is absent from the Article item in JSON-LD block 1.
+  Evidence: `script[type="application/ld+json"] #1 dateModified`: searched for the "dateModified" property, found none (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · image
+  image is absent from the Article item in JSON-LD block 1.
+  Evidence: `script[type="application/ld+json"] #1 image`: searched for the "image" property, found none (receipt r-002)
+
+- UNKNOWN · peri.jsonld.article · publisher
+  publisher is absent from the Article item in JSON-LD block 1.
+  Evidence: `script[type="application/ld+json"] #1 publisher`: searched for the "publisher" property, found none (receipt r-002)
+
+- UNKNOWN · peri.dates · json-ld datePublished
+  JSON-LD datePublished is 2026-10-20T12:00:00Z (2026-10-20 in UTC).
+  Evidence: `script[type="application/ld+json"] #1 datePublished`: `2026-10-20T12:00:00Z` (receipt r-002)
+
+- UNKNOWN · peri.dates · agreement
+  One source states a published date: JSON-LD datePublished (2026-10-20); there is nothing to compare it with. No source states a modified date that can be compared. Dates are compared as days in UTC; a value with no time zone is taken as written.
+  Evidence: `script[type="application/ld+json"] #1 datePublished`: `2026-10-20T12:00:00Z` (receipt r-002)
+  Evidence: `the whole document`: searched for dateModified in an article-type JSON-LD item, found none (receipt r-002)
+  Evidence: `the whole document`: searched for a \<meta property="article:published_time"\>, found none (receipt r-002)
+  Evidence: `the whole document`: searched for a \<meta property="article:modified_time"\>, found none (receipt r-002)
+  Evidence: `article body`: searched for a \<time\> element with a datetime, found none (receipt r-002)
+
+- UNKNOWN · peri.author · json-ld author
+  JSON-LD author names Example Author.
+  Evidence: `script[type="application/ld+json"] #1 author`: `{"@type":"Person","name":"Example Author"}` (receipt r-002)
+
+- UNKNOWN · peri.author · agreement
+  One source names the author: JSON-LD author, Example Author; there is nothing to compare it with. Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read.
+  Evidence: `script[type="application/ld+json"] #1 author`: `{"@type":"Person","name":"Example Author"}` (receipt r-002)
+  Evidence: `the whole document`: searched for \<meta name="author"\>, found none (receipt r-002)
+  Evidence: `the whole document`: searched for \<meta property="article:author"\>, found none (receipt r-002)
+  Evidence: `the whole document`: searched for an \<a\> or \<link\> with rel="author", found none (receipt r-002)
+
+- PLATFORM · peri.content.served
+  The article body found by the dev.article extractor has 44 words in the HTML as served, before any script runs.
+  Evidence: `article body (dev.article)`: `44 words` (receipt r-002)
 
 - AUTHOR · epi.canonical.resolves · https://blog.example.com/2026/10/a-synthetic-post/
   The canonical URL https://blog.example.com/2026/10/a-synthetic-post/ answers 200.
@@ -225,6 +282,29 @@ None.
   Evidence: `the whole document`: searched for a \<meta\> named one of: amazonbot, applebot-extended, bingbot, ccbot, chatgpt-user, claude-searchbot, claude-user, claudebot, google-extended, googlebot, googlebot-news, gptbot, meta-externalagent, oai-searchbot, perplexity-user, perplexitybot, robots, found none (receipt r-004)
   Evidence: `response headers`: searched for an X-Robots-Tag header, found none (receipt r-004)
 
+- AUTHOR · peri.jsonld.article
+  The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.
+  Evidence: `the whole document`: searched for a JSON-LD item whose @type is Article, BlogPosting, NewsArticle, or TechArticle (top level, in a top-level array, or in an @graph), found none (receipt r-004)
+
+- AUTHOR · peri.dates · agreement
+  The page states no published or modified date in any source Cernis reads: JSON-LD datePublished and dateModified, article:published_time, article:modified_time, and time elements in the article body.
+  Evidence: `the whole document`: searched for datePublished in an article-type JSON-LD item, found none (receipt r-004)
+  Evidence: `the whole document`: searched for dateModified in an article-type JSON-LD item, found none (receipt r-004)
+  Evidence: `the whole document`: searched for a \<meta property="article:published_time"\>, found none (receipt r-004)
+  Evidence: `the whole document`: searched for a \<meta property="article:modified_time"\>, found none (receipt r-004)
+  Evidence: `article body`: searched for a \<time\> element with a datetime, found none (receipt r-004)
+
+- AUTHOR · peri.author · agreement
+  The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.
+  Evidence: `the whole document`: searched for \<meta name="author"\>, found none (receipt r-004)
+  Evidence: `the whole document`: searched for \<meta property="article:author"\>, found none (receipt r-004)
+  Evidence: `the whole document`: searched for author in an article-type JSON-LD item, found none (receipt r-004)
+  Evidence: `the whole document`: searched for an \<a\> or \<link\> with rel="author", found none (receipt r-004)
+
+- AUTHOR · peri.content.served
+  The article body found by the wordpress.entry extractor has 7 words in the HTML as served, before any script runs.
+  Evidence: `article body (wordpress.entry)`: `7 words` (receipt r-004)
+
 - AUTHOR · epi.canonical.resolves · https://blog.example.com/two-canonicals/
   The canonical URL https://blog.example.com/two-canonicals/ answers 200.
   Evidence: `HTTP status`: `200` (receipt r-004)
@@ -357,9 +437,17 @@ None.
   robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.
   Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
 
-## Recommendations (4)
+## Recommendations (8)
 
 ### https://dev.to/example-author/a-synthetic-post-1a2b
+
+- If a key in the post's DEV front matter sets dateModified in its Article structured data (JSON-LD block 1), set it, giving the date and time the article was last modified, with a time zone; if DEV writes dateModified, only DEV can change it.
+  Why: Google Search Central's Article structured data documentation recommends dateModified in article structured data, and the page's Article item has no dateModified. On DEV, the structured data mixes what the post's front matter sets with what DEV writes.
+  Based on: peri.jsonld.article (dateModified is absent from the Article item in JSON-LD block 1.)
+
+- If a key in the post's DEV front matter sets image in its Article structured data (JSON-LD block 1), set it, giving the URL of an image representative of the article; if DEV writes image, only DEV can change it.
+  Why: Google Search Central's Article structured data documentation recommends image in article structured data, and the page's Article item has no image. On DEV, the structured data mixes what the post's front matter sets with what DEV writes.
+  Based on: peri.jsonld.article (image is absent from the Article item in JSON-LD block 1.)
 
 - Update or remove the article's link to https://www.example.org/paper.
   Why: The link names https://www.example.org/paper, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).
@@ -375,14 +463,22 @@ None.
   Why: The page declares 2 canonical links that name different URLs (https://blog.example.com/two-canonicals/, https://dev.to/example-author/two-canonicals-5e6f). RFC 6596 defines the canonical link relation as naming one preferred URL for a page; links that disagree leave that URL undeclared.
   Based on: peri.canonical.single (The page declares 2 canonical links that name different URLs.)
 
+- Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.
+  Why: Google Search Central's Article structured data documentation recommends Article, NewsArticle, or BlogPosting structured data for an article, with no required properties, and recommends author, dateModified, datePublished, headline, and image; the page's JSON-LD has no Article, BlogPosting, NewsArticle, or TechArticle item.
+  Based on: peri.jsonld.article (The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.)
+
+- Add the article's author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.
+  Why: Google Search Central's Article structured data documentation recommends author, with author.name, and the page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, or rel=author links.
+  Based on: peri.author (The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.)
+
 - Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.
   Why: A canonical URL names the preferred URL for the page (RFC 6596), and https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.
   Based on: epi.canonical.resolves (The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.)
 
-## Not determinable (non liquet) (16)
+## Not determinable (non liquet) (20)
 
 ### https://blog.example.com/gone/
 
 - The page could not be read: the request timed out.
-  Reason: FETCH_FAILED. Not determinable: whether the page declares a canonical link; how many canonical URLs the page declares, and whether they agree; whether the page's canonical URL is absolute; whether the page has a meta description, and how long it is; whether the page declares og:title; whether the page declares og:type; whether the page declares og:description; whether the page declares og:image; whether the page declares og:url; whether og:url agrees with the canonical URL; whether the page declares its language; whether the page's JSON-LD blocks parse; what the page's title is, and how long it is; which robots directives the page declares; whether the site's sitemap lists the page; whether the article body's links resolve.
+  Reason: FETCH_FAILED. Not determinable: whether the page declares a canonical link; how many canonical URLs the page declares, and whether they agree; whether the page's canonical URL is absolute; whether the page has a meta description, and how long it is; whether the page declares og:title; whether the page declares og:type; whether the page declares og:description; whether the page declares og:image; whether the page declares og:url; whether og:url agrees with the canonical URL; whether the page declares its language; whether the page's JSON-LD blocks parse; what the page's title is, and how long it is; which robots directives the page declares; what the page's article structured data says; which published and modified dates the page states, and whether they agree; which author names the page states, and whether they agree; how many words of the article are in the HTML as served; whether the site's sitemap lists the page; whether the article body's links resolve.
   Evidence: `error_kind`: `TIMEOUT` (receipt r-005)

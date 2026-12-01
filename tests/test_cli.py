@@ -313,8 +313,8 @@ def test_audit_prints_a_markdown_report(
     out = capsys.readouterr().out
     assert code == 0
     assert out.startswith("# Cernis audit: A Post With Two Canonicals\n")
-    assert "## Observed (32)" in out
-    assert "## Recommendations (1)" in out
+    assert "## Observed (36)" in out  # 32, and the four GEO/AEO checks (Session 9)
+    assert "## Recommendations (3)" in out  # 1, and add-article and add-author (Session 9)
     assert "extractor wordpress.entry 2+n4, declared" in out
 
 

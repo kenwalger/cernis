@@ -52,11 +52,14 @@ from cernis.checks.epitext import (
     og_image_url,
     pair_canonical,
 )
+from cernis.checks.geo import geo_findings
 from cernis.checks.links import HostBudget, LinkLimits, links_resolve
+from cernis.checks.llms_txt import llms_txt
 from cernis.checks.outcomes import Readable, Unreadable, classify, not_determinable_findings
 from cernis.checks.peritext import peritext_findings
 from cernis.checks.recommend import (
     Landing,
+    geo_recommendations,
     pair_recommendations,
     recommendations_for,
     resource_recommendations,
@@ -308,6 +311,7 @@ def audit(
     for page in pages.values():
         findings.extend(around.page(page, new_id))
     findings.extend(og_image_shared(list(pages.values()), new_id=new_id))
+    findings.extend(llms_txt(list(pages.values()), fetches.fetch, prefixes=prefixes, new_id=new_id))
 
     run_pairs: list[RunPair] = []
     for pair in pairs:
@@ -398,6 +402,17 @@ def _audit_page(
     findings.extend(
         recommendations_for(observed, page=page, receipt=outcome.receipt, site=site, new_id=new_id)
     )
+    geo = geo_findings(
+        page,
+        outcome.receipt,
+        tree=tree,
+        article=article,
+        subject_url=subject,
+        site=site,
+        new_id=new_id,
+    )
+    findings.extend(geo)
+    findings.extend(geo_recommendations(geo, site=site, new_id=new_id))
     return FetchedPage(
         subject=subject, site=site, result=result, outcome=outcome, page=page, article=article
     )

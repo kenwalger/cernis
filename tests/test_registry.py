@@ -16,6 +16,10 @@ DESIGN_CHECK_IDS = {
     "peri.jsonld.parses",
     "peri.title",
     "peri.robots.directives",
+    "peri.jsonld.article",
+    "peri.dates",
+    "peri.author",
+    "peri.content.served",
     "epi.pair.canonical",
     "epi.canonical.resolves",
     "epi.og.image.resolves",
@@ -23,6 +27,7 @@ DESIGN_CHECK_IDS = {
     "epi.robots.access",
     "epi.sitemap.listed",
     "epi.links.resolve",
+    "epi.llms_txt",
 }
 
 PREFIXES = {Family.PERITEXT: "peri.", Family.EPITEXT: "epi."}
@@ -34,6 +39,7 @@ EPITEXT_IMPLEMENTED = {
     "epi.robots.access",
     "epi.sitemap.listed",
     "epi.links.resolve",
+    "epi.llms_txt",
 }
 
 
@@ -63,8 +69,9 @@ def test_every_check_is_implemented() -> None:
     peri.robots.directives, epi.og.image.resolves, and epi.og.image.shared to
     2. Session 7's conditional wording for UNKNOWN defects moved each check
     whose recommendation an UNKNOWN defect reaches in a run up by one.
-    Session 8's same-article rule moved epi.pair.canonical to 2. Every other
-    check is still at version 1.
+    Session 8's same-article rule moved epi.pair.canonical to 2. Session 9
+    added peri.jsonld.article, peri.dates, peri.author, peri.content.served,
+    and epi.llms_txt at version 1. Every other check is still at version 1.
     """
     versions = {
         "peri.canonical.single": "2",

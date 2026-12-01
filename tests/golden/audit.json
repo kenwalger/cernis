@@ -49,6 +49,22 @@
       "version": "2"
     },
     {
+      "id": "peri.jsonld.article",
+      "version": "1"
+    },
+    {
+      "id": "peri.dates",
+      "version": "1"
+    },
+    {
+      "id": "peri.author",
+      "version": "1"
+    },
+    {
+      "id": "peri.content.served",
+      "version": "1"
+    },
+    {
       "id": "epi.canonical.resolves",
       "version": "2"
     },
@@ -67,6 +83,10 @@
     {
       "id": "epi.links.resolve",
       "version": "2"
+    },
+    {
+      "id": "epi.llms_txt",
+      "version": "1"
     }
   ],
   "subjects": [
@@ -77,10 +97,10 @@
   "pairs": [],
   "sources": [],
   "counts": {
-    "site": 0,
-    "observed": 79,
-    "recommendations": 4,
-    "not_determinable": 16
+    "site": 2,
+    "observed": 96,
+    "recommendations": 8,
+    "not_determinable": 20
   },
   "summary": {
     "author_defects": [
@@ -465,6 +485,363 @@
     },
     {
       "id": "f-015",
+      "key": "52bb5d3aa5a59b16bf9ac0b1c832492ef650e818289d20b7e238df3df0b38f51",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "headline",
+      "summary": "headline is present in the Article item in JSON-LD block 1: \"A Synthetic Post About Fixtures\".",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 headline",
+          "observed": "A Synthetic Post About Fixtures",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-016",
+      "key": "d0130eac052c89d2d6265fd998054587a007f56af2907bdc18f79bc39813651c",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "author",
+      "summary": "author is present in the Article item in JSON-LD block 1, naming Example Author.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 author",
+          "observed": "{\"@type\":\"Person\",\"name\":\"Example Author\"}",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-017",
+      "key": "c2b081687b8e759ad243e6e79584d766a1cb50dfd3c363bc1a9a26f508b31610",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "datePublished",
+      "summary": "datePublished is present in the Article item in JSON-LD block 1: 2026-10-20T12:00:00Z.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 datePublished",
+          "observed": "2026-10-20T12:00:00Z",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-018",
+      "key": "536e0ac4b01d755a36377349dc3053f8faed162cb57675491af389fc4a1f06f2",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "dateModified",
+      "summary": "dateModified is absent from the Article item in JSON-LD block 1.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 dateModified",
+          "observed": null,
+          "searched_for": "the \"dateModified\" property"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-019",
+      "key": "9d745cc7bf7b132cfa0e24a371f37cfaf0550ab6c25daa0356f740415e6246b4",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "image",
+      "summary": "image is absent from the Article item in JSON-LD block 1.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 image",
+          "observed": null,
+          "searched_for": "the \"image\" property"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-020",
+      "key": "26ec9e83e7ffb034b51c366ac408cf1e3addca52c38cc80289630bbb4262a2c4",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "publisher",
+      "summary": "publisher is absent from the Article item in JSON-LD block 1.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 publisher",
+          "observed": null,
+          "searched_for": "the \"publisher\" property"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-021",
+      "key": "b62163d4f6afed6bcc01be95049bcd38491410d750f3001bf0bf565e2b4d3ecf",
+      "check_id": "peri.dates",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "json-ld datePublished",
+      "summary": "JSON-LD datePublished is 2026-10-20T12:00:00Z (2026-10-20 in UTC).",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 datePublished",
+          "observed": "2026-10-20T12:00:00Z",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-022",
+      "key": "b15688d56a37174ef673f318b380f853f91c1d9a4e7321443e107a8bfcf7ed53",
+      "check_id": "peri.dates",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "agreement",
+      "summary": "One source states a published date: JSON-LD datePublished (2026-10-20); there is nothing to compare it with. No source states a modified date that can be compared. Dates are compared as days in UTC; a value with no time zone is taken as written.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 datePublished",
+          "observed": "2026-10-20T12:00:00Z",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "dateModified in an article-type JSON-LD item"
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "a <meta property=\"article:published_time\">"
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "a <meta property=\"article:modified_time\">"
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "article body",
+          "observed": null,
+          "searched_for": "a <time> element with a datetime"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-023",
+      "key": "58d2fe1fec365ce9e2952683c1481021166671edb7c66918d0bd3ea38adbe70a",
+      "check_id": "peri.author",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "json-ld author",
+      "summary": "JSON-LD author names Example Author.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 author",
+          "observed": "{\"@type\":\"Person\",\"name\":\"Example Author\"}",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-024",
+      "key": "8738237b9ab8034848fb62004627406860232da950613dab541435274ca4a765",
+      "check_id": "peri.author",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "agreement",
+      "summary": "One source names the author: JSON-LD author, Example Author; there is nothing to compare it with. Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "script[type=\"application/ld+json\"] #1 author",
+          "observed": "{\"@type\":\"Person\",\"name\":\"Example Author\"}",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "<meta name=\"author\">"
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "<meta property=\"article:author\">"
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "an <a> or <link> with rel=\"author\""
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-025",
+      "key": "7b2aa91e0205eee285578b25a3e4a34bef793b3ede317910596d0e117fcc8bec",
+      "check_id": "peri.content.served",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "PLATFORM",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "",
+      "summary": "The article body found by the dev.article extractor has 44 words in the HTML as served, before any script runs.",
+      "evidence": [
+        {
+          "receipt_id": "r-002",
+          "location": "article body (dev.article)",
+          "observed": "44 words",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-026",
+      "key": "298f24683fc9bf561743d473f9aceb7ae241c622fdb27d8c309c53d65c7bf1f1",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "RECOMMENDATION",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "peri.jsonld.article.add-property:dateModified",
+      "summary": "If a key in the post's DEV front matter sets dateModified in its Article structured data (JSON-LD block 1), set it, giving the date and time the article was last modified, with a time zone; if DEV writes dateModified, only DEV can change it.",
+      "evidence": [],
+      "rationale": "Google Search Central's Article structured data documentation recommends dateModified in article structured data, and the page's Article item has no dateModified. On DEV, the structured data mixes what the post's front matter sets with what DEV writes.",
+      "based_on": [
+        "f-018"
+      ],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-027",
+      "key": "eaf28640f18a9c99d572c02979fcd9a57624fdbbad51aa5e0af9a6ab2c15da63",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "RECOMMENDATION",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "peri.jsonld.article.add-property:image",
+      "summary": "If a key in the post's DEV front matter sets image in its Article structured data (JSON-LD block 1), set it, giving the URL of an image representative of the article; if DEV writes image, only DEV can change it.",
+      "evidence": [],
+      "rationale": "Google Search Central's Article structured data documentation recommends image in article structured data, and the page's Article item has no image. On DEV, the structured data mixes what the post's front matter sets with what DEV writes.",
+      "based_on": [
+        "f-019"
+      ],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-028",
       "key": "abc9bb7889deaae265ddd05c265f90ed784d784d8fc69882361bf490664206d5",
       "check_id": "peri.canonical.present",
       "check_version": "1",
@@ -495,7 +872,7 @@
       "would_require": null
     },
     {
-      "id": "f-016",
+      "id": "f-029",
       "key": "d3ac45f66392093694d31cee0edf923f3dfd7f74f07626191b887e6f0455b405",
       "check_id": "peri.canonical.single",
       "check_version": "2",
@@ -526,7 +903,7 @@
       "would_require": null
     },
     {
-      "id": "f-017",
+      "id": "f-030",
       "key": "e44151b9dba8415e42a70e8a19092ec82af71fd71b7f3a76910ff7aea41a8a9b",
       "check_id": "peri.canonical.absolute",
       "check_version": "2",
@@ -557,7 +934,7 @@
       "would_require": null
     },
     {
-      "id": "f-018",
+      "id": "f-031",
       "key": "cfe522049720b4ce8655bf18974355ff6723b83dfe6a0bcb93d2110f71efe26d",
       "check_id": "peri.meta.description",
       "check_version": "1",
@@ -582,7 +959,7 @@
       "would_require": null
     },
     {
-      "id": "f-019",
+      "id": "f-032",
       "key": "ee02a72d0f497794d3d5f44718a2e5d278e181a97a86621e30782b671ee68dd6",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -607,7 +984,7 @@
       "would_require": null
     },
     {
-      "id": "f-020",
+      "id": "f-033",
       "key": "4593e1b5df04742da9248cc7fa32439a6f52629a57d3fb930bfbb882412c8321",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -632,7 +1009,7 @@
       "would_require": null
     },
     {
-      "id": "f-021",
+      "id": "f-034",
       "key": "731c18be2f578a4fc8d0ef8bba71c42cb0db8f1490f1ba24043d99d65b4c35da",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -657,7 +1034,7 @@
       "would_require": null
     },
     {
-      "id": "f-022",
+      "id": "f-035",
       "key": "b49377f8e95321d2d18cffac2cf7a7c344fb2928faeb90273b60375d899e0e11",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -682,7 +1059,7 @@
       "would_require": null
     },
     {
-      "id": "f-023",
+      "id": "f-036",
       "key": "4fc22dff506a32e2d4b120f0dab78e1f5c5fbf24ee079c8a1d7e62fa97e07035",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -707,7 +1084,7 @@
       "would_require": null
     },
     {
-      "id": "f-024",
+      "id": "f-037",
       "key": "5faae59e276a03b3a5230e3bd0418e8db213acddce2748f729e128f0cbd87342",
       "check_id": "peri.og.url_matches_canonical",
       "check_version": "3",
@@ -732,7 +1109,7 @@
       "would_require": null
     },
     {
-      "id": "f-025",
+      "id": "f-038",
       "key": "5eae259e4b5834c27de85eb28cac0acdf558bd2bca0b08015119415559ef316c",
       "check_id": "peri.lang",
       "check_version": "3",
@@ -757,7 +1134,7 @@
       "would_require": null
     },
     {
-      "id": "f-026",
+      "id": "f-039",
       "key": "99dde689f9edd9f622ffec6d2d608600e61d1c0270228913335fa345d88c10b2",
       "check_id": "peri.jsonld.parses",
       "check_version": "3",
@@ -782,7 +1159,7 @@
       "would_require": null
     },
     {
-      "id": "f-027",
+      "id": "f-040",
       "key": "0f8751d2c89ca21a32f0279930a588627388c462229d6df5ed8235ee9f6e53f6",
       "check_id": "peri.title",
       "check_version": "2",
@@ -807,7 +1184,7 @@
       "would_require": null
     },
     {
-      "id": "f-028",
+      "id": "f-041",
       "key": "cd07e50ed97a50d1865719b0c25f57ef182959a0379f8ebb80b9fb7abe2a10ef",
       "check_id": "peri.robots.directives",
       "check_version": "2",
@@ -838,7 +1215,7 @@
       "would_require": null
     },
     {
-      "id": "f-029",
+      "id": "f-042",
       "key": "7a9594f2b967fb9fe0b4a61c3ab5fbc396294728d41e12b65b0dfa0bad9d8fe8",
       "check_id": "peri.canonical.single",
       "check_version": "2",
@@ -851,14 +1228,196 @@
       "evidence": [],
       "rationale": "The page declares 2 canonical links that name different URLs (https://blog.example.com/two-canonicals/, https://dev.to/example-author/two-canonicals-5e6f). RFC 6596 defines the canonical link relation as naming one preferred URL for a page; links that disagree leave that URL undeclared.",
       "based_on": [
-        "f-016"
+        "f-029"
       ],
       "reason_code": null,
       "question": null,
       "would_require": null
     },
     {
-      "id": "f-030",
+      "id": "f-043",
+      "key": "a45d4478a53accffeb279dee47ff94c2b19482bd0d0241037758c1bb83dbc9ca",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "",
+      "summary": "The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.",
+      "evidence": [
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "a JSON-LD item whose @type is Article, BlogPosting, NewsArticle, or TechArticle (top level, in a top-level array, or in an @graph)"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-044",
+      "key": "6957a70e0d8031c59262237c20009fbd482059204f7f4bc8555e43422d8bb996",
+      "check_id": "peri.dates",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "agreement",
+      "summary": "The page states no published or modified date in any source Cernis reads: JSON-LD datePublished and dateModified, article:published_time, article:modified_time, and time elements in the article body.",
+      "evidence": [
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "datePublished in an article-type JSON-LD item"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "dateModified in an article-type JSON-LD item"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "a <meta property=\"article:published_time\">"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "a <meta property=\"article:modified_time\">"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "article body",
+          "observed": null,
+          "searched_for": "a <time> element with a datetime"
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-045",
+      "key": "231245d01f8f91493fbfb2677e77a62e56820cac15c61d8e6d1f9c76f02836e0",
+      "check_id": "peri.author",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "agreement",
+      "summary": "The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.",
+      "evidence": [
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "<meta name=\"author\">"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "<meta property=\"article:author\">"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "author in an article-type JSON-LD item"
+        },
+        {
+          "receipt_id": "r-004",
+          "location": "the whole document",
+          "observed": null,
+          "searched_for": "an <a> or <link> with rel=\"author\""
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-046",
+      "key": "237ecf663c260c6c94c06b76bb3a6be699c4d9bc376a56c4426879c3be6a4200",
+      "check_id": "peri.content.served",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "",
+      "summary": "The article body found by the wordpress.entry extractor has 7 words in the HTML as served, before any script runs.",
+      "evidence": [
+        {
+          "receipt_id": "r-004",
+          "location": "article body (wordpress.entry)",
+          "observed": "7 words",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-047",
+      "key": "f53671bc487b12d3388cafee62394567c1fe2c560a377eec3dd4a19c72708ccd",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "RECOMMENDATION",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "peri.jsonld.article.add-article",
+      "summary": "Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.",
+      "evidence": [],
+      "rationale": "Google Search Central's Article structured data documentation recommends Article, NewsArticle, or BlogPosting structured data for an article, with no required properties, and recommends author, dateModified, datePublished, headline, and image; the page's JSON-LD has no Article, BlogPosting, NewsArticle, or TechArticle item.",
+      "based_on": [
+        "f-043"
+      ],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-048",
+      "key": "95938e7d0961eca76be0dcaa83b3c1c04aeac34153d814b7f91fc00129e885c1",
+      "check_id": "peri.author",
+      "check_version": "1",
+      "status": "RECOMMENDATION",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "peri.author.add-author",
+      "summary": "Add the article's author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.",
+      "evidence": [],
+      "rationale": "Google Search Central's Article structured data documentation recommends author, with author.name, and the page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, or rel=author links.",
+      "based_on": [
+        "f-045"
+      ],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-049",
       "key": "011b16bfc2b8c890f3e2930d69ed0e9caba20222e3a9110ef81600479d4bb1b9",
       "check_id": "peri.canonical.present",
       "check_version": "1",
@@ -883,7 +1442,7 @@
       "would_require": null
     },
     {
-      "id": "f-031",
+      "id": "f-050",
       "key": "d112f1d0290802ba60f7d05296f6ac094003f1905e1264fd9b4c06b0eb1b8bb0",
       "check_id": "peri.canonical.single",
       "check_version": "2",
@@ -908,7 +1467,7 @@
       "would_require": null
     },
     {
-      "id": "f-032",
+      "id": "f-051",
       "key": "05e26d50ec15de6c0340a353c44ed763a4d5f23973873b20b6f1fbb396f1cbbb",
       "check_id": "peri.canonical.absolute",
       "check_version": "2",
@@ -933,7 +1492,7 @@
       "would_require": null
     },
     {
-      "id": "f-033",
+      "id": "f-052",
       "key": "a0621e3aa331e0183a2dae421de3d0d3cfc85becaeef78689cbfb181dba75baf",
       "check_id": "peri.meta.description",
       "check_version": "1",
@@ -958,7 +1517,7 @@
       "would_require": null
     },
     {
-      "id": "f-034",
+      "id": "f-053",
       "key": "c4c2c384068172b886c515f2ec527bb8a224bedfa8f485aa2209f3c337b1f0d8",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -983,7 +1542,7 @@
       "would_require": null
     },
     {
-      "id": "f-035",
+      "id": "f-054",
       "key": "4e7ce0f72daf17d64cce817d04572f4d2a7336639dddb7318214ff66109f8398",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -1008,7 +1567,7 @@
       "would_require": null
     },
     {
-      "id": "f-036",
+      "id": "f-055",
       "key": "8bac78ca163b57bee1ffa0b8af82c00c39947e233ee75115438555eefe17e521",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -1033,7 +1592,7 @@
       "would_require": null
     },
     {
-      "id": "f-037",
+      "id": "f-056",
       "key": "b4b64366c4119d1212ff54d8f4c76fe2f7ee600862e166c32f5f071548944958",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -1058,7 +1617,7 @@
       "would_require": null
     },
     {
-      "id": "f-038",
+      "id": "f-057",
       "key": "03336828f20792a62de1494a8c545c8d437f7905d552ced728b29a0fefda7057",
       "check_id": "peri.og.core",
       "check_version": "4",
@@ -1083,7 +1642,7 @@
       "would_require": null
     },
     {
-      "id": "f-039",
+      "id": "f-058",
       "key": "7815a55aec84eca6a83fa0e4ae4878e46fdf569309bfadd86275719a72bb6624",
       "check_id": "peri.og.url_matches_canonical",
       "check_version": "3",
@@ -1108,7 +1667,7 @@
       "would_require": null
     },
     {
-      "id": "f-040",
+      "id": "f-059",
       "key": "eb70fbdbe10f5d890c2eb6d1744dd3c4b1b35b558b8092cc974f70440e889d17",
       "check_id": "peri.lang",
       "check_version": "3",
@@ -1133,7 +1692,7 @@
       "would_require": null
     },
     {
-      "id": "f-041",
+      "id": "f-060",
       "key": "3e969419f821f9af6efd91451c7166ca3861901965a105d154c6c142e7ed3626",
       "check_id": "peri.jsonld.parses",
       "check_version": "3",
@@ -1158,7 +1717,7 @@
       "would_require": null
     },
     {
-      "id": "f-042",
+      "id": "f-061",
       "key": "d07d55799d381d61f1f190397294e1f4d9d385721fdb8c9ecdf40203ac3ca4b7",
       "check_id": "peri.title",
       "check_version": "2",
@@ -1183,7 +1742,7 @@
       "would_require": null
     },
     {
-      "id": "f-043",
+      "id": "f-062",
       "key": "56641290f714d59ae62f35f40bada9bb29b8803cae3de3a9a189b356e57f7bbc",
       "check_id": "peri.robots.directives",
       "check_version": "2",
@@ -1208,7 +1767,107 @@
       "would_require": null
     },
     {
-      "id": "f-044",
+      "id": "f-063",
+      "key": "104c772a3ff8510fe7e795524a235bfb86b339843245191832e62f235fb2618b",
+      "check_id": "peri.jsonld.article",
+      "check_version": "1",
+      "status": "NOT_DETERMINABLE",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://blog.example.com/gone/",
+      "target": "",
+      "summary": "What the page's article structured data says is not determinable: the request timed out.",
+      "evidence": [
+        {
+          "receipt_id": "r-005",
+          "location": "error_kind",
+          "observed": "TIMEOUT",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": "FETCH_FAILED",
+      "question": "What the page's article structured data says",
+      "would_require": null
+    },
+    {
+      "id": "f-064",
+      "key": "9534b2545659b6485e0d17661e225424231797fcef018e23862391f76002c43a",
+      "check_id": "peri.dates",
+      "check_version": "1",
+      "status": "NOT_DETERMINABLE",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://blog.example.com/gone/",
+      "target": "agreement",
+      "summary": "Which published and modified dates the page states, and whether they agree is not determinable: the request timed out.",
+      "evidence": [
+        {
+          "receipt_id": "r-005",
+          "location": "error_kind",
+          "observed": "TIMEOUT",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": "FETCH_FAILED",
+      "question": "Which published and modified dates the page states, and whether they agree",
+      "would_require": null
+    },
+    {
+      "id": "f-065",
+      "key": "a4d01ee382aeaa71caecc4c030657e542494e0f54d2a80e43027940ead74a747",
+      "check_id": "peri.author",
+      "check_version": "1",
+      "status": "NOT_DETERMINABLE",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://blog.example.com/gone/",
+      "target": "agreement",
+      "summary": "Which author names the page states, and whether they agree is not determinable: the request timed out.",
+      "evidence": [
+        {
+          "receipt_id": "r-005",
+          "location": "error_kind",
+          "observed": "TIMEOUT",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": "FETCH_FAILED",
+      "question": "Which author names the page states, and whether they agree",
+      "would_require": null
+    },
+    {
+      "id": "f-066",
+      "key": "0c59673dbcb85239cebf819cbeb8110febddfe7f725a39b838b949dcc40966eb",
+      "check_id": "peri.content.served",
+      "check_version": "1",
+      "status": "NOT_DETERMINABLE",
+      "actor": "UNKNOWN",
+      "defect": false,
+      "subject_url": "https://blog.example.com/gone/",
+      "target": "",
+      "summary": "How many words of the article are in the HTML as served is not determinable: the request timed out.",
+      "evidence": [
+        {
+          "receipt_id": "r-005",
+          "location": "error_kind",
+          "observed": "TIMEOUT",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": "FETCH_FAILED",
+      "question": "How many words of the article are in the HTML as served",
+      "would_require": null
+    },
+    {
+      "id": "f-067",
       "key": "822bff089f3a82a9998f77431876892c87c9c0a9c8d82368c4b8db83406b5276",
       "check_id": "epi.canonical.resolves",
       "check_version": "2",
@@ -1233,7 +1892,7 @@
       "would_require": null
     },
     {
-      "id": "f-045",
+      "id": "f-068",
       "key": "da6396865e628da9ec7adeccb0bafcf5c08acf9b51048d199de9cd082248923e",
       "check_id": "epi.og.image.resolves",
       "check_version": "3",
@@ -1264,7 +1923,7 @@
       "would_require": null
     },
     {
-      "id": "f-046",
+      "id": "f-069",
       "key": "68317b442c1243666be5dbdda0c42703ea6e1a1b23910ecd7537498f47fe6f41",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1289,7 +1948,7 @@
       "would_require": null
     },
     {
-      "id": "f-047",
+      "id": "f-070",
       "key": "9427604a73e3c0fa938ec49e7c3185e68e76fea328b5db02bf9483eb89903407",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1314,7 +1973,7 @@
       "would_require": null
     },
     {
-      "id": "f-048",
+      "id": "f-071",
       "key": "2edfed244e052b7f2025b1c903f1ccb5d52a06c7760c375527b82a3b071085e9",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1339,7 +1998,7 @@
       "would_require": null
     },
     {
-      "id": "f-049",
+      "id": "f-072",
       "key": "9bfcdff958878de008f1b3921d6c3c6238e25f5bdabc3387f51d4e55b75e783c",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1364,7 +2023,7 @@
       "would_require": null
     },
     {
-      "id": "f-050",
+      "id": "f-073",
       "key": "9fddee7247041c2bc5c4343a218b673f95bdd8668a5522bb84e42bd12b5c8391",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1389,7 +2048,7 @@
       "would_require": null
     },
     {
-      "id": "f-051",
+      "id": "f-074",
       "key": "49e525f105c9dddd4f9f01b72754048265d12c7f0eedf8274cdd07592427ea70",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1414,7 +2073,7 @@
       "would_require": null
     },
     {
-      "id": "f-052",
+      "id": "f-075",
       "key": "88987a17dec2b11549a80174cebad57c0f431222271b1963744c4a9f8bc22d74",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1439,7 +2098,7 @@
       "would_require": null
     },
     {
-      "id": "f-053",
+      "id": "f-076",
       "key": "aa78f05c72ac5d4d54559314a76cd98780686d234c8df58c299dd263b4610140",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1464,7 +2123,7 @@
       "would_require": null
     },
     {
-      "id": "f-054",
+      "id": "f-077",
       "key": "30f6b8b5cc7cb57b3366799a830140899808ebfe5cf063bc9b5c9630f1772245",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1489,7 +2148,7 @@
       "would_require": null
     },
     {
-      "id": "f-055",
+      "id": "f-078",
       "key": "3b6088f0fe4934e789f1ad5142f8fd537b5192caf9b9f9b4f51add665d64a5ab",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1514,7 +2173,7 @@
       "would_require": null
     },
     {
-      "id": "f-056",
+      "id": "f-079",
       "key": "b2c32b5ed5160252e00be5cc6ac1bd06be32e6613c485be46e61bbc2ba99c62d",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1539,7 +2198,7 @@
       "would_require": null
     },
     {
-      "id": "f-057",
+      "id": "f-080",
       "key": "8ec606f35270d94997059b6ba34c4190e9c13929fdbe89e66f3a809a9be31a9a",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1564,7 +2223,7 @@
       "would_require": null
     },
     {
-      "id": "f-058",
+      "id": "f-081",
       "key": "803d7e43214019fc06c338748310d8e0514f6a0149727320e04da00e270bb0dc",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1589,7 +2248,7 @@
       "would_require": null
     },
     {
-      "id": "f-059",
+      "id": "f-082",
       "key": "477545afe5a4c42562d5fe0e78e7ab372131bba83f075ace01dbcaefa74076ce",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1614,7 +2273,7 @@
       "would_require": null
     },
     {
-      "id": "f-060",
+      "id": "f-083",
       "key": "aeddee26bc6229e7c3976c2125f678b4965a7ac8b42dd2ed55cf1d1e80c8c1af",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -1639,7 +2298,7 @@
       "would_require": null
     },
     {
-      "id": "f-061",
+      "id": "f-084",
       "key": "52e1b09b3562e50ce11b6295fc317f94c74ffb3b24757abeddfbcf49fbc39e72",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -1664,7 +2323,7 @@
       "would_require": null
     },
     {
-      "id": "f-062",
+      "id": "f-085",
       "key": "64b87259b441e03a4ca591a717f1ae887a27bcdd162cb620f04f5c64f2755c86",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -1689,7 +2348,7 @@
       "would_require": null
     },
     {
-      "id": "f-063",
+      "id": "f-086",
       "key": "eddea4c97c42715285edc8d0bf5941364b03eeedc3260c081aea6d50108f3c2d",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -1702,14 +2361,14 @@
       "evidence": [],
       "rationale": "The link names https://www.example.org/paper, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).",
       "based_on": [
-        "f-060"
+        "f-083"
       ],
       "reason_code": null,
       "question": null,
       "would_require": null
     },
     {
-      "id": "f-064",
+      "id": "f-087",
       "key": "15a1bf8e523613c44dd198d2434be3d7bdd318708933b732bee09aaf9bac8cb0",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -1722,14 +2381,14 @@
       "evidence": [],
       "rationale": "The link names https://dev.to/example-author/another-post-3c4d, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).",
       "based_on": [
-        "f-061"
+        "f-084"
       ],
       "reason_code": null,
       "question": null,
       "would_require": null
     },
     {
-      "id": "f-065",
+      "id": "f-088",
       "key": "c9e7e2b00453f6a4d2a8cc17a871727b3ce2f359e88e4fcbcbad99de8f0fa339",
       "check_id": "epi.canonical.resolves",
       "check_version": "2",
@@ -1754,7 +2413,7 @@
       "would_require": null
     },
     {
-      "id": "f-066",
+      "id": "f-089",
       "key": "c6662464f84e8fb5635c2426345b8f77e26d65672a4e53452920ab673b71ba7c",
       "check_id": "epi.canonical.resolves",
       "check_version": "2",
@@ -1779,7 +2438,7 @@
       "would_require": null
     },
     {
-      "id": "f-067",
+      "id": "f-090",
       "key": "1066c9801ecc7cd736bd83354ac76dc4306d186251d5747fa832b765bade30b3",
       "check_id": "epi.canonical.resolves",
       "check_version": "2",
@@ -1792,14 +2451,14 @@
       "evidence": [],
       "rationale": "A canonical URL names the preferred URL for the page (RFC 6596), and https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.",
       "based_on": [
-        "f-066"
+        "f-089"
       ],
       "reason_code": null,
       "question": null,
       "would_require": null
     },
     {
-      "id": "f-068",
+      "id": "f-091",
       "key": "0bba916bfa4239acb74407a4561272bd26a0401e5aa6abb0106ddf04a6fe3a92",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1824,7 +2483,7 @@
       "would_require": null
     },
     {
-      "id": "f-069",
+      "id": "f-092",
       "key": "7ff0f10c89d58165ed6bf276e5f7dad0f8efdc644bc0caf9b7db0fa01f54ea8f",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1849,7 +2508,7 @@
       "would_require": null
     },
     {
-      "id": "f-070",
+      "id": "f-093",
       "key": "22993fe26b6dcdd6d90dba69dc0a019aa9116fe22dd34d6fef564fa070fe3084",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1874,7 +2533,7 @@
       "would_require": null
     },
     {
-      "id": "f-071",
+      "id": "f-094",
       "key": "03b6bc5e3c9ebe25f613fcdc1a53569d76bb26ccb09c14430280061f1fcf6a2c",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1899,7 +2558,7 @@
       "would_require": null
     },
     {
-      "id": "f-072",
+      "id": "f-095",
       "key": "a20f2b45cd83b7842542ed495b7d99c6e3a025ecac8222e5c4187366ee0beefa",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1924,7 +2583,7 @@
       "would_require": null
     },
     {
-      "id": "f-073",
+      "id": "f-096",
       "key": "2276cd83fde84debd273428ff36af98056d488c16e76f9aab034fd8ec5e87401",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1949,7 +2608,7 @@
       "would_require": null
     },
     {
-      "id": "f-074",
+      "id": "f-097",
       "key": "bc574e702ecd187839c4bed58fdb687cad694e8176d4aa57b76806ff74431dc9",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1974,7 +2633,7 @@
       "would_require": null
     },
     {
-      "id": "f-075",
+      "id": "f-098",
       "key": "2fcd3c8fde72242ced2fcae4439738b9eddfd29cb06a577a4fc362228a9b2148",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -1999,7 +2658,7 @@
       "would_require": null
     },
     {
-      "id": "f-076",
+      "id": "f-099",
       "key": "8ff5428ac120df402e89263d7ac05f50353cccea60248209d08b132511e07484",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2024,7 +2683,7 @@
       "would_require": null
     },
     {
-      "id": "f-077",
+      "id": "f-100",
       "key": "91dc05b214969788679d1c179acb98b08b8ef9973722f977b7b5fb6d9aee6f1c",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2049,7 +2708,7 @@
       "would_require": null
     },
     {
-      "id": "f-078",
+      "id": "f-101",
       "key": "e80b0e5442178cb30df3e244506974c0b8df8ec52b50a2c2c63c180aedbc1d62",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2074,7 +2733,7 @@
       "would_require": null
     },
     {
-      "id": "f-079",
+      "id": "f-102",
       "key": "e7b367c6e59a5881769c28020be1240d96d25eb1762e8148d37900cdbf254065",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2099,7 +2758,7 @@
       "would_require": null
     },
     {
-      "id": "f-080",
+      "id": "f-103",
       "key": "82845a77550555689b32061febac09fc37e76bda695debfafa8cdabd5bc423df",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2124,7 +2783,7 @@
       "would_require": null
     },
     {
-      "id": "f-081",
+      "id": "f-104",
       "key": "0721c5567bdddf3f09be33abab584822ae5ccda2ad80c05b05e91ebce06a9d6b",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2149,7 +2808,7 @@
       "would_require": null
     },
     {
-      "id": "f-082",
+      "id": "f-105",
       "key": "7886da1cf8400759e91a9659fe0891b01ecfe531a9483b23bb755e844308657f",
       "check_id": "epi.sitemap.listed",
       "check_version": "2",
@@ -2186,7 +2845,7 @@
       "would_require": null
     },
     {
-      "id": "f-083",
+      "id": "f-106",
       "key": "96c99a3b2b5a0413afb9b2fb5f59d7e068236ba36938683bef0e34560edbbe3e",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -2211,7 +2870,7 @@
       "would_require": null
     },
     {
-      "id": "f-084",
+      "id": "f-107",
       "key": "b0c0cbf62dba0f1b48b1ec14fceed4100f6ab7b14deac29b86fb0e5d244a0f70",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2236,7 +2895,7 @@
       "would_require": null
     },
     {
-      "id": "f-085",
+      "id": "f-108",
       "key": "1c3988f1cb7b42e7f3c24905c3cae8b98d301ea1bb8c2344dc67d24c908a1365",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2261,7 +2920,7 @@
       "would_require": null
     },
     {
-      "id": "f-086",
+      "id": "f-109",
       "key": "28e2bd5b821bff65f346cd8b4f3b195e8737c202e5be106bf0c02ca7f679b06c",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2286,7 +2945,7 @@
       "would_require": null
     },
     {
-      "id": "f-087",
+      "id": "f-110",
       "key": "8978a04d4788e7a67fec689eea98e07ffe63389a4a58fa7c859d58222740f816",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2311,7 +2970,7 @@
       "would_require": null
     },
     {
-      "id": "f-088",
+      "id": "f-111",
       "key": "acaabde461015143b4f5e968af46dff64509300fa50f5b388c13ceed8e9cebc0",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2336,7 +2995,7 @@
       "would_require": null
     },
     {
-      "id": "f-089",
+      "id": "f-112",
       "key": "44b2b7ee164b49bde0bdb57fe2bc663d00337739d9d1914cbbbb5399e52ce5c1",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2361,7 +3020,7 @@
       "would_require": null
     },
     {
-      "id": "f-090",
+      "id": "f-113",
       "key": "a62fbf0aec0d0d85bb03de2187ec7287422a7616e155458843ab200d68e22b58",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2386,7 +3045,7 @@
       "would_require": null
     },
     {
-      "id": "f-091",
+      "id": "f-114",
       "key": "8c89e792cdaa615c8cccd942d7f8d447b16b7b585530265cd4eeda8bef6c06fa",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2411,7 +3070,7 @@
       "would_require": null
     },
     {
-      "id": "f-092",
+      "id": "f-115",
       "key": "6a626dfaa3206ede98a241d57e0e8fb0ceb2f04ad2d5e1fdb580af65c2a6d93b",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2436,7 +3095,7 @@
       "would_require": null
     },
     {
-      "id": "f-093",
+      "id": "f-116",
       "key": "177b7f36dea49c392cfcc70cb6380348ca78f066f613a208234a8eb344399b5c",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2461,7 +3120,7 @@
       "would_require": null
     },
     {
-      "id": "f-094",
+      "id": "f-117",
       "key": "5e9635e0069a4415c6d47f3d0ce7d28283e6335c191d6b9440e057737e5298b5",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2486,7 +3145,7 @@
       "would_require": null
     },
     {
-      "id": "f-095",
+      "id": "f-118",
       "key": "92d946bc545d9ab52f0c5629a8b773e766b52f1958bd1a448c0715055f2fb2a2",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2511,7 +3170,7 @@
       "would_require": null
     },
     {
-      "id": "f-096",
+      "id": "f-119",
       "key": "2059b197d8d3cc2f018345cc426b5d21acee57f1534a690557cb6454b080812e",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2536,7 +3195,7 @@
       "would_require": null
     },
     {
-      "id": "f-097",
+      "id": "f-120",
       "key": "5bfadfd10522f597cb0f5fe0a9e39d00f00a339735d396866d21ee2f919af088",
       "check_id": "epi.robots.access",
       "check_version": "1+c1+m2",
@@ -2561,7 +3220,7 @@
       "would_require": null
     },
     {
-      "id": "f-098",
+      "id": "f-121",
       "key": "274d41d366a357d26df91eaa6a46039faba7169d6df57ec9fba7d0587170b640",
       "check_id": "epi.sitemap.listed",
       "check_version": "2",
@@ -2586,7 +3245,7 @@
       "would_require": null
     },
     {
-      "id": "f-099",
+      "id": "f-122",
       "key": "7825bdbbe1ace5710e45dcce2fe7d687d7dc2129fc0bddb834f519c217fcc5b6",
       "check_id": "epi.links.resolve",
       "check_version": "2",
@@ -2608,6 +3267,56 @@
       "based_on": [],
       "reason_code": "FETCH_FAILED",
       "question": "Whether the article body's links resolve",
+      "would_require": null
+    },
+    {
+      "id": "f-123",
+      "key": "e157e98a7bb61e374d34fb617625258637e491eb0ef74af1ea44885af7ba745c",
+      "check_id": "epi.llms_txt",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "PLATFORM",
+      "defect": false,
+      "subject_url": "https://dev.to/example-author/a-synthetic-post-1a2b",
+      "target": "https://dev.to/llms.txt",
+      "summary": "https://dev.to/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.",
+      "evidence": [
+        {
+          "receipt_id": "r-015",
+          "location": "HTTP status",
+          "observed": "404",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
+      "would_require": null
+    },
+    {
+      "id": "f-124",
+      "key": "ef2e25a4c4ef5e906b701d89ec085533575f987219e3d60ea4891755333d0da8",
+      "check_id": "epi.llms_txt",
+      "check_version": "1",
+      "status": "OBSERVED",
+      "actor": "AUTHOR",
+      "defect": false,
+      "subject_url": "https://blog.example.com/two-canonicals/",
+      "target": "https://blog.example.com/llms.txt",
+      "summary": "https://blog.example.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.",
+      "evidence": [
+        {
+          "receipt_id": "r-016",
+          "location": "HTTP status",
+          "observed": "404",
+          "searched_for": null
+        }
+      ],
+      "rationale": null,
+      "based_on": [],
+      "reason_code": null,
+      "question": null,
       "would_require": null
     }
   ],
@@ -2806,6 +3515,34 @@
       "id": "r-014",
       "requested_url": "https://blog.example.com/wp-sitemap.xml",
       "final_url": "https://blog.example.com/wp-sitemap.xml",
+      "redirect_chain": [],
+      "status_code": 404,
+      "error_kind": "NONE",
+      "fetched_at": "2026-10-29T12:00:00+00:00",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_truncated_at": null,
+      "headers": {},
+      "cernis_version": "0.1.0.dev0",
+      "user_agent": "Cernis/0.1.0.dev0 (+https://github.com/kenwalger/cernis)"
+    },
+    {
+      "id": "r-015",
+      "requested_url": "https://dev.to/llms.txt",
+      "final_url": "https://dev.to/llms.txt",
+      "redirect_chain": [],
+      "status_code": 404,
+      "error_kind": "NONE",
+      "fetched_at": "2026-10-29T12:00:00+00:00",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_truncated_at": null,
+      "headers": {},
+      "cernis_version": "0.1.0.dev0",
+      "user_agent": "Cernis/0.1.0.dev0 (+https://github.com/kenwalger/cernis)"
+    },
+    {
+      "id": "r-016",
+      "requested_url": "https://blog.example.com/llms.txt",
+      "final_url": "https://blog.example.com/llms.txt",
       "redirect_chain": [],
       "status_code": 404,
       "error_kind": "NONE",
