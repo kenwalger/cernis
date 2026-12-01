@@ -11,6 +11,17 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- Claim C-2d fixed before any run (Session 8b, DESIGN.md section 8), with
+  falsifiers (a) a finding change with cause `UNKNOWN` and (b) a page change
+  classified `UNCLASSIFIED`, and its daily procedure,
+  `docs/experiments/2026-12-c2d.md`, whose summary prints each diff's page
+  class, finding change count, and causes. Amended before any run:
+  publishing is allowed during the window, each post is logged, and a page
+  change in an interval with a post is reported with that note and still
+  counts. No code changed: what moves the
+  WordPress frame between days is the sidebar's Calendar widget, a real
+  change, so no normalization rule was added and the normalization stays at
+  version 4 (DESIGN.md section 3).
 - The same-article rule in `epi.pair.canonical` (version 2, Session 8): when a
   side's answer rests on a redirect (an `EQUIVALENT` by redirect, or a
   declared original that itself redirects, as with `--from-dev-user`), the

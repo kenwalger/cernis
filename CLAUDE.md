@@ -45,7 +45,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **C-2c falsified, normalization version 4, the same-article rule (session 8, 2026-11-30).** C-2c is recorded in DESIGN.md section 8 (40 of 40 page diffs changed, 0 finding changes); its result is never rewritten. DEV's render timestamps are recorded on snapshots but not hashed (`unhashed_head_fields`; `dev.article` 2, `+n4`). `epi.pair.canonical` 2: a redirect counts only when it lands on the same article as the copy, by title; `compare_urls` is unchanged for every other check. The November 17 false negative is under C-3's notes. C-2d is drafted under Proposed. DESIGN.md is at draft 2.16.
 
-**Next:** Session 8b, a WordPress frame rule (what moves kenwalger.com's frame is still unidentified); the Owner's choice of C-2d's falsifiers, then fixing C-2d before any run; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
+**The WordPress frame identified, C-2d fixed (session 8b, 2026-12-01).** Two captures of one original differ only in the sidebar's Calendar widget (it marks today), a real visible change, so no normalization rule was added and the normalization stays at version 4 (DESIGN.md section 3). C-2d is fixed in DESIGN.md section 8 with falsifiers (a) `UNKNOWN` causes and (b) `UNCLASSIFIED` page changes; its procedure is `docs/experiments/2026-12-c2d.md`, window not chosen. DESIGN.md is at draft 2.17.
+
+**Next:** the Owner chooses C-2d's window and makes its five runs; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
 
 ## Principles (DESIGN.md section 2)
 
