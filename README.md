@@ -14,7 +14,8 @@ from *cernere*, "to discern."
 
 Cernis is a content discoverability auditor for published articles. Give it the
 URL of a published article, and it fetches the page politely, runs deterministic
-checks on it, and reports findings that keep three things apart:
+checks on it, and reports what search engines and AI answer engines can read
+there, in findings that keep three things apart:
 
 - **Observed:** a condition verified directly, with evidence. "The page declares
   no `lang` attribute."
@@ -31,11 +32,17 @@ evidence. No scores, no grades, no predicted outcomes.
 
 ## Status
 
-**Pre-release, under active development.** Single-page audits, the
-cross-post pair check, robots.txt access for AI crawlers, sitemaps, broken
-links, and a tamper-evident store of every run work today. The version on PyPI (0.0.1) only reserves the
-name, so install from source for now. Expect commands and report formats to
-change before 0.1.0.
+**Pre-release, under active development.** Working today:
+
+- single-page audits;
+- the cross-post pair check;
+- structured data, dates, and authorship;
+- robots.txt access for AI crawlers;
+- sitemaps, broken links, and `llms.txt`;
+- a tamper-evident store of every run, with history and diffs across runs.
+
+The version on PyPI (0.0.1) only reserves the name, so install from source for
+now. Expect commands and report formats to change before 0.1.0.
 
 ## Install from source
 
@@ -76,7 +83,7 @@ uv run cernis audit https://www.example.com/blog/my-post/ --map cernis-map.toml
 ```
 
 Check a cross-post: audit the original and its copy, then check that the
-copy's canonical URL names the original:
+copy's canonical URL names the original, and that it leads to the same article:
 
 ```bash
 uv run cernis pair --original https://www.example.com/blog/my-post/ \
@@ -135,9 +142,12 @@ Every command writes UTF-8. `runs`, `history`, `diff`, and `evaluate` take
 Windows PowerShell 5.1, whose own `>` re-decodes a program's output.
 
 `cernis diff` classifies the page change by who caused it (`CHECKER`,
-`AUTHOR_CONTENT`, `AUTHOR_METADATA`, `PLATFORM_RENDERING`, or
+`AUTHOR_CONTENT`, `AUTHOR_METADATA`, `AUTHOR_FRAME`, `PLATFORM_RENDERING`, or
 `UNCLASSIFIED`) and gives each finding change a cause (`CHECKER`, `PAGE`,
-`RESOURCE`, or `UNKNOWN`). No changes is a result, and it says so.
+`RESOURCE`, or `UNKNOWN`). No changes is a result, and it says so. Pages
+change around their articles more often than you might expect: a sidebar
+calendar, a platform's render timestamps, a CMS update. Cernis reports each of
+those, and who controls it, rather than hiding it.
 
 ## What it checks today
 
@@ -164,7 +174,7 @@ Checks around the page (epitext):
 
 | Check | What it reports |
 | --- | --- |
-| `epi.pair.canonical` | Whether a copy's canonical URL names its original, and the original's names itself |
+| `epi.pair.canonical` | Whether a copy's canonical URL names its original, the original's names itself, and a canonical that redirects leads to the same article |
 | `epi.canonical.resolves` | What each canonical URL answers, and where it redirects |
 | `epi.og.image.resolves` | Whether the social image answers with an image |
 | `epi.og.image.shared` | Which audited articles on one site share a social image (a site-level fact) |
@@ -179,17 +189,17 @@ Every report starts with two sections before the findings for each page:
   author defects (defects you can fix), and how many of the audited articles
   have at least one, such as "3 of 42".
 - **Site**: findings about the set of articles rather than one page, such as
-  several articles sharing one social image.
+  several articles sharing one social image, or a site's `llms.txt`.
 
 Then come Observed, Recommendations, and Not determinable, with each
 original and copy shown together as one pair.
 
 A defect is reported only for a violation of a published standard (such as WCAG
 or the Open Graph protocol) or of the author's own stated intent, never for a
-style convention. Lengths and counts are reported as facts, not judged.
-
-**Coming next:** history across runs, which tells you whether a change came
-from you, the platform, or Cernis itself.
+style convention. Lengths and counts are reported as facts, not judged. Where a
+published guideline recommends something a page lacks, such as article
+structured data, Cernis recommends it and cites the guideline, without
+predicting what it will do for you.
 
 ## Polite by design
 
@@ -198,12 +208,14 @@ from you, the platform, or Cernis itself.
 - Paces requests (one per second per host by default) and backs off when rate
   limited
 - Refuses to contact private, loopback, and cloud metadata addresses
-- Audit your own content. Cernis is built for authors checking their own
-  articles, not for crawling other people's sites.
+- **Audit content you're authorized to audit:** your own, or a client's with
+  their permission. Auditing anyone else's public pages should be limited to a
+  small, polite sample, with robots.txt respected and normal pacing, and
+  reported in aggregate, never as a list of named authors.
 
 ## Documentation
 
-- [docs/DESIGN.md](docs/DESIGN.md): the design, principles, and plan
+- [docs/DESIGN.md](docs/DESIGN.md): the design, principles, claims, and plan
 - [docs/PAIR-MAP.md](docs/PAIR-MAP.md): the map file format
 - [docs/adr/](docs/adr/): architecture decisions
 - [docs/RELEASING.md](docs/RELEASING.md): how releases are made
