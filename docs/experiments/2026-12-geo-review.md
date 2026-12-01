@@ -778,3 +778,38 @@ Grouped by page, in the run's order (each pair's original, then its copy). The s
 | 441 | f-1054 | `peri.author` | json-ld author | OBSERVED | no | UNKNOWN | JSON-LD author names Ken W Alger. |  |
 | 442 | f-1055 | `peri.author` | agreement | OBSERVED | no | UNKNOWN | One source names the author: JSON-LD author, Ken W Alger; there is nothing to compare it with. Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read. |  |
 | 443 | f-1056 | `peri.content.served` | (none) | OBSERVED | no | PLATFORM | The article body found by the dev.article extractor has 995 words in the HTML as served, before any script runs. |  |
+
+## After the review sheet (2026-12-01, Session 9b)
+
+Recorded after the rows above, which are unchanged. On 2026-12-01, after run `20261201T184701Z-750291` and before any row was marked, the Owner changed kenwalger.com. C-6 is therefore recorded as not evaluated (DESIGN.md section 8): the rows about structured data and authors on the 22 originals can no longer be checked against what the pages contained when the run read them. This sheet stays a record of what the run reported.
+
+### The three changes
+
+1. **Structured data and an author tag.** A Code Snippets PHP snippet writes a `BlogPosting` JSON-LD block (`headline`, `datePublished`, `dateModified`, `author`, `publisher`, and the featured image) and `<meta name="author">` on every single post. Its first version moved `dateModified` up to `datePublished` when it was earlier, which made it disagree with the page's `article:modified_time`; that move was removed, so `dateModified` is WordPress's own modified date.
+2. **The WordPress display name** changed from "admin" to "Ken W. Alger". The author archive link still uses the username: `/blog/author/admin/`.
+3. **robots.txt** gained two `Sitemap:` lines: https://www.kenwalger.com/sitemap.xml and https://www.kenwalger.com/blog/wp-sitemap.xml.
+
+A single-page audit made after changes 1 and 2, and before the date fix and change 3 (run `20261201T201317Z-2cfa0b`), showed no recommendations, the author sources agreeing, and the modified dates disagreeing; the date fix addressed the last.
+
+### How they bear on later runs
+
+- Each original's head changed (a JSON-LD block and an author `meta` tag), so the first `cernis diff` across this date shows an `AUTHOR_METADATA` or `AUTHOR_FRAME` change on each of the 22 originals, and finding changes for `peri.jsonld.article`, `peri.dates`, and `peri.author`: the two recommendations per original go, and JSON-LD facts come. These are real edits by the author, not instability.
+- C-2d has not started, so its window (which allows publishing but no edits) is not affected, provided its five runs all come after these changes.
+- **The sitemap a run reads changed (found in the run below, not expected).** Cernis reads a page's sitemaps from robots.txt's `Sitemap:` lines first, and tries `sitemap.xml` under the site's prefix only when none of them is a sitemap (`src/cernis/sitemaps.py`). Run `20261201T184701Z-750291`, before change 3, found no `Sitemap:` line and read https://www.kenwalger.com/blog/sitemap.xml, whose child `/blog/sitemap-1.xml` lists the originals. Now https://www.kenwalger.com/blog/wp-sitemap.xml answers 404, and https://www.kenwalger.com/sitemap.xml is a sitemap (109 `http://` URLs, `Last-Modified` 2017-05-21) that lists none of the current posts. So `epi.sitemap.listed` now reports the originals as not listed, and by the same rule a run with the `/blog/` prefix map would stop at the root sitemap too. The check is unchanged; this is what the site's robots.txt now says.
+
+### The audit after the changes
+
+Run **`20261201T214551Z-5ad10f`**, 2026-12-01 21:45:51 to 21:46:03 UTC, ledger tip 16082:
+
+```text
+cernis audit https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/ --site-type wordpress --cache-dir .cernis/cache-9b-2026-12-01 --format json --output reports/2026-12-01-9b-single.json
+```
+
+14 receipts; 55 findings: 51 `OBSERVED` (no defect), 0 recommendations, 4 `NOT_DETERMINABLE` (share links whose sites' robots.txt disallow Cernis, as before).
+
+- **Recommendations:** 0.
+- **Structured data:** one `BlogPosting` item with all six properties: `headline` "Do You Need an AI Review Panel?", `author` Ken W. Alger, `datePublished` 2026-11-17T13:08:00+00:00, `dateModified` 2026-11-11T20:38:51+00:00, the featured image, and `publisher` "Blog of Ken W. Alger".
+- **Authors agree:** the author meta tag and JSON-LD author both name Ken W. Alger. No `rel="author"` link was found (the archive link carries no such `rel`).
+- **Published dates agree:** JSON-LD `datePublished` and `article:published_time`, both 2026-11-17. **Modified dates agree:** JSON-LD `dateModified` and `article:modified_time`, both 2026-11-11. The modified date is six days before the published date; the post was scheduled (DESIGN.md section 4, `peri.dates`).
+- **Sitemap:** `epi.sitemap.listed` read the two `Sitemap:` lines; https://www.kenwalger.com/sitemap.xml does not list the page (nor any page under `/blog/ai-engineering/`), and https://www.kenwalger.com/blog/wp-sitemap.xml answered 404. The page is in no sitemap Cernis read.
+- **llms.txt:** with `--site-type wordpress` and no map, the site is the whole origin, so only https://www.kenwalger.com/llms.txt was read: 404, actor `AUTHOR`.

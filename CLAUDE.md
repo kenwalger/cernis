@@ -49,7 +49,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **The GEO/AEO checks (session 9, 2026-12-01).** `src/cernis/checks/geo.py` (`peri.jsonld.article`, `peri.dates`, `peri.author`, `peri.content.served`) and `src/cernis/checks/llms_txt.py` (site-level `epi.llms_txt`), each at version 1, with sources cited in DESIGN.md section 4. Claim C-6 is fixed in section 8; the first full audit after them is in `docs/experiments/2026-12-geo-review.md`, awaiting the Owner's review. DESIGN.md is at draft 2.18.
 
-**Next:** the Owner marks the C-6 review sheet; the Owner chooses C-2d's window and makes its five runs; the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
+**C-6 not evaluated (session 9b, 2026-12-01).** The Owner changed kenwalger.com (a `BlogPosting` JSON-LD block and author `meta` on every post, the display name, and robots.txt `Sitemap:` lines) before reviewing the sheet, so C-6 is recorded as not evaluated (DESIGN.md section 8), and the sheet stays as the run's record, with an "After the review sheet" entry. Why a scheduled post's modified date precedes its published date is in DESIGN.md section 4 (`peri.dates`, unchanged). DESIGN.md is at draft 2.19.
+
+**Next:** C-1b: fixing its sample and threshold, then a small, polite run on other authors' cross-posts (principle 9). C-2d is fixed and runs later, in any quiet five days the Owner chooses. Then the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
 
 ## Principles (DESIGN.md section 2)
 

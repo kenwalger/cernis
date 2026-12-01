@@ -11,6 +11,13 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- Claim C-6 recorded as not evaluated (Session 9b, DESIGN.md section 8):
+  the Owner changed the audited pages' structured data and author before
+  reviewing the sheet. The review sheet stays as the run's record, with an
+  "After the review sheet" entry listing the site changes and a fresh
+  single-page audit (`20261201T214551Z-5ad10f`). DESIGN.md section 4 now
+  explains why a scheduled WordPress post's modified date precedes its
+  published date; `peri.dates` is unchanged.
 - Five GEO/AEO checks, each at version 1 (Session 9, DESIGN.md section 4),
   whose sources were read on 2026-12-01 and are cited in DESIGN.md:
   `peri.jsonld.article` (each Article, BlogPosting, NewsArticle, or
