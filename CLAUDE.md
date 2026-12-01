@@ -51,7 +51,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **C-6 not evaluated (session 9b, 2026-12-01).** The Owner changed kenwalger.com (a `BlogPosting` JSON-LD block and author `meta` on every post, the display name, and robots.txt `Sitemap:` lines) before reviewing the sheet, so C-6 is recorded as not evaluated (DESIGN.md section 8), and the sheet stays as the run's record, with an "After the review sheet" entry. Why a scheduled post's modified date precedes its published date is in DESIGN.md section 4 (`peri.dates`, unchanged). DESIGN.md is at draft 2.19.
 
-**Next:** C-1b: fixing its sample and threshold, then a small, polite run on other authors' cross-posts (principle 9). C-2d is fixed and runs later, in any quiet five days the Owner chooses. Then the rest of Phase 6 (DESIGN.md section 10). No real network requests beyond what a session prompt names. Tests never touch the network; `tests/conftest.py` enforces it.
+**C-7 and C-1b (session 10, 2026-12-01).** `cernis sample dev-crossposts` (`src/cernis/sample.py`) reads one UTC day of DEV's latest feed, never an article, and writes a pair map and counts. C-7 holds (2,156 of 6,741 articles on 2026-11-30 have a canonical off dev.to). C-1b, amended before its audit to declare originals on hosts the author deploys `owned`, holds: 13 of 25 pairs (52%) have an author-actionable finding; 0 of 25 as a stranger runs Cernis (every original generic). Aggregates only in `docs/experiments/2026-12-c1b.md`; per-article results stay in `reports/`. `epi.sitemap.listed` already read every `Sitemap:` line; tests now say so, and its version is unchanged. DESIGN.md is at draft 2.20.
+
+**Next:** C-2d's five runs, in any quiet five days the Owner chooses; what C-1b showed Cernis lacks (an article body on unrecognized hosts, and recognizing hosts the author deploys), for the Owner to choose; the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)
 

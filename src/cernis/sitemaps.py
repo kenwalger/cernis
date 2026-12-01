@@ -2,11 +2,13 @@
 
 Used by ``epi.sitemap.listed`` and by ``cernis audit --from-sitemap``.
 
-- **Discovery** for a page: the ``Sitemap:`` lines in its origin's
-  robots.txt; if none of them is a sitemap, ``sitemap.xml``, then
-  ``wp-sitemap.xml``, first at the site's root (the ``[[site]]`` prefix that
-  covers the page, such as a WordPress install under ``/blog/``) and then at
-  the origin's root. The first that is a sitemap is read.
+- **Discovery** for a page: every ``Sitemap:`` line in its origin's
+  robots.txt, read together as roots in file order, within one limit on
+  documents, so a stale first sitemap never hides a later one; only if none
+  of them is a sitemap, ``sitemap.xml``, then ``wp-sitemap.xml``, first at
+  the site's root (the ``[[site]]`` prefix that covers the page, such as a
+  WordPress install under ``/blog/``) and then at the origin's root, one at a
+  time until one is a sitemap.
 - **Indexes** (``<sitemapindex>``) are followed, child by child, breadth
   first, at most ``max_documents`` documents per read and at most
   ``max_depth`` levels below the first. Only children on the index's own

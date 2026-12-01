@@ -11,6 +11,20 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- `cernis sample dev-crossposts` (Session 10): reads one UTC day of DEV's
+  latest-articles feed through the normal fetcher (robots.txt respected, one
+  request per second), never fetching an article, and writes a pair map of
+  the day's cross-posts (one per author, in feed order, excluded users left
+  out, up to a limit) and a counts file of the day's articles by canonical
+  URL. A failed page, an unreadable record, or a day not yet ended stops it
+  with nothing written. Claims C-7 and C-1b are fixed in DESIGN.md section 8
+  before any fetch, C-1b amended before its audit (originals on hosts the
+  author deploys declared `owned`), with their results and
+  `docs/experiments/2026-12-c1b.md` (aggregates only).
+- Tests that `epi.sitemap.listed` reads every robots.txt `Sitemap:` line, a
+  page listed in any of them being listed, within one document limit
+  (Session 10). The behavior was already so; the docstring and DESIGN.md
+  section 4 now say it plainly, and the check's version is unchanged.
 - Claim C-6 recorded as not evaluated (Session 9b, DESIGN.md section 8):
   the Owner changed the audited pages' structured data and author before
   reviewing the sheet. The review sheet stays as the run's record, with an

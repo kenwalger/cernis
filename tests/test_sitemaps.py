@@ -438,3 +438,90 @@ def test_a_loc_the_page_redirected_through_is_the_page(tmp_path: Path) -> None:
 
     assert not found.defect
     assert found.summary.startswith(f"The sitemap {ORIGIN}/sitemap.xml lists the page")
+
+
+# Session 10: every Sitemap: line in robots.txt
+
+
+def two_lines(site: Site) -> Site:
+    """Add a robots.txt with two Sitemap: lines, the stale one first.
+
+    :param site: The scripted web.
+    :return: The same web.
+    """
+    site.add(
+        f"{ORIGIN}/robots.txt",
+        respond(
+            200,
+            b"User-agent: *\nDisallow:\n"
+            b"Sitemap: https://blog.example.com/old-sitemap.xml\n"
+            b"Sitemap: https://blog.example.com/posts-sitemap.xml\n",
+        ),
+    )
+    return site
+
+
+def test_a_page_listed_only_in_the_second_sitemap_is_found(tmp_path: Path) -> None:
+    """The second Sitemap: line is read, and a page it lists is listed."""
+    site = two_lines(blog())
+    site.add(f"{ORIGIN}/old-sitemap.xml", respond(200, urlset(f"{ORIGIN}/2026/10/other/"), XML))
+    site.add(f"{ORIGIN}/posts-sitemap.xml", respond(200, urlset(WORDPRESS_URL), XML))
+
+    (found,) = listed(run(site, tmp_path))
+
+    assert found.summary == f"The sitemap {ORIGIN}/posts-sitemap.xml lists the page."
+    assert not found.defect
+
+
+def test_a_stale_first_sitemap_does_not_hide_the_second(tmp_path: Path) -> None:
+    """A first sitemap listing neighbors but not the page is no defect when the second lists it."""
+    site = two_lines(blog())
+    site.add(
+        f"{ORIGIN}/old-sitemap.xml",
+        respond(200, urlset(f"{ORIGIN}/2026/10/other/", f"{ORIGIN}/2026/10/a-third/"), XML),
+    )
+    site.add(f"{ORIGIN}/posts-sitemap.xml", respond(200, urlset(WORDPRESS_URL), XML))
+
+    found = listed(run(site, tmp_path))
+
+    assert [f.status for f in found] == [Status.OBSERVED]
+    assert not found[0].defect
+    assert f"{ORIGIN}/sitemap.xml" not in site.urls()
+
+
+def test_an_unreadable_second_sitemap_is_reported(tmp_path: Path) -> None:
+    """The page could be in the second sitemap, which failed: not determinable, with evidence."""
+    site = two_lines(blog())
+    site.add(f"{ORIGIN}/old-sitemap.xml", respond(200, urlset(f"{ORIGIN}/2026/10/other/"), XML))
+    site.add(f"{ORIGIN}/posts-sitemap.xml", respond(503))
+
+    (found,) = listed(run(site, tmp_path))
+
+    assert (found.status, found.reason_code) == (Status.NOT_DETERMINABLE, ReasonCode.FETCH_FAILED)
+    assert f"{ORIGIN}/posts-sitemap.xml could not be read" in found.summary
+    assert [e.location for e in found.evidence] == [
+        "robots.txt Sitemap lines",
+        f"{ORIGIN}/old-sitemap.xml",
+        f"{ORIGIN}/posts-sitemap.xml",
+    ]
+
+
+def test_the_document_limit_covers_every_sitemap_line(tmp_path: Path) -> None:
+    """The per-site document limit counts every line's documents together."""
+    site = two_lines(blog())
+    site.add(
+        f"{ORIGIN}/old-sitemap.xml",
+        respond(200, index(*(f"{ORIGIN}/s{n}.xml" for n in range(4))), XML),
+    )
+    for n in range(4):
+        site.add(f"{ORIGIN}/s{n}.xml", respond(200, urlset(f"{ORIGIN}/2026/10/p{n}/"), XML))
+    site.add(f"{ORIGIN}/posts-sitemap.xml", respond(200, urlset(f"{ORIGIN}/2026/10/q/"), XML))
+
+    (found,) = listed(run(site, tmp_path, limits=AuditLimits(sitemap_documents=3)))
+
+    assert found.reason_code is ReasonCode.LIMIT_REACHED
+    assert [u for u in site.urls() if u.endswith(".xml")] == [
+        f"{ORIGIN}/old-sitemap.xml",
+        f"{ORIGIN}/posts-sitemap.xml",
+        f"{ORIGIN}/s0.xml",
+    ]

@@ -8,7 +8,7 @@ import re
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from cernis import REPOSITORY_URL, __version__
@@ -25,6 +25,7 @@ from cernis.pairs import PairMap, PairMapError, load_pair_map
 from cernis.parse import SitePrefix, SiteType
 from cernis.report import report_json, report_markdown
 from cernis.report.json_report import receipt_as_dict
+from cernis.sample import SampleError, counts_json, sample_dev_crossposts, write_map
 from cernis.sources import Listing, SourceError, from_dev_user, from_sitemap
 from cernis.store import (
     DEFAULT_STORE_DIR,
@@ -393,6 +394,52 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_output_option(c4)
     _add_store_option(c4)
+    sample = commands.add_parser(
+        "sample",
+        help="list a sample of articles for a claim, from a public listing only",
+        description="Build a claim's sample from a public listing, without fetching any article.",
+    )
+    samples = sample.add_subparsers(dest="sample", metavar="<sample>", required=True)
+    crossposts = samples.add_parser(
+        "dev-crossposts",
+        help="claims C-7 and C-1b: one day of DEV's latest feed, and its cross-posts",
+        description=(
+            "Read DEV's latest-articles feed, paced at one request per second or slower, "
+            "until it passes the day; count the day's articles by canonical URL (C-7), and "
+            "write a pair map of its cross-posts, one per author, in feed order (C-1b). "
+            "Never fetches an article. Exit 0 when the sample is complete, 1 when it is not "
+            "(nothing is written), 2 for bad arguments."
+        ),
+    )
+    crossposts.add_argument(
+        "--date",
+        required=True,
+        type=date.fromisoformat,
+        metavar="YYYY-MM-DD",
+        help="the sample day, in UTC; it must have ended",
+    )
+    crossposts.add_argument(
+        "--limit", type=_positive, default=25, metavar="N", help="the most pairs (default: 25)"
+    )
+    crossposts.add_argument(
+        "--exclude-user",
+        action="append",
+        default=[],
+        metavar="USERNAME",
+        help="a DEV username never sampled (repeatable)",
+    )
+    crossposts.add_argument(
+        "--output", required=True, type=Path, metavar="MAP", help="the pair map to write"
+    )
+    crossposts.add_argument(
+        "--counts", required=True, type=Path, metavar="FILE", help="the counts file to write"
+    )
+    crossposts.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=DEFAULT_CACHE_DIR,
+        help=f"cache directory for conditional requests (default: {DEFAULT_CACHE_DIR})",
+    )
     fetch = commands.add_parser(
         "fetch",
         help="fetch one URL politely and print its receipts, for manual checking",
@@ -545,6 +592,53 @@ def format_fetch_text(result: FetchResult) -> str:
     if result.disallowed_url is not None:
         lines.append(f"not fetched: robots.txt disallows {result.disallowed_url}")
     return "\n".join(lines)
+
+
+def _utc_now() -> datetime:
+    """Read the current time, in UTC.
+
+    :return: Now.
+    """
+    return datetime.now(UTC)
+
+
+def run_sample_crossposts(
+    day: date, limit: int, exclude: Sequence[str], output: Path, counts: Path, cache_dir: Path
+) -> int:
+    """Sample one day of DEV's feed for claims C-7 and C-1b, and write the map and counts.
+
+    :param day: The sample day, in UTC.
+    :param limit: The most pairs.
+    :param exclude: Usernames never sampled.
+    :param output: The pair map to write.
+    :param counts: The counts file to write.
+    :param cache_dir: The cache directory.
+    :return: 0 when the sample is complete and written, 1 when it is not.
+    """
+    try:
+        with Fetcher(FetchConfig(cache_dir=cache_dir)) as fetcher:
+            result = sample_dev_crossposts(
+                fetcher.fetch, day=day, now=_utc_now(), limit=limit, exclude=tuple(exclude)
+            )
+    except (SampleError, FetchError) as exc:
+        print(
+            f"cernis sample: the sample is incomplete, so nothing was written: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+    c = result.counts
+    if result.pairs:
+        write_map(result, output)
+    counts.write_text(counts_json(result), encoding="utf-8", newline="\n")
+    print(
+        f"cernis sample: {day} (UTC), {c.pages_read} feed pages: {c.articles_on_day} articles "
+        f"that day, {c.canonical_off_dev} with a canonical URL off dev.to, "
+        f"{c.canonical_on_dev} on dev.to, {c.canonical_missing} with none; "
+        f"{c.pairs} pairs (limit {limit})"
+        + (f", map written to {output}" if result.pairs else ", so no map was written")
+        + f"; counts written to {counts}."
+    )
+    return 0
 
 
 def run_fetch(url: str, cache_dir: Path, output_format: str, allow_loopback: bool = False) -> int:
@@ -1339,6 +1433,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "audit":
             return run_audit(args.urls, args.site_type, options, args.map, source)
         return run_pairs(args.map, options, source)
+    if args.command == "sample":
+        return run_sample_crossposts(
+            args.date, args.limit, args.exclude_user, args.output, args.counts, args.cache_dir
+        )
     if args.command == "fetch":
         return run_fetch(args.url, args.cache_dir, args.format, args.allow_loopback)
     if args.command == "runs":
