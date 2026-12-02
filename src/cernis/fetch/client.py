@@ -64,9 +64,11 @@ Nothing is parsed here except robots.txt.
 - **Pacing**: at most one request per ``min_interval`` seconds per host,
   counting robots.txt and every redirect hop. A trailing dot does not make
   another host (``example.com.`` is ``example.com``).
-- **Cache**: a ``200`` with an ``ETag`` or ``Last-Modified`` is cached, and
-  the next request for that URL is conditional. A ``304`` is recorded as
-  such, with the cached body's hash.
+- **Cache**: a ``200`` with an ``ETag`` or ``Last-Modified`` is cached, with
+  its status and recorded headers, and the next request for that URL is
+  conditional. A ``304`` is recorded as such, with the cached body's hash;
+  :attr:`FetchResult.answer` gives checks the answer it validated: the cached
+  status and headers, on the ``304``'s receipt (Session 14b).
 - **No credentials and no state**: no cookies are stored or sent, no
   environment settings (proxies, ``.netrc``) are read, and a URL with user
   information is refused.
@@ -80,7 +82,7 @@ import threading
 import time
 import zlib
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -224,6 +226,10 @@ class FetchResult:
         for a ``304``, the cached body. ``None`` if there was none.
     :param refusals: The reason for each ``ADDRESS_REFUSED`` receipt in
         ``receipts`` and ``robots_receipts``.
+    :param cached_status: For a final ``304``, the status of the cached
+        response it validated; ``None`` otherwise.
+    :param cached_headers: For a final ``304``, that response's recorded
+        headers; empty otherwise.
     """
 
     requested_url: str
@@ -233,11 +239,28 @@ class FetchResult:
     disallowed_url: str | None
     body: bytes | None
     refusals: tuple[AddressRefusal, ...] = ()
+    cached_status: int | None = None
+    cached_headers: tuple[tuple[str, str], ...] = ()
 
     @property
     def final(self) -> Receipt | None:
         """The last attempt's receipt, or ``None`` if nothing was requested."""
         return self.receipts[-1] if self.receipts else None
+
+    @property
+    def answer(self) -> Receipt | None:
+        """The answer the checks read: the final receipt, or, for a ``304``, what it validated.
+
+        A ``304`` repeats neither the status nor headers such as
+        ``Content-Type`` and ``X-Robots-Tag``. Its receipt records the ``304``;
+        the answer is that receipt with the cached response's status and
+        headers, the same id, and the cached body's hash, so a cached run reads
+        what the first run read (Session 14b).
+        """
+        final = self.final
+        if final is None or final.status_code != 304 or self.cached_status is None:
+            return final
+        return replace(final, status_code=self.cached_status, headers=self.cached_headers)
 
     @property
     def rate_limited(self) -> bool:
@@ -259,6 +282,8 @@ class _Exchange:
     :param body_sha256: The hash for the receipt, or ``None``.
     :param truncated: Whether the body was cut off at the limit.
     :param refusal: For ``ADDRESS_REFUSED``, why.
+    :param cached_status: For a ``304`` that validated a cached response, its status.
+    :param cached_headers: For such a ``304``, the cached response's recorded headers.
     """
 
     sent_at: datetime
@@ -270,6 +295,8 @@ class _Exchange:
     body_sha256: str | None = None
     truncated: bool = False
     refusal: str | None = None
+    cached_status: int | None = None
+    cached_headers: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -279,11 +306,15 @@ class _Attempt:
     :param receipt: The receipt, or ``None`` if the requested URL was disallowed.
     :param body: The final response's body, if any.
     :param disallowed_url: The URL robots.txt disallowed, if any.
+    :param cached_status: For a final ``304``, the cached response's status.
+    :param cached_headers: For a final ``304``, its recorded headers.
     """
 
     receipt: Receipt | None
     body: bytes | None = None
     disallowed_url: str | None = None
+    cached_status: int | None = None
+    cached_headers: tuple[tuple[str, str], ...] = ()
 
 
 _LOCATIONS = "cernis.locations"
@@ -677,7 +708,8 @@ class Fetcher:
         self._no_store_url = None if store_body else url
         self._budget = self._clock() + self.config.fetch_timeout
         try:
-            receipts, body, disallowed = self._attempts(url, decisions)
+            receipts, last = self._attempts(url, decisions)
+            body, disallowed = last.body, last.disallowed_url
         finally:
             self._no_store_url = None
             self._budget = None
@@ -699,17 +731,20 @@ class Fetcher:
             disallowed_url=disallowed,
             body=body,
             refusals=refusals,
+            cached_status=last.cached_status if store_body else None,
+            cached_headers=last.cached_headers if store_body else (),
         )
 
     def _attempts(
         self, url: str, decisions: list[RobotsDecision] | None
-    ) -> tuple[tuple[Receipt, ...], bytes | None, str | None]:
+    ) -> tuple[tuple[Receipt, ...], _Attempt]:
         """Fetch ``url`` with retries.
 
         :param url: The URL.
         :param decisions: Where to record robots decisions, or ``None`` to skip
             robots.txt (for fetching robots.txt itself).
-        :return: The receipts, the last body, and the disallowed URL, if any.
+        :return: The receipts, and the last attempt (its body, its cached
+            answer, and the disallowed URL, if any).
         """
         receipts: list[Receipt] = []
         attempt = _Attempt(receipt=None)
@@ -722,7 +757,7 @@ class Fetcher:
             if delay is None or not self._budget_allows(delay):
                 break
             self._sleep(delay)
-        return tuple(receipts), attempt.body, attempt.disallowed_url
+        return tuple(receipts), attempt
 
     def _budget_allows(self, wait: float) -> bool:
         """Tell whether the current budget has time left after a wait.
@@ -779,7 +814,8 @@ class Fetcher:
             page_budget, started = self._budget, self._clock()
             self._budget = started + self.config.fetch_timeout
             try:
-                receipts, body, _ = self._attempts(robots_url, None)
+                receipts, last = self._attempts(robots_url, None)
+                body = last.body
             finally:
                 self._no_store_url = no_store
                 spent = self._clock() - started
@@ -829,7 +865,12 @@ class Fetcher:
                     target = None
             if target is None:
                 receipt = self._receipt(url, fetched_at, chain, current, exchange)
-                return _Attempt(receipt=receipt, body=exchange.body)
+                return _Attempt(
+                    receipt=receipt,
+                    body=exchange.body,
+                    cached_status=exchange.cached_status,
+                    cached_headers=exchange.cached_headers,
+                )
             if len(chain) >= self.config.max_redirects:
                 too_many = _Exchange(
                     sent_at=exchange.sent_at, status=None, error=ErrorKind.TOO_MANY_REDIRECTS
@@ -1026,6 +1067,8 @@ class Fetcher:
                 headers=headers,
                 body=cached.body,
                 body_sha256=cached.body_sha256,
+                cached_status=cached.status,
+                cached_headers=cached.headers,
             )
         limit = self.config.max_body_bytes
         decoder = _BodyDecoder(response.headers.get_list("content-encoding"))
@@ -1053,6 +1096,8 @@ class Fetcher:
                     etag=response.headers.get("etag"),
                     last_modified=response.headers.get("last-modified"),
                     body=body,
+                    status=status,
+                    headers=headers,
                 )
         return _Exchange(
             sent_at=sent_at,

@@ -223,7 +223,11 @@ def classify(result: FetchResult, site: SiteType | None) -> Readable | Unreadabl
     whole = final.body_sha256 is not None and result.body is not None
     if status is not None and (200 <= status <= 299 or status == 304) and whole:
         assert result.body is not None
-        return Readable(receipt=final, body=result.body)
+        # For a 304, the receipt of the answer it validated: the cached status and
+        # headers (Content-Type, X-Robots-Tag), the 304's id (Session 14b).
+        answer = result.answer
+        assert answer is not None
+        return Readable(receipt=answer, body=result.body)
     if status == 304:
         why = "the server answered 304 and Cernis had no cached copy"
     else:

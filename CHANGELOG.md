@@ -6,6 +6,47 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+A patch release of 0.1.0 with four fixes found in use. Nothing else from
+0.2.0's development is in it.
+
+### Fixed
+
+- **`epi.links.resolve` version 5: one finding per link target.** An article
+  that linked to one URL twice, in forms differing only in a trailing slash
+  or the percent-encoding of an unreserved character (`/a/` and `/a`, `~`
+  and `%7E`), made two findings with one key, and `audit`, `pair`, and
+  `pairs` crashed with a `RunError` after every fetch. Links are now
+  deduplicated by the URL the finding key normalizes them to, and the
+  finding's evidence lists every occurrence, each `href` as written, in page
+  order.
+- **No tracebacks.** An internal error (an exception Cernis did not expect)
+  now ends in one line saying what it was and how to report it, and exit
+  code 70. `--debug`, anywhere on the command line, shows the traceback.
+- **`pairs --from-dev-user` listed nothing on any run after the first.**
+  DEV's API answered the cached listing's conditional request with 304, and
+  the listing treated 304 as its end. A 304 now means the cached copy, which
+  the receipt records with the cached body's hash and the source's notes
+  name. When there is nothing to audit, the message says how many articles
+  were listed, how many were not cross-posted, how many cross-posts name a
+  canonical no `[[site]]` covers, where the listing stopped early, and how
+  to see the listing (`--list-only`).
+- **A cached run reports what the first run reported.** A server's 304
+  repeats neither the status nor headers such as Content-Type and
+  X-Robots-Tag. The cache now keeps each response's status and recorded
+  headers, and on a 304 the checks read them, while the receipt still
+  records the 304. Before, `epi.canonical.resolves` said "answers 304",
+  `epi.llms_txt` "answered 304 with no Content-Type", `peri.robots.directives`
+  missed a directive given only in a header, and a page whose charset was
+  only in its Content-Type header was decoded differently, so `cernis diff`
+  showed changes on an unchanged site. A cache entry written by 0.1.0 is not
+  used (the next request is unconditional).
+- **Versions:** `epi.links.resolve` 5, `epi.canonical.resolves` 4,
+  `epi.llms_txt` 3, `peri.robots.directives` 4, and normalization 5 (every
+  extractor's version ends `+n5`), so history reads every changed finding
+  as a `CHECKER` change.
+
 ## [0.1.0] - 2026-12-01
 
 The first working release. Everything since 0.0.1, which only reserved the

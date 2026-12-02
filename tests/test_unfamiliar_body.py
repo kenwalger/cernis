@@ -257,4 +257,4 @@ def test_on_a_hosted_page_body_findings_are_the_authors_and_the_rest_unknown(
     published = [f for f in mine if f.target == "article:published_time"]
     assert {f.actor for f in published} == {Actor.UNKNOWN}
     versions = {f.check_id: f.check_version for f in body}
-    assert versions == {"epi.links.resolve": "4", "peri.content.served": "3", "peri.dates": "3"}
+    assert versions == {"epi.links.resolve": "5", "peri.content.served": "3", "peri.dates": "3"}

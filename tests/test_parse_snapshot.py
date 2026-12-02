@@ -331,7 +331,9 @@ def test_the_hashes_of_a_fixture_are_pinned() -> None:
     # Version 3 (Session 6e): the fixture's hidden search token loses its value.
     # Version 4 (Session 8): DEV's render timestamps leave the head hash; this
     # fixture has none, so its hashes are version 3's.
-    assert NORMALIZATION_VERSION == "4"
+    # Version 5 (Session 14b): a 304's page is read with the cached headers; no
+    # rule here changed, so the hashes are still version 3's.
+    assert NORMALIZATION_VERSION == "5"
     # Pinning the head hash pins the exact head fields, since it is their hash.
     assert (snapshot.content_sha256, snapshot.head_sha256, snapshot.frame_sha256) == (
         "aee4cd69e2100ae79104d70f6d9a27d936266149ba2accabd8c5d20fd69a659e",
@@ -483,7 +485,7 @@ def test_share_buttons_do_not_change_the_wordpress_content_hash() -> None:
     second = build_snapshot(receipt_for(shared), shared, site=SiteType.WORDPRESS)
 
     assert first.content_sha256 == second.content_sha256
-    assert first.extractor_version == "2+n4"
+    assert first.extractor_version == "2+n5"
 
 
 # Frame normalization version 3 (Session 6e): hidden input values and comments

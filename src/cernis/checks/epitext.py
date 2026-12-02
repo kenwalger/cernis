@@ -290,9 +290,10 @@ def _status_evidence(result: FetchResult, url: str) -> list[Evidence]:
 
     :param result: The fetch.
     :param url: The URL the finding is about.
-    :return: The evidence.
+    :return: The evidence: for a ``304``, the status of the cached answer it
+        validated (:attr:`FetchResult.answer`), on the ``304``'s receipt.
     """
-    final = result.final
+    final = result.answer
     assert final is not None
     evidence = [
         Evidence(receipt_id=final.id, location="HTTP status", observed=str(final.status_code))
@@ -398,7 +399,8 @@ def canonical_resolves(
             question=f"Whether the canonical URL {url} resolves",
             reason=reason,
         )
-    final = result.final
+    # Version 4 (Session 14b): a 304 is the answer it validated, as the first run saw it.
+    final = result.answer
     assert final is not None
     status = final.status_code
     chain = chain_from(url, final)

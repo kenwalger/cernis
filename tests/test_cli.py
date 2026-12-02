@@ -316,7 +316,7 @@ def test_audit_prints_a_markdown_report(
     assert out.startswith("# Cernis audit: A Post With Two Canonicals\n")
     assert "## Observed (36)" in out  # 32, and the four GEO/AEO checks (Session 9)
     assert "## Recommendations (3)" in out  # 1, and add-article and add-author (Session 9)
-    assert "extractor wordpress.entry 2+n4, declared" in out
+    assert "extractor wordpress.entry 2+n5, declared" in out
 
 
 def test_audit_writes_json_to_a_file(
@@ -359,7 +359,7 @@ def test_audit_without_a_site_type_assumes_owned_and_says_so(
     main(["audit", WP_PAGE, "--cache-dir", str(tmp_path)])
 
     out = capsys.readouterr().out
-    assert "extractor generic 2+n4, assumed" in out
+    assert "extractor generic 2+n5, assumed" in out
     assert "- AUTHOR · peri.canonical.present" in out
     assert f"- https://blog.example.com: {ASSUMED_NOTE}" in out
 
@@ -421,8 +421,8 @@ def test_audit_reads_site_types_from_a_pair_map(
     main(["audit", WP_PAGE, "--map", str(pair_map), "--site-type", "dev", "--cache-dir", cache])
     overridden = capsys.readouterr().out
 
-    assert "extractor wordpress.entry 2+n4, prefix" in by_prefix
-    assert "extractor dev.article 2+n4, declared" in overridden
+    assert "extractor wordpress.entry 2+n5, prefix" in by_prefix
+    assert "extractor dev.article 2+n5, declared" in overridden
 
 
 def test_audit_uses_a_urls_own_site_in_the_map_over_a_prefix(
@@ -441,7 +441,7 @@ def test_audit_uses_a_urls_own_site_in_the_map_over_a_prefix(
 
     main(["audit", WP_PAGE, "--map", str(pair_map), "--cache-dir", str(tmp_path / "c")])
 
-    assert "extractor dev.article 2+n4, declared" in capsys.readouterr().out
+    assert "extractor dev.article 2+n5, declared" in capsys.readouterr().out
 
 
 def test_audit_refuses_a_bad_pair_map(
@@ -465,7 +465,7 @@ def test_audit_accepts_the_owned_site_type(
     main(["audit", WP_PAGE, "--site-type", "owned", "--cache-dir", str(tmp_path)])
 
     out = capsys.readouterr().out
-    assert "extractor generic 2+n4, declared" in out
+    assert "extractor generic 2+n5, declared" in out
     assert "PLATFORM" not in out
     assert "UNKNOWN" not in out
 
@@ -521,8 +521,8 @@ def test_pair_audits_both_pages_and_the_pair(
     assert f"Copy: {COPY}\nOriginal: {ORIGINAL}\n" in out
     assert f"### Pair: {COPY} (copy of {ORIGINAL})" in out
     assert "epi.pair.canonical" in out
-    assert "extractor wordpress.entry 2+n4, declared" in out
-    assert "extractor dev.article 2+n4, host" in out
+    assert "extractor wordpress.entry 2+n5, declared" in out
+    assert "extractor dev.article 2+n5, host" in out
 
 
 def test_pair_writes_json_with_the_pair(
@@ -584,7 +584,7 @@ def test_pair_applies_a_maps_prefix_rules(
         ]
     )
 
-    assert "extractor wordpress.entry 2+n4, prefix" in capsys.readouterr().out
+    assert "extractor wordpress.entry 2+n5, prefix" in capsys.readouterr().out
 
 
 def test_pairs_audits_every_pair_in_the_map_fetching_each_url_once(
@@ -622,7 +622,7 @@ def test_pairs_audits_every_pair_in_the_map_fetching_each_url_once(
     observed = out.split("## Observed", 1)[1].split("## Recommendations", 1)[0]
     assert observed.count(f"#### Original: {ORIGINAL}") == 1
     assert f"### Pair: {second} (copy of {ORIGINAL})" in out
-    assert "extractor generic 2+n4, declared" in out
+    assert "extractor generic 2+n5, declared" in out
 
 
 def test_pairs_refuses_a_map_with_no_pairs(

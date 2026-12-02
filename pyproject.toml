@@ -1,6 +1,6 @@
 [project]
 name = "cernis"
-version = "0.1.0"
+version = "0.1.1"
 description = "A content discoverability auditor for published articles."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12"

@@ -6,6 +6,7 @@ import io
 import json
 import re
 import sys
+import traceback
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -23,6 +24,7 @@ from cernis.history.report import format_diff_json, format_diff_markdown
 from cernis.model import Receipt, Run, RunSource
 from cernis.pairs import PairMap, PairMapError, load_pair_map
 from cernis.parse import SitePrefix, SiteType
+from cernis.parse.extractors import longest_prefix
 from cernis.report import report_json, report_markdown
 from cernis.report.json_report import receipt_as_dict
 from cernis.sample import SampleError, counts_json, sample_dev_crossposts, write_map
@@ -62,6 +64,18 @@ STATUS_MESSAGE = (
     "Run `cernis --help` to see the commands. "
     f"Source and documentation: {REPOSITORY_URL}."
 )
+
+
+EXIT_INTERNAL_ERROR = 70
+"""The exit code of any command that hits an internal error (Session 14b): an
+exception Cernis did not expect, such as a run that breaks the model's rules.
+It is ``EX_SOFTWARE`` from BSD's ``sysexits.h``, "internal software error",
+and collides with no code a command returns (0 to 4)."""
+
+ISSUES_URL = f"{REPOSITORY_URL}/issues"
+"""Where an internal error asks to be reported."""
+"""The exit code of an audit whose ``--fail-on`` condition is met (Session 13).
+It collides with no code any command returns: 0, 1, 2, and ``store verify``'s 3."""
 
 
 def _add_run_options(parser: argparse.ArgumentParser) -> None:
@@ -208,11 +222,23 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cernis",
         description="A content discoverability auditor for published articles.",
+        epilog=(
+            f"Every command exits {EXIT_INTERNAL_ERROR} on an internal error: something "
+            "Cernis did not expect, which is a bug. It prints one line saying what it was "
+            f"and asks you to report it at {ISSUES_URL}, with the command and the output "
+            "of cernis --version. --debug, anywhere on the command line, shows the full "
+            "traceback."
+        ),
     )
     parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
+    )
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help=f"on an internal error (exit {EXIT_INTERNAL_ERROR}), show the full traceback",
     )
     commands = parser.add_subparsers(dest="command", metavar="<command>")
     checks = commands.add_parser(
@@ -1141,6 +1167,46 @@ def run_pair(
     return _run_and_write(options, (), (pair,), loaded.sites)
 
 
+def _nothing_from_dev(
+    username: str, listing: Listing, loaded: PairMap, pair_map: Path | None
+) -> str:
+    """Say why a DEV user's listing gave nothing to audit (Session 14b).
+
+    :param username: The DEV username.
+    :param listing: The listing.
+    :param loaded: The pair map, empty when none was given.
+    :param pair_map: The map file, or ``None``.
+    :return: The message: how many articles were listed, how many were not
+        cross-posted, how many cross-posts name a canonical no ``[[site]]`` in
+        the map covers, where the listing stopped early if it did, and
+        ``--list-only``.
+    """
+    articles = listing.articles
+    solo = sum(1 for article in articles if article.original is None)
+    if pair_map is None:
+        uncovered = "no map was given, so no canonical was matched against a [[site]]"
+    else:
+        count = sum(
+            1
+            for article in articles
+            if article.original is not None
+            and longest_prefix(article.original, loaded.sites) is None
+        )
+        uncovered = f"{count} cross-posted to a canonical no [[site]] in the map covers"
+    stopped = [
+        note.note.removeprefix("the listing stops here: ")
+        for note in listing.source.notes
+        if note.note.startswith("the listing stops here")
+    ]
+    early = f"; the listing stopped early: {'; '.join(stopped)}" if stopped else ""
+    return (
+        f"cernis pairs: nothing to audit: DEV user {username}: {len(articles)} articles "
+        f"listed, {solo} not cross-posted, {uncovered}{early}. "
+        f"`cernis pairs --from-dev-user {username} --list-only` shows the listing, with a "
+        "note for each article not paired."
+    )
+
+
 def run_pairs(
     pair_map: Path | None, options: RunOptions, source: SourceOptions | None = None
 ) -> int:
@@ -1182,6 +1248,9 @@ def run_pairs(
                 for article in listing.articles
                 if article.original is not None
             ]
+            if not pairs:
+                print(_nothing_from_dev(username, listing, loaded, pair_map), file=sys.stderr)
+                return 2
             return _audit_and_write(
                 options, fetches, writer, (), pairs, loaded.sites, [listing.source]
             )
@@ -1389,10 +1458,43 @@ def run_store_verify(store: Path, expected: StoreTip | None) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the ``cernis`` command.
+    """Run the ``cernis`` command; an internal error ends in one line, never a traceback.
+
+    An exception Cernis did not expect (a :class:`~cernis.model.RunError`, or
+    any other) is a bug. It is said in one line, with how to report it, and
+    the command exits :data:`EXIT_INTERNAL_ERROR`. ``--debug``, anywhere on
+    the command line, prints the full traceback first (Session 14b).
 
     :param argv: Command-line arguments, excluding the program name. Defaults
         to ``sys.argv[1:]`` when ``None``.
+    :return: The process exit code.
+    """
+    given = list(sys.argv[1:] if argv is None else argv)
+    debug = "--debug" in given
+    # Accepted anywhere, so it can be added to the end of a command that failed.
+    rest = [arg for arg in given if arg != "--debug"]
+    try:
+        return _main(rest)
+    except Exception as exc:  # aqg: top-level boundary
+        # The one place an unexpected error is caught: said plainly, never silently.
+        _use_utf8()
+        if debug:
+            traceback.print_exc(file=sys.stderr)
+        detail = " ".join(str(exc).split()) or "no message"
+        print(
+            f"cernis: internal error: {type(exc).__name__}: {detail}. This is a bug in Cernis; "
+            f"please report it at {ISSUES_URL} with the command you ran and the output of "
+            "`cernis --version`"
+            + ("." if debug else " (run it again with --debug for the full traceback)."),
+            file=sys.stderr,
+        )
+        return EXIT_INTERNAL_ERROR
+
+
+def _main(argv: Sequence[str]) -> int:
+    """Run the ``cernis`` command.
+
+    :param argv: Command-line arguments, excluding the program name and ``--debug``.
     :return: The process exit code.
     """
     _use_utf8()

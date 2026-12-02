@@ -11,7 +11,7 @@ from store_support import HTML, PAGE
 
 from cernis import cli
 from cernis import store as store_module
-from cernis.cli import main
+from cernis.cli import EXIT_INTERNAL_ERROR, main
 from cernis.fetch import FetchConfig, Fetcher
 from cernis.model import RunError
 from cernis.store import LedgerStore, StoreError
@@ -211,7 +211,7 @@ def test_a_failed_write_is_reported_and_exits_1(
 
 
 def test_a_failed_run_is_never_appended(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """A run that cannot be assembled never reaches the store."""
+    """A run that cannot be assembled never reaches the store; it is an internal error (14b)."""
     serve(monkeypatch)
 
     def broken(*args: object, **kwargs: object) -> object:
@@ -219,8 +219,7 @@ def test_a_failed_run_is_never_appended(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
     monkeypatch.setattr(cli, "audit", broken)
 
-    with pytest.raises(RunError):
-        main(audit_args(tmp_path))
+    assert main(audit_args(tmp_path)) == EXIT_INTERNAL_ERROR
 
     assert LedgerStore(tmp_path / "store").entries() == []
 

@@ -240,6 +240,11 @@ cernis diff <url>                # what changed between its two most recent runs
 cernis evaluate c4 --run <id>    # claim C-4's rules over one stored run
 ```
 
+Every command exits 70 on an internal error, which is a bug in Cernis: it says what it
+was in one line and asks you to report it at
+https://github.com/kenwalger/cernis/issues with the command and `cernis --version`.
+Add `--debug` anywhere on the command line for the full traceback.
+
 Every command writes UTF-8. `runs`, `history`, `diff`, and `evaluate` take
 `--output <file>` too, which is the reliable way to save their output from
 Windows PowerShell 5.1, whose own `>` re-decodes a program's output.

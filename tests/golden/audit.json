@@ -5,7 +5,7 @@
     "id": "20261030T120000Z-0a1b2c",
     "started_at": "2026-10-30T12:00:00+00:00",
     "finished_at": "2026-10-30T12:00:01+00:00",
-    "cernis_version": "0.1.0"
+    "cernis_version": "0.1.1"
   },
   "checks": [
     {
@@ -46,7 +46,7 @@
     },
     {
       "id": "peri.robots.directives",
-      "version": "3"
+      "version": "4"
     },
     {
       "id": "peri.jsonld.article",
@@ -66,7 +66,7 @@
     },
     {
       "id": "epi.canonical.resolves",
-      "version": "3"
+      "version": "4"
     },
     {
       "id": "epi.og.image.resolves",
@@ -82,11 +82,11 @@
     },
     {
       "id": "epi.links.resolve",
-      "version": "4"
+      "version": "5"
     },
     {
       "id": "epi.llms_txt",
-      "version": "2"
+      "version": "3"
     }
   ],
   "subjects": [
@@ -456,7 +456,7 @@
       "id": "f-014",
       "key": "4b1d06c79d146a09b01730690e0112ed60fb0eac24e953f0e2584214b28de0ad",
       "check_id": "peri.robots.directives",
-      "check_version": "3",
+      "check_version": "4",
       "status": "OBSERVED",
       "actor": "PLATFORM",
       "defect": false,
@@ -1187,7 +1187,7 @@
       "id": "f-041",
       "key": "cd07e50ed97a50d1865719b0c25f57ef182959a0379f8ebb80b9fb7abe2a10ef",
       "check_id": "peri.robots.directives",
-      "check_version": "3",
+      "check_version": "4",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -1745,7 +1745,7 @@
       "id": "f-062",
       "key": "56641290f714d59ae62f35f40bada9bb29b8803cae3de3a9a189b356e57f7bbc",
       "check_id": "peri.robots.directives",
-      "check_version": "3",
+      "check_version": "4",
       "status": "NOT_DETERMINABLE",
       "actor": "UNKNOWN",
       "defect": false,
@@ -1870,7 +1870,7 @@
       "id": "f-067",
       "key": "822bff089f3a82a9998f77431876892c87c9c0a9c8d82368c4b8db83406b5276",
       "check_id": "epi.canonical.resolves",
-      "check_version": "3",
+      "check_version": "4",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -2276,7 +2276,7 @@
       "id": "f-083",
       "key": "aeddee26bc6229e7c3976c2125f678b4965a7ac8b42dd2ed55cf1d1e80c8c1af",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": true,
@@ -2288,6 +2288,12 @@
           "receipt_id": "r-010",
           "location": "HTTP status",
           "observed": "404",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "article body link 1 of 3",
+          "observed": "https://www.example.org/paper",
           "searched_for": null
         }
       ],
@@ -2301,7 +2307,7 @@
       "id": "f-084",
       "key": "52e1b09b3562e50ce11b6295fc317f94c74ffb3b24757abeddfbcf49fbc39e72",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": true,
@@ -2313,6 +2319,12 @@
           "receipt_id": "r-011",
           "location": "HTTP status",
           "observed": "404",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "article body link 2 of 3",
+          "observed": "/example-author/another-post-3c4d",
           "searched_for": null
         }
       ],
@@ -2326,7 +2338,7 @@
       "id": "f-085",
       "key": "64b87259b441e03a4ca591a717f1ae887a27bcdd162cb620f04f5c64f2755c86",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -2351,7 +2363,7 @@
       "id": "f-086",
       "key": "eddea4c97c42715285edc8d0bf5941364b03eeedc3260c081aea6d50108f3c2d",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "RECOMMENDATION",
       "actor": "AUTHOR",
       "defect": false,
@@ -2371,7 +2383,7 @@
       "id": "f-087",
       "key": "15a1bf8e523613c44dd198d2434be3d7bdd318708933b732bee09aaf9bac8cb0",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "RECOMMENDATION",
       "actor": "AUTHOR",
       "defect": false,
@@ -2391,7 +2403,7 @@
       "id": "f-088",
       "key": "c9e7e2b00453f6a4d2a8cc17a871727b3ce2f359e88e4fcbcbad99de8f0fa339",
       "check_id": "epi.canonical.resolves",
-      "check_version": "3",
+      "check_version": "4",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -2416,7 +2428,7 @@
       "id": "f-089",
       "key": "c6662464f84e8fb5635c2426345b8f77e26d65672a4e53452920ab673b71ba7c",
       "check_id": "epi.canonical.resolves",
-      "check_version": "3",
+      "check_version": "4",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": true,
@@ -2441,7 +2453,7 @@
       "id": "f-090",
       "key": "1066c9801ecc7cd736bd83354ac76dc4306d186251d5747fa832b765bade30b3",
       "check_id": "epi.canonical.resolves",
-      "check_version": "3",
+      "check_version": "4",
       "status": "RECOMMENDATION",
       "actor": "AUTHOR",
       "defect": false,
@@ -2848,7 +2860,7 @@
       "id": "f-106",
       "key": "96c99a3b2b5a0413afb9b2fb5f59d7e068236ba36938683bef0e34560edbbe3e",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -3248,7 +3260,7 @@
       "id": "f-122",
       "key": "7825bdbbe1ace5710e45dcce2fe7d687d7dc2129fc0bddb834f519c217fcc5b6",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "NOT_DETERMINABLE",
       "actor": "AUTHOR",
       "defect": false,
@@ -3273,7 +3285,7 @@
       "id": "f-123",
       "key": "e157e98a7bb61e374d34fb617625258637e491eb0ef74af1ea44885af7ba745c",
       "check_id": "epi.llms_txt",
-      "check_version": "2",
+      "check_version": "3",
       "status": "OBSERVED",
       "actor": "PLATFORM",
       "defect": false,
@@ -3298,7 +3310,7 @@
       "id": "f-124",
       "key": "ef2e25a4c4ef5e906b701d89ec085533575f987219e3d60ea4891755333d0da8",
       "check_id": "epi.llms_txt",
-      "check_version": "2",
+      "check_version": "3",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -3332,8 +3344,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-002",
@@ -3348,8 +3360,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-003",
@@ -3362,8 +3374,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-004",
@@ -3378,8 +3390,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-005",
@@ -3392,8 +3404,8 @@
       "body_sha256": null,
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-006",
@@ -3408,8 +3420,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-007",
@@ -3422,8 +3434,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-008",
@@ -3438,8 +3450,8 @@
       "headers": {
         "content-type": "image/png"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-009",
@@ -3452,8 +3464,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-010",
@@ -3466,8 +3478,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-011",
@@ -3480,8 +3492,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-012",
@@ -3494,8 +3506,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-013",
@@ -3508,8 +3520,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-014",
@@ -3522,8 +3534,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-015",
@@ -3536,8 +3548,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-016",
@@ -3550,15 +3562,15 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "0.1.1",
+      "user_agent": "Cernis/0.1.1 (+https://github.com/kenwalger/cernis)"
     }
   ],
   "snapshots": [
     {
       "receipt_id": "r-002",
       "extractor_id": "dev.article",
-      "extractor_version": "2+n4",
+      "extractor_version": "2+n5",
       "extractor_selection": "host",
       "content_sha256": "aee4cd69e2100ae79104d70f6d9a27d936266149ba2accabd8c5d20fd69a659e",
       "head_sha256": "843c18eb7e0276f0a04d87b90066dcda8f94c3ebf39c42866318f83a9ad58e4d",
@@ -3640,7 +3652,7 @@
     {
       "receipt_id": "r-004",
       "extractor_id": "wordpress.entry",
-      "extractor_version": "2+n4",
+      "extractor_version": "2+n5",
       "extractor_selection": "declared",
       "content_sha256": "c1e5cbd5e76a1f306c89ff7758ded12f7d96e673f5125bf85153984cb2238059",
       "head_sha256": "74d6bd38c8c8f85da63fc240806e672c4863dd6fee852cc04fc8930c2e139a82",

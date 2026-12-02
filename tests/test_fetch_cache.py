@@ -133,7 +133,7 @@ def _cache_one(tmp_path: Path) -> Cache:
     :return: The cache.
     """
     cache = Cache(tmp_path)
-    cache.store(PAGE, etag=ETAG, last_modified=None, body=BODY)
+    cache.store(PAGE, etag=ETAG, last_modified=None, body=BODY, status=200, headers=())
     assert cache.lookup(PAGE) is not None
     return cache
 
@@ -173,7 +173,9 @@ def test_a_damaged_entry_is_a_miss(tmp_path: Path, damage: str) -> None:
 
 def test_a_cached_body_over_the_limit_is_a_miss(tmp_path: Path) -> None:
     """A body cached under a larger limit is not reused, so a 304 cannot bring it back."""
-    Cache(tmp_path, max_body_bytes=100).store(PAGE, etag=ETAG, last_modified=None, body=BODY)
+    Cache(tmp_path, max_body_bytes=100).store(
+        PAGE, etag=ETAG, last_modified=None, body=BODY, status=200, headers=()
+    )
     site = Site()
     site.add(PAGE, respond(304))
 
@@ -215,14 +217,14 @@ def test_a_damaged_body_is_rewritten_on_the_next_store(tmp_path: Path) -> None:
     cache = _cache_one(tmp_path)
     (tmp_path / "bodies" / hashlib.sha256(BODY).hexdigest()).write_bytes(b"tampered")
 
-    cache.store(PAGE, etag=ETAG, last_modified=None, body=BODY)
+    cache.store(PAGE, etag=ETAG, last_modified=None, body=BODY, status=200, headers=())
 
     assert cache.lookup(PAGE) is not None
 
 
 def test_an_existing_directory_gets_no_gitignore(tmp_path: Path) -> None:
     """A .gitignore that ignores everything is written only into a directory Cernis creates."""
-    Cache(tmp_path).store(PAGE, etag=ETAG, last_modified=None, body=BODY)
+    Cache(tmp_path).store(PAGE, etag=ETAG, last_modified=None, body=BODY, status=200, headers=())
 
     assert not (tmp_path / ".gitignore").exists()
 

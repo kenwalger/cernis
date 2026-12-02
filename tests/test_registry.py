@@ -86,19 +86,19 @@ def test_every_check_is_implemented() -> None:
         "peri.lang": "4",
         "peri.jsonld.parses": "4",
         "peri.title": "3",
-        "peri.robots.directives": "3",
+        "peri.robots.directives": "4",  # Session 14b: a 304 reads the cached X-Robots-Tag
         "peri.jsonld.article": "2",
         "peri.dates": "3",
         "peri.author": "2",
         "peri.content.served": "3",
         "epi.pair.canonical": "2",
-        "epi.canonical.resolves": "3",
+        "epi.canonical.resolves": "4",  # Session 14b: a 304 is the answer it validated
         "epi.og.image.resolves": "4",
         "epi.og.image.shared": "3",
         "epi.robots.access": "2",
         "epi.sitemap.listed": "3",
-        "epi.links.resolve": "4",
-        "epi.llms_txt": "2",
+        "epi.links.resolve": "5",  # Session 14b: one finding per link target
+        "epi.llms_txt": "3",  # Session 14b: a 304 is the answer it validated
     }
     for spec in CHECKS:
         assert spec.version == versions.get(spec.id, "1"), spec.id

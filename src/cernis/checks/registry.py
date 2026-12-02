@@ -110,7 +110,9 @@ CHECKS: tuple[CheckSpec, ...] = (
     _peri(
         "peri.robots.directives",
         "Robots meta tags and the X-Robots-Tag header, reported as facts.",
-        version="3",
+        # Version 4 (Session 14b): on a cached page's 304, the X-Robots-Tag is the
+        # cached response's, which a 304 does not repeat.
+        version="4",
     ),
     # Session 9: the GEO/AEO checks, what search and AI answer engines read (claim C-6).
     _peri(
@@ -144,7 +146,9 @@ CHECKS: tuple[CheckSpec, ...] = (
         "Each canonical URL's status and redirect chain; a defect only for 404 or 410.",
         implemented=True,
         # Version 2 (Session 7): conditional wording for UNKNOWN defects.
-        version="3",
+        # Version 4 (Session 14b): a cached canonical's 304 is reported as the answer it
+        # validated (the cached status), not as 304.
+        version="4",
     ),
     _epi(
         "epi.og.image.resolves",
@@ -182,13 +186,19 @@ CHECKS: tuple[CheckSpec, ...] = (
         # reaches it today (links are AUTHOR wherever an extractor finds them), but
         # what the check can produce changed (the Session 7 audit, aud_BzbIG6RavZ).
         # Version 4 (Session 11, the Owner's decision): AUTHOR on hosted pages.
-        version="4",
+        # Version 5 (Session 14b): one finding per link target, deduplicated by
+        # the finding key's URL normalization, each occurrence in its evidence.
+        # Links differing only in a trailing slash or percent-encoding had made
+        # two findings with one key, and the run was refused (a RunError).
+        version="5",
     ),
     _epi(
         "epi.llms_txt",
         "Whether the site has an llms.txt (a proposal, not a standard); never a defect.",
         implemented=True,
-        version="2",
+        # Version 3 (Session 14b): a cached llms.txt's 304 is reported with the cached
+        # status and Content-Type, not as 304 with no Content-Type.
+        version="3",
     ),
 )
 """Every registered check, peritext first, in DESIGN.md order."""
