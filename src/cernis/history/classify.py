@@ -46,7 +46,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from cernis.history.fields import HISTORY_VERSION, HeadFieldControl, head_field_control, site_of
+from cernis.history.fields import (
+    HISTORY_VERSION,
+    HeadFieldControl,
+    head_field_control,
+    platforms_version,
+    site_of,
+)
 from cernis.model import Actor, ChangeClass
 from cernis.store.base import StoredEntry
 from cernis.urls import normalize_url
@@ -345,7 +351,7 @@ def diff_views(
         url=url,
         before=before,
         after=after,
-        classifier_version=f"{HISTORY_VERSION}+h{rules.version}",
+        classifier_version=f"{HISTORY_VERSION}+h{rules.version}+p{platforms_version()}",
         page_change=page,
         finding_changes=_finding_changes(before, after, url, page),
     )
@@ -427,7 +433,24 @@ def _checker_reasons(
         ):
             if first.get(name) != second.get(name):
                 reasons.append(f"the {what} changed ({first.get(name)} to {second.get(name)})")
+        # Session 11: the same platform at a new version is Cernis's change. A
+        # different platform, or none, follows from the page (a generator
+        # removed, a migration), so it is not a CHECKER reason (the audit).
+        old, new = _platform(first.get("platform")), _platform(second.get("platform"))
+        if old is not None and new is not None and old[0] == new[0] and old[1] != new[1]:
+            reasons.append(f"the platform {old[0]} changed version ({old[1]} to {new[1]})")
     return reasons
+
+
+def _platform(value: object) -> tuple[str, str] | None:
+    """Read a stored platform reference's id and version.
+
+    :param value: The snapshot record's ``platform``.
+    :return: ``(id, version)``, or ``None`` if there is none.
+    """
+    if not isinstance(value, Mapping):
+        return None
+    return str(value.get("id")), str(value.get("version"))
 
 
 def _field_changes(
@@ -440,7 +463,11 @@ def _field_changes(
     :param control: The head field control.
     :return: The page's site type, and the fields that changed, by name.
     """
-    site = site_of(str(second.get("extractor_id")), str(second.get("extractor_selection")))
+    site = site_of(
+        str(second.get("extractor_id")),
+        str(second.get("extractor_selection")),
+        second.get("site_type"),
+    )
     old, new = _values(first.get("head_fields")), _values(second.get("head_fields"))
     changes = []
     for name in sorted(set(old) | set(new)):
@@ -555,7 +582,11 @@ def _page_change(
         if any(f.control is Actor.PLATFORM for f in fields):
             classes[ChangeClass.PLATFORM_RENDERING] = ["head fields the platform controls changed"]
     if "frame_sha256" in hashes:
-        site = site_of(str(second.get("extractor_id")), str(second.get("extractor_selection")))
+        site = site_of(
+            str(second.get("extractor_id")),
+            str(second.get("extractor_selection")),
+            second.get("site_type"),
+        )
         frame_class = _FRAME_CLASS.get(site)
         if frame_class is None:
             return PageChange(

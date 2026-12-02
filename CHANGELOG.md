@@ -11,6 +11,30 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Added
 
+- Platform plugins (Session 11, `docs/PLATFORMS.md`): a `Platform` (`id`,
+  `version`, `match(url, page)`) says which site type and extractor a page
+  gets, by its host before the fetch or by a signal in the page after it,
+  and may define its own site type with head-field controls. Third-party
+  plugins load from the `cernis.platforms` entry-point group, after the
+  built-ins, sorted by id; one that raises while loading or matching is
+  skipped and recorded in the run (`platform_skips`), never a crash.
+  Built-ins, each with its source in DESIGN.md section 3: GitHub Pages,
+  GitLab Pages, Netlify, Vercel, and Cloudflare Pages (`owned`); Medium,
+  Hashnode, Substack, Ghost (`ghost.io` or a Ghost generator, self-hosted or
+  not), WordPress.com, and Blogger (the new `hosted` site type: head and
+  template findings `UNKNOWN`, findings about the article body `AUTHOR`); and self-hosted WordPress by its generator or its
+  `/wp-content/` assets (`wordpress`).
+- The selection order: declared, prefix, a known host or a platform's host,
+  a platform's page signal, then `owned`, **assumed**. The Markdown header
+  states the assumption once per site, the JSON report carries `sites`
+  (with `assumed` and the note), and snapshots record `site_type` and the
+  matched `platform`. Findings on an assumed site are `AUTHOR`.
+- The generic extractor's body rule for unfamiliar sites (version 2):
+  exactly one `<article>`, else one `<main>`, else one h-entry's
+  `e-content`, leaving out direct-child `nav`, `aside`, `header`, and
+  `footer`; links, served content, and `<time>` dates are now read on such
+  pages.
+
 - `cernis sample dev-crossposts` (Session 10): reads one UTC day of DEV's
   latest-articles feed through the normal fetcher (robots.txt respected, one
   request per second), never fetching an article, and writes a pair map of
@@ -244,6 +268,25 @@ pre-release review list is `docs/RELEASE-AUDIT.md`.
 
 ### Changed
 
+- Every implemented check but `epi.pair.canonical` moved up one version
+  (Session 11), since actors and body findings change on unrecognized pages;
+  the history code is version 4 and the head-field control file version 2
+  (the `hosted` section), so the classifier is `4+h2+p2` (with the platforms version below). The same platform at a new
+  version between two runs is a `CHECKER` change in `cernis diff`.
+  The Owner's decision that a hosted page's body is the author's moved
+  `peri.dates` to 3, `peri.content.served` to 3, and `epi.links.resolve` to 4.
+  The Session 11 audit (`aud_vWg8iLHbi7`) hardened the plugin boundary
+  (malformed answers, a raising extractor, a failing entry-point read, id
+  ownership of site types, load order by name), limited the WordPress
+  `/wp-content/` rule to stylesheets and scripts, gave matchers their own
+  parse, reads `<time>` from the whole article element, counts a platform
+  change as `CHECKER` only for the same platform at a new version, and keeps
+  one site record per origin and way of typing it.
+- At the Owner's direction (Session 11): itch.io is a built-in `hosted`
+  platform (`itch-io`, version 1), and a host match on the requested URL is
+  carried to a page that redirected to a host nothing recognizes, unless the
+  final page's own host or signals match. These are platforms version 2, now
+  part of the classifier version (`4+h2+p2`), so no check's version moved.
 - Normalization version 4 (Session 8): on DEV pages, `head-cached-at` and
   `last-updated` (when DEV rendered the page) are recorded in
   `unhashed_head_fields` and left out of `head_sha256`, and their values out

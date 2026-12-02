@@ -96,8 +96,115 @@ class ExtractorSelection(StrEnum):
     """From the longest matching prefix rule in the pair map."""
     HOST = "host"
     """From a known host, such as ``dev.to``."""
+    DETECTED = "detected"
+    """From a platform's match: its host, or a signal in the page (Session 11)."""
+    ASSUMED = "assumed"
+    """Nothing recognized the site, so it is assumed ``owned`` (Session 11). The
+    report says so once per site; a declaration or a map entry confirms it."""
     GENERIC = "generic"
-    """Neither: the generic extractor, which finds no body."""
+    """Before Session 11: nothing recognized the site, and the generic extractor
+    found no body. Kept so stored snapshots still read; no run makes it now."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlatformRef:
+    """The platform that matched a page (Session 11, ``docs/PLATFORMS.md``).
+
+    :param id: The platform's id, such as ``ghost``.
+    :param version: The platform's version; a change shows in history as a
+        ``CHECKER`` change.
+    :param signal: ``host`` (matched by the URL, before the fetch) or ``page``
+        (a signal in the fetched page).
+    :param evidence: What matched, such as ``generator meta: Ghost 5.115``.
+    :param others: Other platforms that matched the same page in the same
+        step, as ``<id> <version>: <evidence>``; the first in the order is used.
+    :raises ModelError: If a field is blank or malformed.
+    """
+
+    id: str
+    version: str
+    signal: str
+    evidence: str
+    others: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        """Validate the reference; the class docstring lists what raises ModelError."""
+        owner = f"PlatformRef {self.id!r}"
+        for name in ("id", "version", "evidence"):
+            _require_text(owner, name, getattr(self, name))
+        if self.signal not in ("host", "page"):
+            raise ModelError(f"{owner}: signal must be host or page, got {self.signal!r}")
+        if not isinstance(self.others, tuple) or not all(
+            isinstance(other, str) and other for other in self.others
+        ):
+            raise ModelError(f"{owner}: others must be a tuple of non-empty strings")
+
+
+ASSUMED_NOTE = (
+    "Site type: owned (assumed: Cernis did not recognize this site; declare it with "
+    "`--site-type` or a map entry to confirm)."
+)
+"""What the report says, once per site, about an assumed site type."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteRecord:
+    """How one site of a run was typed: one per origin, site type, selection, and platform.
+
+    :param origin: The site's origin, such as ``https://www.example.com``.
+    :param site_type: The site type used.
+    :param selection: How it was chosen.
+    :param platform: The platform that matched, for ``detected``.
+    :raises ModelError: If a field is blank or malformed.
+    """
+
+    origin: str
+    site_type: str
+    selection: ExtractorSelection
+    platform: PlatformRef | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the record; the class docstring lists what raises ModelError."""
+        owner = f"SiteRecord {self.origin!r}"
+        _require_text(owner, "origin", self.origin)
+        _require_text(owner, "site_type", self.site_type)
+        if not isinstance(self.selection, ExtractorSelection):
+            raise ModelError(f"{owner}: selection must be an ExtractorSelection")
+        if (self.selection is ExtractorSelection.DETECTED) != (self.platform is not None):
+            raise ModelError(f"{owner}: a platform is given exactly when the site was detected")
+
+    @property
+    def assumed(self) -> bool:
+        """Whether the site type was assumed rather than declared or recognized."""
+        return self.selection is ExtractorSelection.ASSUMED
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlatformSkip:
+    """A platform plugin skipped in a run, a fact: it raised while loading or matching.
+
+    :param platform_id: The plugin's id (its entry point's name, if it never loaded).
+    :param stage: ``load``, ``match``, or ``extract`` (its extractor raised; the
+        site type's built-in extractor was used instead).
+    :param error_type: The exception's class name.
+    :param count: How many times it raised (pages, for ``match``).
+    :raises ModelError: If a field is blank or malformed.
+    """
+
+    platform_id: str
+    stage: str
+    error_type: str
+    count: int = 1
+
+    def __post_init__(self) -> None:
+        """Validate the skip; the class docstring lists what raises ModelError."""
+        owner = f"PlatformSkip {self.platform_id!r}"
+        _require_text(owner, "platform_id", self.platform_id)
+        _require_text(owner, "error_type", self.error_type)
+        if self.stage not in ("load", "match", "extract"):
+            raise ModelError(f"{owner}: stage must be load, match, or extract, got {self.stage!r}")
+        if not isinstance(self.count, int) or isinstance(self.count, bool) or self.count < 1:
+            raise ModelError(f"{owner}: count must be a positive integer")
 
 
 class ChangeClass(StrEnum):
@@ -559,6 +666,10 @@ class Snapshot:
         normalization version 4: DEV's render timestamps). None of their names
         is also in ``head_fields``. Empty for every other extractor, and for a
         snapshot stored before them.
+    :param site_type: The site type the page was read as (Session 11), or
+        ``None`` for a snapshot stored before it was recorded.
+    :param platform: The platform that matched the page, when the selection
+        is ``detected`` (Session 11).
     :raises ModelError: If an identifier is blank, a hash is malformed, or
         the head fields are malformed or disagree with ``head_sha256``.
     """
@@ -572,10 +683,16 @@ class Snapshot:
     frame_sha256: str
     head_fields: HeadFields | None = None
     unhashed_head_fields: HeadFields = ()
+    site_type: str | None = None
+    platform: PlatformRef | None = None
 
     def __post_init__(self) -> None:
         """Validate the snapshot; the class docstring lists what raises ModelError."""
         owner = f"Snapshot for receipt {self.receipt_id!r}"
+        if self.site_type is not None:
+            _require_text(owner, "site_type", self.site_type)
+        if (self.extractor_selection is ExtractorSelection.DETECTED) != (self.platform is not None):
+            raise ModelError(f"{owner}: a platform is given exactly when the selection is detected")
         for name in ("receipt_id", "extractor_id", "extractor_version"):
             _require_text(owner, name, getattr(self, name))
         if not isinstance(self.extractor_selection, ExtractorSelection):
@@ -746,6 +863,9 @@ class Run:
         run of single pages.
     :param sources: Where the URLs came from, when not the command line or a
         pair map (Session 5b).
+    :param sites: How each site was typed (Session 11), in first-seen order.
+    :param platform_skips: Platform plugins that raised, and were skipped
+        (Session 11).
     :raises RunError: If any run rule is broken.
     """
 
@@ -759,6 +879,8 @@ class Run:
     findings: tuple[Finding, ...]
     pairs: tuple[RunPair, ...] = ()
     sources: tuple[RunSource, ...] = ()
+    sites: tuple[SiteRecord, ...] = ()
+    platform_skips: tuple[PlatformSkip, ...] = ()
 
     def __post_init__(self) -> None:
         """Check the run as a whole.
@@ -766,6 +888,12 @@ class Run:
         :raises RunError: If any run rule is broken.
         """
         owner = f"Run {self.id!r}"
+        if not all(isinstance(record, SiteRecord) for record in self.sites):
+            raise RunError(f"{owner}: sites must be a tuple of SiteRecord")
+        if len(set(self.sites)) != len(self.sites):
+            raise RunError(f"{owner}: a site record is repeated")
+        if not all(isinstance(skip, PlatformSkip) for skip in self.platform_skips):
+            raise RunError(f"{owner}: platform_skips must be a tuple of PlatformSkip")
         for name in ("id", "cernis_version"):
             if not isinstance(getattr(self, name), str) or not getattr(self, name).strip():
                 raise RunError(f"{owner}: {name} must be a non-blank string")

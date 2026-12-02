@@ -30,13 +30,15 @@ and every piece of evidence names a receipt in the run). A run that fails is
 a bug in Cernis, so the error propagates; it is never caught and emitted.
 """
 
+import dataclasses
 import itertools
 import secrets
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
 import httpx
+from selectolax.lexbor import LexborHTMLParser
 
 from cernis import __version__
 from cernis.checks import links as links_check
@@ -68,10 +70,26 @@ from cernis.checks.robots_access import robots_access
 from cernis.checks.sitemap_listed import sitemap_listed
 from cernis.fetch import Fetcher, FetchError, FetchResult, RobotsPolicy
 from cernis.fetch.robots import robots_url_for
-from cernis.model import ErrorKind, Finding, Receipt, Run, RunPair, RunSource, Snapshot
-from cernis.parse import SitePrefix, SiteType, build_snapshot, effective_site, parse_page
-from cernis.parse.extractors import longest_prefix, read_article
+from cernis.model import (
+    ErrorKind,
+    Finding,
+    Receipt,
+    Run,
+    RunPair,
+    RunSource,
+    SiteRecord,
+    Snapshot,
+)
+from cernis.parse import SitePrefix, SiteType, build_snapshot, parse_page
+from cernis.parse.extractors import (
+    EXTRACTORS,
+    Article,
+    extractor_for,
+    longest_prefix,
+    read_with,
+)
 from cernis.parse.html import ParsedPage, parse_tree
+from cernis.platforms import Platforms, Resolution, load_platforms, page_signals
 from cernis.sitemaps import SitemapRead, discover_sitemaps
 from cernis.urls import UrlMatch, compare_urls, normalize_url
 
@@ -258,6 +276,7 @@ def audit(
     fetches: RunFetches | None = None,
     sources: Sequence[RunSource] = (),
     run_suffix: Callable[[], str] = new_run_suffix,
+    platforms: Platforms | None = None,
 ) -> Run:
     """Audit pages and pairs, and return the validated run.
 
@@ -280,6 +299,9 @@ def audit(
     :param sources: Where the URLs came from, recorded in the run.
     :param run_suffix: Makes the run id's suffix; random by default, fixed in
         tests that need a known id.
+    :param platforms: The platforms that recognize sites (Session 11); the
+        built-ins and the installed plugins if ``None``. Plugins that raise
+        are skipped and recorded in the run.
     :return: The run.
     :raises ValueError: If there is nothing to audit. A
         :class:`~cernis.fetch.FetchError` for a page URL that cannot be
@@ -295,6 +317,7 @@ def audit(
         return f"f-{next(counter):03d}"
 
     fetches = fetches or RunFetches(fetcher)
+    platforms = platforms or load_platforms()
     limits = limits or AuditLimits()
     around = _Around(fetches=fetches, limits=limits, prefixes=prefixes)
     snapshots: list[Snapshot] = []
@@ -306,7 +329,7 @@ def audit(
         key = normalize_url(target.url)
         if key in pages:
             continue
-        pages[key] = _audit_page(target, fetches, prefixes, snapshots, findings, new_id)
+        pages[key] = _audit_page(target, fetches, prefixes, platforms, snapshots, findings, new_id)
 
     for page in pages.values():
         findings.extend(around.page(page, new_id))
@@ -354,22 +377,98 @@ def audit(
         findings=tuple(findings),
         pairs=tuple(run_pairs),
         sources=tuple(sources),
+        sites=_sites(pages.values()),
+        platform_skips=platforms.skips(),
     )
+
+
+def _origin(url: str) -> str:
+    """Return a URL's origin, the scheme and the host (and a port if given).
+
+    :param url: An absolute URL.
+    :return: ``scheme://host[:port]``, lowercase.
+    """
+    parts = httpx.URL(url)
+    port = f":{parts.port}" if parts.port is not None else ""
+    return f"{parts.scheme}://{parts.host}{port}".lower()
+
+
+def _sites(pages: Iterable[FetchedPage]) -> tuple[SiteRecord, ...]:
+    """Record how each site of the run was typed, once each, in first-seen order.
+
+    :param pages: The run's pages.
+    :return: One record per origin, site type, selection, and platform.
+    """
+    records: dict[tuple[str, str, str, str | None, str | None], SiteRecord] = {}
+    for page in pages:
+        if page.site is None or page.selection is None:
+            continue
+        origin = _origin(page.base)
+        platform = page.platform
+        # One record per origin and way of typing it: a page's own evidence
+        # (such as which asset matched) does not split a site (the audit).
+        key = (
+            origin,
+            page.site.value,
+            page.selection.value,
+            None if platform is None else platform.id,
+            None if platform is None else platform.version,
+        )
+        records.setdefault(
+            key,
+            SiteRecord(
+                origin=origin,
+                site_type=page.site.value,
+                selection=page.selection,
+                platform=platform,
+            ),
+        )
+    return tuple(records.values())
+
+
+def _read_body(
+    tree: LexborHTMLParser, resolved: Resolution, platforms: Platforms
+) -> tuple[Resolution, Article]:
+    """Read the article body, falling back if a platform's own extractor raises.
+
+    :param tree: The parsed page.
+    :param resolved: The page's resolution.
+    :param platforms: The run's platforms, where a failure is recorded.
+    :return: The resolution actually used (with the site type's built-in
+        extractor after a failure) and the article body it found.
+    """
+    if resolved.extractor in EXTRACTORS:
+        return resolved, read_with(tree, resolved.extractor)
+    try:
+        return resolved, read_with(tree, resolved.extractor)
+    except Exception as exc:  # aqg: top-level boundary
+        # A plugin's extractor must not stop the run: the site type's own
+        # extractor is used, and the failure is a fact in the run.
+        owner = resolved.platform.id if resolved.platform is not None else resolved.extractor.id
+        platforms.record(owner, "extract", type(exc).__name__)
+        fallback = dataclasses.replace(resolved, extractor=extractor_for(resolved.site))
+        return fallback, read_with(tree, fallback.extractor)
 
 
 def _audit_page(
     target: Target,
     fetches: RunFetches,
     prefixes: Sequence[SitePrefix],
+    platforms: Platforms,
     snapshots: list[Snapshot],
     findings: list[Finding],
     new_id: Callable[[], str],
 ) -> FetchedPage:
     """Fetch one page and run the peritext checks if Cernis saw it whole.
 
+    The site type is resolved before the fetch (a declaration, a prefix, or a
+    host), for a page that cannot be read, and again after it, with the page's
+    own signals (Session 11).
+
     :param target: The page.
     :param fetches: The run's fetches.
     :param prefixes: Prefix rules.
+    :param platforms: The run's platforms.
     :param snapshots: Where to add its snapshot.
     :param findings: Where to add its findings.
     :param new_id: The run's finding id source.
@@ -379,22 +478,37 @@ def _audit_page(
     # The target's own URL, never the result's: a target that another
     # target redirected to reuses that target's fetch (Session 7).
     subject = request_form(target.url)
-    outcome = classify(result, effective_site(subject, target.site, prefixes))
+    before = platforms.resolve(subject, declared=target.site, prefixes=prefixes)
+    outcome = classify(result, before.site)
     if not isinstance(outcome, Readable):
         findings.extend(not_determinable_findings(outcome, subject_url=subject, new_id=new_id))
-        site = effective_site(subject, target.site, prefixes)
-        return FetchedPage(subject=subject, site=site, result=result, outcome=outcome, page=None)
+        return FetchedPage(
+            subject=subject,
+            site=before.site,
+            result=result,
+            outcome=outcome,
+            page=None,
+            selection=before.selection,
+            platform=before.platform,
+        )
     page_url = outcome.receipt.final_url or subject
-    site = effective_site(page_url, target.site, prefixes)
     page = parse_page(outcome.receipt, outcome.body)
     tree, _ = parse_tree(outcome.body, outcome.receipt.header("content-type"))
-    article = read_article(tree, page_url, target.site, prefixes)
+    # Matchers get their own parse, so none can change what is extracted.
+    shown, _ = parse_tree(outcome.body, outcome.receipt.header("content-type"))
+    resolved = platforms.resolve(
+        page_url,
+        declared=target.site,
+        prefixes=prefixes,
+        page=page_signals(page_url, shown),
+        before=before,
+    )
+    resolved, article = _read_body(tree, resolved, platforms)
+    site = resolved.site
     # A target that redirects to another target's URL is read from the same
     # receipt (one fetch per URL per run), and a receipt has one snapshot.
     if all(s.receipt_id != outcome.receipt.id for s in snapshots):
-        snapshots.append(
-            build_snapshot(outcome.receipt, outcome.body, site=target.site, prefixes=prefixes)
-        )
+        snapshots.append(build_snapshot(outcome.receipt, outcome.body, resolution=resolved))
     observed = peritext_findings(
         page, outcome.receipt, subject_url=subject, site=site, new_id=new_id
     )
@@ -414,7 +528,14 @@ def _audit_page(
     findings.extend(geo)
     findings.extend(geo_recommendations(geo, site=site, new_id=new_id))
     return FetchedPage(
-        subject=subject, site=site, result=result, outcome=outcome, page=page, article=article
+        subject=subject,
+        site=site,
+        result=result,
+        outcome=outcome,
+        page=page,
+        article=article,
+        selection=resolved.selection,
+        platform=resolved.platform,
     )
 
 

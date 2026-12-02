@@ -2,13 +2,18 @@
 
 Run: 20261030T120000Z-0a1b2c · Cernis 0.1.0.dev0
 Started: 2026-10-30T12:00:00+00:00 · Finished: 2026-10-30T12:00:01+00:00
-Checks: peri.canonical.present 1 · peri.canonical.single 2 · peri.canonical.absolute 2 · peri.meta.description 1 · peri.og.core 4 · peri.og.url_matches_canonical 3 · peri.lang 3 · peri.jsonld.parses 3 · peri.title 2 · peri.robots.directives 2 · peri.jsonld.article 1 · peri.dates 1 · peri.author 1 · peri.content.served 1 · epi.canonical.resolves 2 · epi.og.image.resolves 3 · epi.robots.access 1+c1+m2 · epi.sitemap.listed 2 · epi.links.resolve 2 · epi.llms_txt 1
+Checks: peri.canonical.present 2 · peri.canonical.single 3 · peri.canonical.absolute 3 · peri.meta.description 2 · peri.og.core 5 · peri.og.url_matches_canonical 4 · peri.lang 4 · peri.jsonld.parses 4 · peri.title 3 · peri.robots.directives 3 · peri.jsonld.article 2 · peri.dates 3 · peri.author 2 · peri.content.served 3 · epi.canonical.resolves 3 · epi.og.image.resolves 4 · epi.robots.access 2+c1+m2 · epi.sitemap.listed 3 · epi.links.resolve 4 · epi.llms_txt 2
 
 Subjects:
 
 - https://dev.to/example-author/a-synthetic-post-1a2b: read whole (receipt r-002); extractor dev.article 2+n4, host
 - https://blog.example.com/two-canonicals/: read whole (receipt r-004); extractor wordpress.entry 2+n4, declared
 - https://blog.example.com/gone/: not read (FETCH_FAILED)
+
+Sites:
+
+- https://dev.to: Site type: dev (host).
+- https://blog.example.com: Site type: wordpress (declared).
 
 ## Summary
 

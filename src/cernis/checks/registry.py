@@ -60,21 +60,28 @@ def _epi(id: str, description: str, implemented: bool = False, version: str = "1
 
 
 CHECKS: tuple[CheckSpec, ...] = (
-    _peri("peri.canonical.present", 'A <link rel="canonical"> exists on the page.'),
+    # Session 11 moved every implemented check but epi.pair.canonical up one
+    # version: a page Cernis does not recognize is now owned, assumed (actors
+    # AUTHOR, were UNKNOWN), a platform may type it (hosted: UNKNOWN), and the
+    # generic extractor finds a body (links, served content, <time> dates).
+    # epi.pair.canonical's findings are AUTHOR on any site and read no body.
+    _peri("peri.canonical.present", 'A <link rel="canonical"> exists on the page.', version="2"),
     # Session 7 moved each check below whose recommendation an UNKNOWN defect
     # reaches in a run up one version: that recommendation is now worded on a
     # condition (If you control X, ...), never as an unconditional instruction.
     _peri(
         "peri.canonical.single",
         "The page declares exactly one canonical URL.",
-        version="2",
+        version="3",
     ),
     _peri(
         "peri.canonical.absolute",
         "The canonical URL is absolute and well formed.",
-        version="2",
+        version="3",
     ),
-    _peri("peri.meta.description", "A meta description exists; its length is reported."),
+    _peri(
+        "peri.meta.description", "A meta description exists; its length is reported.", version="2"
+    ),
     # Version 2 (Session 4d): reports og:type; a missing required property is a
     # defect on a page that uses Open Graph. Version 3 (Session 6e): actors from
     # head_fields.toml, so og:image on DEV is UNKNOWN (was AUTHOR). Version 4
@@ -82,14 +89,14 @@ CHECKS: tuple[CheckSpec, ...] = (
     _peri(
         "peri.og.core",
         "og:title, og:type, og:description, og:image, and og:url are present.",
-        version="4",
+        version="5",
     ),
     # Version 2 (Session 5a): a DIFFERENT defect cites the Open Graph protocol.
     # Version 3 (Session 7): conditional wording for UNKNOWN defects.
-    _peri("peri.og.url_matches_canonical", "og:url agrees with the canonical URL.", version="3"),
+    _peri("peri.og.url_matches_canonical", "og:url agrees with the canonical URL.", version="4"),
     # Version 2 (Session 4d): a missing or empty lang is a defect (WCAG 2 SC 3.1.1).
     # Version 3 (Session 7): conditional wording for UNKNOWN defects.
-    _peri("peri.lang", "The <html> element sets a lang attribute.", version="3"),
+    _peri("peri.lang", "The <html> element sets a lang attribute.", version="4"),
     # Version 2 (Session 6e) of the next three: actors from head_fields.toml. On
     # DEV, json-ld and title are UNKNOWN (were PLATFORM), and a robots directive
     # under a crawler's name makes peri.robots.directives UNKNOWN.
@@ -97,27 +104,32 @@ CHECKS: tuple[CheckSpec, ...] = (
     _peri(
         "peri.jsonld.parses",
         "JSON-LD blocks parse as JSON; their @type is reported.",
-        version="3",
+        version="4",
     ),
-    _peri("peri.title", "The <title> and its length are reported.", version="2"),
+    _peri("peri.title", "The <title> and its length are reported.", version="3"),
     _peri(
         "peri.robots.directives",
         "Robots meta tags and the X-Robots-Tag header, reported as facts.",
-        version="2",
+        version="3",
     ),
     # Session 9: the GEO/AEO checks, what search and AI answer engines read (claim C-6).
     _peri(
         "peri.jsonld.article",
         "What each Article-type JSON-LD item says: headline, author, dates, image, publisher.",
+        version="2",
     ),
     _peri(
         "peri.dates",
         "Every published and modified date the page states, and whether they agree.",
+        # Version 3 (Session 11, the Owner's decision): body <time> on hosted pages is AUTHOR.
+        version="3",
     ),
-    _peri("peri.author", "Every author name the page states, and whether they agree."),
+    _peri("peri.author", "Every author name the page states, and whether they agree.", version="2"),
     _peri(
         "peri.content.served",
         "The article body's word count in the HTML as served, before any script runs.",
+        # Version 3 (Session 11, the Owner's decision): AUTHOR on hosted pages.
+        version="3",
     ),
     _epi(
         "epi.pair.canonical",
@@ -132,7 +144,7 @@ CHECKS: tuple[CheckSpec, ...] = (
         "Each canonical URL's status and redirect chain; a defect only for 404 or 410.",
         implemented=True,
         # Version 2 (Session 7): conditional wording for UNKNOWN defects.
-        version="2",
+        version="3",
     ),
     _epi(
         "epi.og.image.resolves",
@@ -140,26 +152,27 @@ CHECKS: tuple[CheckSpec, ...] = (
         implemented=True,
         # Version 2 (Session 6e): the actor is og:image's control (UNKNOWN on DEV, was PLATFORM).
         # Version 3 (Session 7): conditional wording for UNKNOWN defects.
-        version="3",
+        version="4",
     ),
     _epi(
         "epi.og.image.shared",
         "Audited articles on one site that share an og:image URL; a site fact, never a defect.",
         implemented=True,
         # Version 2 (Session 6e): the actor is og:image's control (UNKNOWN on DEV, was PLATFORM).
-        version="2",
+        version="3",
     ),
     _epi(
         "epi.robots.access",
         "What robots.txt says for this URL, for * and each AI crawler; never a defect.",
         implemented=True,
+        version="2",
     ),
     _epi(
         "epi.sitemap.listed",
         "Whether the site's sitemap lists the URL; a defect only if it lists others nearby.",
         implemented=True,
         # Version 2 (Session 7): conditional wording for UNKNOWN defects.
-        version="2",
+        version="3",
     ),
     _epi(
         "epi.links.resolve",
@@ -168,12 +181,14 @@ CHECKS: tuple[CheckSpec, ...] = (
         # Version 2 (Session 7): conditional wording for UNKNOWN defects. No run
         # reaches it today (links are AUTHOR wherever an extractor finds them), but
         # what the check can produce changed (the Session 7 audit, aud_BzbIG6RavZ).
-        version="2",
+        # Version 4 (Session 11, the Owner's decision): AUTHOR on hosted pages.
+        version="4",
     ),
     _epi(
         "epi.llms_txt",
         "Whether the site has an llms.txt (a proposal, not a standard); never a defect.",
         implemented=True,
+        version="2",
     ),
 )
 """Every registered check, peritext first, in DESIGN.md order."""

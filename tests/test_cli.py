@@ -17,6 +17,7 @@ from cernis.cli import main
 from cernis.fetch import USER_AGENT, FetchConfig, Fetcher
 from cernis.fetch.cache import DEFAULT_CACHE_DIR
 from cernis.fetch.rfc9309 import MATCHER_VERSION
+from cernis.model import ASSUMED_NOTE
 
 
 def test_version_flag_prints_name_and_version(capsys: pytest.CaptureFixture[str]) -> None:
@@ -344,17 +345,23 @@ def test_audit_writes_json_to_a_file(
     assert (payload["format"], payload["subjects"]) == ("cernis-report", [WP_PAGE])
 
 
-def test_audit_without_a_site_type_uses_host_detection(
+def test_audit_without_a_site_type_assumes_owned_and_says_so(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An undeclared WordPress page gets the generic extractor and unknown actors."""
+    """Session 11: a page no rule or platform recognizes is owned, assumed, stated in the header.
+
+    The page has no generator and no /wp-content/ path, so nothing detects WordPress;
+    its single <article> is the body. Before Session 11 it got the generic extractor,
+    no body, and unknown actors.
+    """
     _audit_site(monkeypatch)
 
     main(["audit", WP_PAGE, "--cache-dir", str(tmp_path)])
 
     out = capsys.readouterr().out
-    assert "extractor generic 1+n4, generic" in out
-    assert "- UNKNOWN · peri.canonical.present" in out
+    assert "extractor generic 2+n4, assumed" in out
+    assert "- AUTHOR · peri.canonical.present" in out
+    assert f"- https://blog.example.com: {ASSUMED_NOTE}" in out
 
 
 def test_audit_refuses_a_url_it_cannot_fetch(
@@ -458,7 +465,7 @@ def test_audit_accepts_the_owned_site_type(
     main(["audit", WP_PAGE, "--site-type", "owned", "--cache-dir", str(tmp_path)])
 
     out = capsys.readouterr().out
-    assert "extractor generic 1+n4, declared" in out
+    assert "extractor generic 2+n4, declared" in out
     assert "PLATFORM" not in out
     assert "UNKNOWN" not in out
 
@@ -615,7 +622,7 @@ def test_pairs_audits_every_pair_in_the_map_fetching_each_url_once(
     observed = out.split("## Observed", 1)[1].split("## Recommendations", 1)[0]
     assert observed.count(f"#### Original: {ORIGINAL}") == 1
     assert f"### Pair: {second} (copy of {ORIGINAL})" in out
-    assert "extractor generic 1+n4, declared" in out
+    assert "extractor generic 2+n4, declared" in out
 
 
 def test_pairs_refuses_a_map_with_no_pairs(

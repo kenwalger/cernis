@@ -79,6 +79,19 @@ NewId = Callable[[], str]
 """Returns the next finding id in the run."""
 
 
+def body_actor(site: SiteType | None) -> Actor:
+    """Say who controls what is in the extracted article body.
+
+    :param site: The page's site type.
+    :return: ``AUTHOR`` on DEV, WordPress, owned, and hosted sites (on a hosted
+        platform the words are the author's, as on DEV: the Owner's decision,
+        Session 11), else ``UNKNOWN`` (a plugin's own type, or none).
+    """
+    if site in (SiteType.DEV, SiteType.WORDPRESS, SiteType.OWNED, SiteType.HOSTED):
+        return Actor.AUTHOR
+    return Actor.UNKNOWN
+
+
 def actor_for(
     site: SiteType | None,
     check_id: str,

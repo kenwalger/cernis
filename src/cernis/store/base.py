@@ -27,6 +27,8 @@ from cernis.report.json_report import (
     finding_as_dict,
     receipt_as_dict,
     section_counts,
+    site_as_dict,
+    skip_as_dict,
     snapshot_as_dict,
 )
 
@@ -311,6 +313,8 @@ def run_entries(run: Run, *, anchor_status: str) -> list[PreparedEntry]:
             for source in run.sources
         ],
         "counts": section_counts(run),
+        "sites": [site_as_dict(site) for site in run.sites],
+        "platform_skips": [skip_as_dict(skip) for skip in run.platform_skips],
         "anchor_status": anchor_status,
         "classifier_version": classifier_version(),
         "entries": {

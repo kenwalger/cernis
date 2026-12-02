@@ -289,16 +289,23 @@ def test_the_snapshot_records_the_extractor_and_normalization_versions() -> None
     assert snapshot.extractor_selection is ExtractorSelection.HOST
     declared = snap(fixture("wordpress-entry"), WORDPRESS_URL, SiteType.WORDPRESS)
     assert declared.extractor_selection is ExtractorSelection.DECLARED
-    assert snap(fixture("wordpress-entry"), WORDPRESS_URL).extractor_selection is (
-        ExtractorSelection.GENERIC
-    )
+    # Session 11: undeclared, the fixture's WordPress generator types it.
+    detected = snap(fixture("wordpress-entry"), WORDPRESS_URL)
+    assert detected.extractor_selection is ExtractorSelection.DETECTED
+    assert detected.platform is not None
+    assert (detected.platform.id, detected.site_type) == ("wordpress", "wordpress")
 
 
-def test_a_page_with_no_extractor_has_no_content_hash() -> None:
-    """The generic extractor finds no body, so content_sha256 is None (UNCLASSIFIED in history)."""
-    snapshot = snap(fixture("wordpress-entry"), WORDPRESS_URL)
+def test_a_page_with_no_body_candidate_has_no_content_hash() -> None:
+    """No <article>, <main>, or h-entry: content_sha256 is None (UNCLASSIFIED in history)."""
+    body = b"<!doctype html><html><head><title>T</title></head><body><div>Text</div></body></html>"
+    snapshot = snap(body, "https://www.example.com/a/")
 
     assert (snapshot.extractor_id, snapshot.content_sha256) == ("generic", None)
+    assert (snapshot.extractor_selection, snapshot.site_type) == (
+        ExtractorSelection.ASSUMED,
+        "owned",
+    )
 
 
 def test_a_declared_wordpress_page_has_a_content_hash() -> None:

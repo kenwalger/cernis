@@ -19,7 +19,8 @@
 # and kept in the local cache), never from a guess. A field that neither the
 # guide nor that page settles is UNKNOWN, and so is any field not listed.
 
-version = 1
+# Version 2 (Session 11): the hosted site type.
+version = 2
 
 [site.wordpress]
 default = "AUTHOR"
@@ -28,6 +29,10 @@ source = "A WordPress page is the author's throughout (DESIGN.md section 3, Acto
 [site.owned]
 default = "AUTHOR"
 source = "An owned page is the author's throughout (DESIGN.md section 3, Actor)."
+
+[site.hosted]
+default = "UNKNOWN"
+source = "A hosted platform (Medium, Hashnode, Substack, Ghost, WordPress.com, Blogger) writes the page template; no source read shows which head fields the author sets (Session 11)."
 
 [site.generic]
 default = "UNKNOWN"

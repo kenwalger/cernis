@@ -49,7 +49,17 @@ from cernis.checks.outcomes import Readable, Unreadable
 from cernis.checks.peritext import actor_for
 from cernis.checks.registry import check
 from cernis.fetch import FetchResult
-from cernis.model import Actor, ErrorKind, Evidence, Finding, ReasonCode, Receipt, Status
+from cernis.model import (
+    Actor,
+    ErrorKind,
+    Evidence,
+    ExtractorSelection,
+    Finding,
+    PlatformRef,
+    ReasonCode,
+    Receipt,
+    Status,
+)
 from cernis.parse.extractors import Article, SiteType
 from cernis.parse.html import ParsedPage, normalize_text
 from cernis.urls import (
@@ -95,12 +105,17 @@ class FetchedPage:
     """One audited page: how it was fetched, and what was read from it.
 
     :param subject: The audited URL, as the fetcher requested it.
-    :param site: The page's site type, declared, by prefix, or by host.
+    :param site: The page's site type (Session 11: declared, by prefix, by
+        host, detected by a platform, or assumed ``owned``).
     :param result: The fetch.
     :param outcome: Whether Cernis read it whole, and if not, why not.
     :param page: What was read, or ``None`` if it was not read whole.
     :param article: The article body as the extractor found it, or ``None``
         if the page was not read whole.
+    :param selection: How the site type was chosen, or ``None`` when not
+        recorded (a page built outside a run).
+    :param platform: The platform that matched, when the selection is
+        ``detected``.
     """
 
     subject: str
@@ -109,6 +124,8 @@ class FetchedPage:
     outcome: Readable | Unreadable
     page: ParsedPage | None
     article: Article | None = None
+    selection: ExtractorSelection | None = None
+    platform: PlatformRef | None = None
 
     @property
     def base(self) -> str:

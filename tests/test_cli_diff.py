@@ -60,7 +60,7 @@ def test_two_runs_of_an_unchanged_page_say_so_plainly(
     assert "No changes between these runs." in out
     assert f"`{ids[0]}`" in out
     assert f"`{ids[1]}`" in out
-    assert "Classifier: 3+h1" in out
+    assert "Classifier: 4+h2+p2" in out
 
 
 def test_the_default_is_the_two_most_recent_runs(
@@ -84,8 +84,8 @@ def test_a_changed_page_is_classified_with_its_evidence(
 ) -> None:
     """The page change's class and evidence, then the finding changes, grouped by cause.
 
-    The page is owned, so it has no article body: any change to it is
-    UNCLASSIFIED, but the evidence still names the field that moved.
+    The page is owned, assumed (Session 11), and its <article> is its body, so
+    a change to its title alone is the author's metadata.
     """
     changed = HTML.replace(b"<title>A post</title>", b"<title>Another post</title>")
     ids = record_runs(monkeypatch, tmp_path, capsys, [HTML, changed])
@@ -96,12 +96,11 @@ def test_a_changed_page_is_classified_with_its_evidence(
     payload = json.loads(capsys.readouterr().out)
 
     assert payload["changed"] is True
-    assert payload["page_change"]["class"] == "UNCLASSIFIED"
-    assert any("content_sha256" in r for r in payload["page_change"]["reasons"])
+    assert payload["page_change"]["class"] == "AUTHOR_METADATA"
     assert [f["name"] for f in payload["page_change"]["fields"]] == ["title"]
     assert payload["page_change"]["fields"][0]["control"] == "AUTHOR"
     assert {c["cause"] for c in payload["finding_changes"]} == {"PAGE"}
-    assert "## Page change: UNCLASSIFIED" in markdown
+    assert "## Page change: AUTHOR_METADATA" in markdown
     assert "Head field title (AUTHOR)" in markdown
     assert "Cause: PAGE" in markdown
     assert "`peri.title` for" in markdown

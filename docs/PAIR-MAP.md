@@ -38,10 +38,10 @@ type = "wordpress"
 | `[[pair]]` | see below | One original and its copy, or its copies. |
 | `copy` or `copies` | exactly one, in a `[[pair]]` | One copy table, or a non-empty array of them. Each copy is audited as its own pair with the original. |
 | `original.url`, each copy's `url` | yes | An absolute `http` or `https` URL. |
-| `original.site`, each copy's `site` | no | The URL's site type: `dev`, `wordpress`, or `owned`. |
+| `original.site`, each copy's `site` | no | The URL's site type: `dev`, `wordpress`, `owned`, or `hosted` (Session 11). |
 | `[[site]]` | no | A prefix rule: every URL under `prefix` has site type `type`. |
 | `site.prefix` | yes, in a `[[site]]` | An absolute `http` or `https` URL with no query or fragment. |
-| `site.type` | yes, in a `[[site]]` | `dev`, `wordpress`, or `owned`. |
+| `site.type` | yes, in a `[[site]]` | `dev`, `wordpress`, `owned`, or `hosted`. |
 
 A map needs at least one `[[pair]]` or one `[[site]]`; a map of prefix rules alone is fine.
 
@@ -55,18 +55,20 @@ A site type chooses how Cernis finds the article body (DESIGN.md section 3):
 | --- | --- | --- |
 | `dev` | `dev.article` | `#article-body` |
 | `wordpress` | `wordpress.entry` | `.entry-content`, else `.wp-block-post-content` |
-| `owned` | `generic` | none: `generic` finds no body |
-| (none) | by host: `dev.article` on `dev.to`; otherwise `generic` | `generic` finds no body |
+| `owned` | `generic` | the body rule (Session 11): one `<article>`, else one `<main>`, else one h-entry's `e-content` |
+| `hosted` | `generic` | the body rule (a platform that controls the template, such as Medium; actors `UNKNOWN`) |
+| (none) | by the order below | |
 
-The site type is decided by the first of these that applies:
+The site type is decided by the first of these that applies (Session 11; DESIGN.md section 3, "Site types and platforms"):
 
-1. the command line: `cernis audit --site-type dev|wordpress|owned` for every URL on it, or `cernis pair --original-site` and `--copy-site` for one URL each;
+1. the command line: `cernis audit --site-type dev|wordpress|owned|hosted` for every URL on it, or `cernis pair --original-site` and `--copy-site` for one URL each;
 2. the URL's own `site` in the pair map (matched after URL normalization);
 3. the **longest** `[[site]]` prefix the URL is under;
-4. the host: `dev.to` is `dev`;
-5. nothing: the `generic` extractor, which finds no body.
+4. the host: `dev.to` is `dev`, or a platform recognizes its host (GitHub Pages, Netlify, Medium, and the others in `docs/PLATFORMS.md`);
+5. a platform recognizes the fetched page, such as a WordPress `generator` tag;
+6. nothing: `owned`, **assumed**, which the report states once per site.
 
-So a URL on `dev.to` declared `wordpress` uses `wordpress.entry`, and a URL under two prefixes takes the longer one. Cernis never guesses a site type from page content, so a WordPress site, whose host Cernis cannot recognize, gets no article-body hash unless it is declared or under a prefix. Each snapshot records which rule chose its extractor: `declared` (1 or 2), `prefix`, `host`, or `generic`.
+So a URL on `dev.to` declared `wordpress` uses `wordpress.entry`, and a URL under two prefixes takes the longer one. A self-hosted WordPress site is recognized by its `generator` tag or its `/wp-content/` assets, so it no longer has to be declared; declaring it still wins, and is the way to confirm an assumption. Each snapshot records which rule chose its extractor: `declared` (1 or 2), `prefix`, `host`, `detected` (4 or 5, with the platform), or `assumed`.
 
 **Owned pages.** `owned` is for pages the author fully controls (a static site, a self-hosted blog without a WordPress theme) that have no specific extractor. The page is read with the `generic` extractor, so it has no article-body hash, and every finding about it, including a fetch that failed, has actor `AUTHOR`: there is no platform between the author and the page. Without `owned`, a generic page's fetch outcomes are `UNKNOWN`. `dev` pages put some findings on the `PLATFORM`, and `wordpress` and `owned` pages put them all on the `AUTHOR` (DESIGN.md section 4).
 

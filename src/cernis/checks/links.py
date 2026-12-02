@@ -44,10 +44,10 @@ from cernis.checks.epitext import (
     FetchedPage,
     NewId,
     chain_from,
-    epi_actor,
     unanswered,
 )
 from cernis.checks.outcomes import Unreadable
+from cernis.checks.peritext import body_actor
 from cernis.checks.registry import check
 from cernis.fetch import FetchError, FetchResult
 from cernis.fetch.client import url_problem
@@ -211,7 +211,7 @@ def _non_liquet(
         check_id=CHECK_ID,
         check_version=check(CHECK_ID).version,
         status=Status.NOT_DETERMINABLE,
-        actor=epi_actor(page.site, CHECK_ID),
+        actor=body_actor(page.site),
         subject_url=page.subject,
         summary=f"{question} is not determinable: {why}.",
         target=target,
@@ -246,7 +246,7 @@ def _observed(
         check_id=CHECK_ID,
         check_version=check(CHECK_ID).version,
         status=Status.OBSERVED,
-        actor=epi_actor(page.site, CHECK_ID),
+        actor=body_actor(page.site),
         subject_url=page.subject,
         summary=summary,
         target=target,
@@ -283,7 +283,7 @@ def link_finding(page: FetchedPage, url: str, result: FetchResult, *, new_id: Ne
     :param new_id: The run's finding id source.
     :return: The finding.
     """
-    reason = unanswered(result, epi_actor(page.site, CHECK_ID))
+    reason = unanswered(result, body_actor(page.site))
     if reason is not None:
         return _non_liquet(
             page,
@@ -349,7 +349,7 @@ def links_resolve(
     receipt_id = page.page.receipt_id
     question = "Whether the article body's links resolve"
     if not article.found:
-        if not article.extractor.selectors:
+        if not article.extractor.searches:
             return [
                 _non_liquet(
                     page,

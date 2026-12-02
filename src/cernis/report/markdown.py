@@ -25,7 +25,7 @@ from itertools import groupby
 from typing import TYPE_CHECKING
 
 from cernis.checks.registry import SITE_LEVEL
-from cernis.model import Evidence, Finding, Run, Snapshot, Status
+from cernis.model import ASSUMED_NOTE, Evidence, Finding, Run, SiteRecord, Snapshot, Status
 from cernis.report.json_report import author_defects, checks_in, section_counts
 
 if TYPE_CHECKING:
@@ -196,6 +196,22 @@ def _how_read(run: Run, subject: str) -> str:
     return f"not read ({', '.join(codes)})" if codes else "not read"
 
 
+def _site_line(site: SiteRecord) -> str:
+    """Say how one site was typed: the assumption in full, or what decided it.
+
+    :param site: The site record.
+    :return: The line.
+    """
+    if site.assumed:
+        return f"- {escape(site.origin)}: {ASSUMED_NOTE}"
+    how = site.selection.value
+    if site.platform is not None:
+        how += f": {site.platform.id} {site.platform.version}, {site.platform.evidence}"
+        if site.platform.others:
+            how += f"; also matched: {'; '.join(site.platform.others)}"
+    return f"- {escape(site.origin)}: Site type: {site.site_type} ({escape(how)})."
+
+
 def _subject_lines(run: Run) -> list[str]:
     """Describe each pair and each subject, and how each page was read.
 
@@ -317,6 +333,16 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         "",
         *_subject_lines(run),
     ]
+    if run.sites:
+        lines += ["", "Sites:", "", *(_site_line(site) for site in run.sites)]
+    if run.platform_skips:
+        lines += ["", "Platform plugins skipped:", ""]
+        lines += [
+            f"- {escape(skip.platform_id)}: raised {skip.error_type} while "
+            f"{'loading' if skip.stage == 'load' else 'matching'}"
+            + (f" ({skip.count} times)" if skip.count > 1 else "")
+            for skip in run.platform_skips
+        ]
     for source in run.sources:
         what = "DEV user" if source.kind == "dev-user" else "sitemap"
         receipts = ", ".join(source.receipt_ids) or "none"

@@ -71,23 +71,34 @@ def test_every_check_is_implemented() -> None:
     whose recommendation an UNKNOWN defect reaches in a run up by one.
     Session 8's same-article rule moved epi.pair.canonical to 2. Session 9
     added peri.jsonld.article, peri.dates, peri.author, peri.content.served,
-    and epi.llms_txt at version 1. Every other check is still at version 1.
+    and epi.llms_txt at version 1. Session 11 (sites typed owned, assumed, or by
+    platform, and the generic body rule) moved every check but epi.pair.canonical
+    up by one, and the Owner's decision that a hosted page's body is the author's
+    moved peri.dates, peri.content.served, and epi.links.resolve up once more.
     """
     versions = {
-        "peri.canonical.single": "2",
-        "peri.canonical.absolute": "2",
-        "peri.lang": "3",
-        "peri.og.url_matches_canonical": "3",
-        "peri.og.core": "4",
-        "peri.title": "2",
-        "peri.jsonld.parses": "3",
-        "peri.robots.directives": "2",
-        "epi.canonical.resolves": "2",
-        "epi.og.image.resolves": "3",
-        "epi.og.image.shared": "2",
-        "epi.links.resolve": "2",
-        "epi.sitemap.listed": "2",
+        "peri.canonical.present": "2",
+        "peri.canonical.single": "3",
+        "peri.canonical.absolute": "3",
+        "peri.meta.description": "2",
+        "peri.og.core": "5",
+        "peri.og.url_matches_canonical": "4",
+        "peri.lang": "4",
+        "peri.jsonld.parses": "4",
+        "peri.title": "3",
+        "peri.robots.directives": "3",
+        "peri.jsonld.article": "2",
+        "peri.dates": "3",
+        "peri.author": "2",
+        "peri.content.served": "3",
         "epi.pair.canonical": "2",
+        "epi.canonical.resolves": "3",
+        "epi.og.image.resolves": "4",
+        "epi.og.image.shared": "3",
+        "epi.robots.access": "2",
+        "epi.sitemap.listed": "3",
+        "epi.links.resolve": "4",
+        "epi.llms_txt": "2",
     }
     for spec in CHECKS:
         assert spec.version == versions.get(spec.id, "1"), spec.id

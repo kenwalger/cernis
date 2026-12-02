@@ -36,6 +36,7 @@ evidence. No scores, no grades, no predicted outcomes.
 
 - single-page audits;
 - the cross-post pair check;
+- recognizing the platform a page is on, with plugins for others;
 - structured data, dates, and authorship;
 - robots.txt access for AI crawlers;
 - sitemaps, broken links, and `llms.txt`;
@@ -63,11 +64,30 @@ Audit a page and print a Markdown report:
 uv run cernis audit https://dev.to/<user>/<article-slug>
 ```
 
-Declare the site type, so Cernis knows how to find the article body:
+Cernis works out what kind of site a page is on, in this order:
+
+1. a site type you declare (`--site-type`, or a map entry);
+2. a `[[site]]` prefix in a map file;
+3. a host it knows (`dev.to`) or a platform's host (GitHub Pages, GitLab
+   Pages, Netlify, Vercel, Cloudflare Pages, Medium, Hashnode, Substack,
+   Ghost(Pro), WordPress.com, itch.io, Blogger), kept through a redirect to
+   a domain it does not recognize;
+4. a platform's sign in the page, such as a self-hosted WordPress
+   `generator` tag;
+5. otherwise it assumes the site is yours (`owned`), and the report says so
+   once per site: "Site type: owned (assumed: Cernis did not recognize this
+   site; declare it with `--site-type` or a map entry to confirm)."
+
+To confirm or correct it, declare the site type:
 
 ```bash
 uv run cernis audit https://example.com/blog/my-post/ --site-type wordpress
 ```
+
+The site types are `dev`, `wordpress`, `owned` (a site you fully control),
+and `hosted` (a platform that controls the page template, such as Medium).
+Other platforms can be added as plugins: see
+[docs/PLATFORMS.md](docs/PLATFORMS.md).
 
 Or declare site types once, in a map file, and reuse it
 (see [docs/PAIR-MAP.md](docs/PAIR-MAP.md)):
@@ -113,8 +133,9 @@ uv run cernis pairs --from-dev-user <user> --map cernis-map.toml
 uv run cernis audit --from-sitemap https://www.example.com/sitemap.xml --include-prefix https://www.example.com/blog/
 ```
 
-For a site you fully control that is neither DEV nor WordPress, declare it
-`owned` (`--site-type owned`, or `type = "owned"` in the map).
+For a site you fully control that is neither DEV nor WordPress, `owned` is
+what Cernis assumes; declaring it (`--site-type owned`, or `type = "owned"`
+in the map) confirms it and removes the note from the report.
 
 Other useful commands:
 
@@ -217,6 +238,7 @@ predicting what it will do for you.
 
 - [docs/DESIGN.md](docs/DESIGN.md): the design, principles, claims, and plan
 - [docs/PAIR-MAP.md](docs/PAIR-MAP.md): the map file format
+- [docs/PLATFORMS.md](docs/PLATFORMS.md): platform plugins, and how to write one
 - [docs/adr/](docs/adr/): architecture decisions
 - [docs/RELEASING.md](docs/RELEASING.md): how releases are made
 - [BRAND.md](BRAND.md): the name and logo

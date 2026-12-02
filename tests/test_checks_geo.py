@@ -200,8 +200,13 @@ def test_the_dev_page_takes_its_json_ld_actor_from_the_control_file() -> None:
     assert recommend(findings, SiteType.DEV) == []
 
 
-def test_a_generic_page_is_unknown_and_reads_no_body() -> None:
-    """No site type: UNKNOWN actors, the body questions open, and conditional recommendations."""
+def test_a_generic_page_is_unknown_and_reads_its_main() -> None:
+    """No site type: UNKNOWN actors and conditional recommendations.
+
+    Session 11: the generic extractor's body rule finds the page's single <main>
+    (57 words, counted independently from the fixture), so the body questions are
+    answered; before, they were open.
+    """
     findings = run("geo-generic", url=GENERIC_URL, site=None)
     assert rows(findings) == [
         ("peri.jsonld.article", "headline", OBS, False, U),
@@ -211,12 +216,11 @@ def test_a_generic_page_is_unknown_and_reads_no_body() -> None:
         ("peri.jsonld.article", "image", OBS, False, U),
         ("peri.jsonld.article", "publisher", OBS, False, U),
         ("peri.dates", "json-ld datePublished", OBS, False, U),
-        ("peri.dates", "time elements in the article body", ND, False, U),
         ("peri.dates", "agreement", OBS, False, U),
         ("peri.author", "meta author", OBS, False, U),
         ("peri.author", "json-ld author", OBS, False, U),
         ("peri.author", "agreement", OBS, False, U),
-        ("peri.content.served", "", ND, False, U),
+        ("peri.content.served", "", OBS, False, U),
     ]
     assert summary(findings, "peri.jsonld.article", "author") == (
         "author is present in the BlogPosting item in JSON-LD block 1 ([1]), naming "
@@ -225,11 +229,11 @@ def test_a_generic_page_is_unknown_and_reads_no_body() -> None:
     assert summary(findings, "peri.jsonld.article", "image") == (
         "image is absent from the BlogPosting item in JSON-LD block 1 ([1])."
     )
-    times = next(f for f in findings if f.target == "time elements in the article body")
-    assert times.reason_code is ReasonCode.REQUIRES_EXTERNAL_DATA
-    assert times.would_require is not None
     served = next(f for f in findings if f.check_id == "peri.content.served")
-    assert served.reason_code is ReasonCode.REQUIRES_EXTERNAL_DATA
+    assert served.summary == (
+        "The article body found by the generic extractor has 57 words in the HTML as "
+        "served, before any script runs."
+    )
     advice = recommend(findings, None)
     assert [(f.target, f.actor, f.based_on) for f in advice] == [
         ("peri.jsonld.article.add-property:dateModified", U, ("f-004",)),
@@ -767,7 +771,9 @@ def test_data_scripts_do_not_make_an_app_shell() -> None:
         "<body><div id='root'></div></body></html>"
     )
     served = finding(run_html(html, url=APP_URL, site=None), "peri.content.served", "")
-    assert served.reason_code is ReasonCode.REQUIRES_EXTERNAL_DATA
+    # Session 11: the generic extractor searches, so no body is AMBIGUOUS with its reason.
+    assert served.reason_code is ReasonCode.AMBIGUOUS
+    assert "no <article>, <main>, or h-entry" in served.summary
 
 
 def test_the_app_shell_summary_states_counts_not_a_cause() -> None:

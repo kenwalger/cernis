@@ -55,7 +55,7 @@ def test_every_extractor_has_a_unique_id_and_a_version() -> None:
     assert [(e.id, e.version) for e in EXTRACTORS] == [
         ("dev.article", "2"),
         ("wordpress.entry", "2"),
-        ("generic", "1"),
+        ("generic", "2"),
     ]
 
 
@@ -118,16 +118,12 @@ def test_a_missing_body_is_reported() -> None:
     assert article.problem == "dev.article: no element matches '#article-body'"
 
 
-def test_the_generic_extractor_finds_no_body_by_design() -> None:
-    """No body and no problem: history will say UNCLASSIFIED rather than guess."""
+def test_the_generic_extractor_applies_the_body_rule() -> None:
+    """Session 11: version 2 finds the page's single <article> (before, it found no body)."""
     article = read_article(tree("wordpress-entry"), WORDPRESS_URL)
 
-    assert (article.extractor, article.found, article.text, article.problem) == (
-        GENERIC,
-        False,
-        None,
-        None,
-    )
+    assert (article.extractor, article.found, article.problem) == (GENERIC, True, None)
+    assert article.text
 
 
 @pytest.mark.parametrize(
@@ -136,13 +132,13 @@ def test_the_generic_extractor_finds_no_body_by_design() -> None:
         (DEV_URL, None, ExtractorSelection.HOST),
         (DEV_URL, SiteType.DEV, ExtractorSelection.DECLARED),
         (WORDPRESS_URL, SiteType.WORDPRESS, ExtractorSelection.DECLARED),
-        (WORDPRESS_URL, None, ExtractorSelection.GENERIC),
+        (WORDPRESS_URL, None, ExtractorSelection.ASSUMED),
     ],
 )
 def test_selection_says_how_the_extractor_was_chosen(
     url: str, site: SiteType | None, selection: ExtractorSelection
 ) -> None:
-    """Declared, host, or generic (DESIGN.md section 3)."""
+    """Declared, host, or (Session 11) assumed, without platforms (DESIGN.md section 3)."""
     assert select_extractor(url, site)[1] is selection
 
 
@@ -158,7 +154,12 @@ POST = "https://www.kenwalger.com/blog/writing/views-measure-views-nine-years-wr
     [
         (POST, None, [BLOG], (SiteType.WORDPRESS, ExtractorSelection.PREFIX)),
         (POST, SiteType.DEV, [BLOG], (SiteType.DEV, ExtractorSelection.DECLARED)),
-        ("https://www.kenwalger.com/about/", None, [BLOG], (None, ExtractorSelection.GENERIC)),
+        (
+            "https://www.kenwalger.com/about/",
+            None,
+            [BLOG],
+            (SiteType.OWNED, ExtractorSelection.ASSUMED),
+        ),
         (DEV_URL, None, [BLOG], (SiteType.DEV, ExtractorSelection.HOST)),
         (
             DEV_URL,
@@ -172,9 +173,9 @@ def test_declared_then_prefix_then_host_then_generic(
     url: str,
     declared: SiteType | None,
     prefixes: list[SitePrefix],
-    expected: tuple[SiteType | None, ExtractorSelection],
+    expected: tuple[SiteType, ExtractorSelection],
 ) -> None:
-    """A declaration beats a prefix, which beats the host, which beats nothing."""
+    """A declaration beats a prefix, which beats the host, which beats the assumption."""
     assert resolve_site(url, declared, prefixes) == expected
 
 

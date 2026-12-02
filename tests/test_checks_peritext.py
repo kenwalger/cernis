@@ -964,13 +964,13 @@ def test_the_new_check_versions_are_recorded() -> None:
     """Behavior changed, so the versions moved (CLAUDE.md: bump on any change).
 
     peri.lang is at 3 and peri.og.core at 4 (Session 7: conditional wording
-    for UNKNOWN defects).
+    for UNKNOWN defects); Session 11 moved them to 4 and 5 (sites assumed owned).
     """
     findings, _ = _findings(b"<html></html>", "peri.lang")
     og, _ = _findings(b"<html></html>", "peri.og.core")
 
-    assert {f.check_version for f in findings} == {"3"}
-    assert {f.check_version for f in og} == {"4"}
+    assert {f.check_version for f in findings} == {"4"}
+    assert {f.check_version for f in og} == {"5"}
 
 
 # One source for who controls a DEV head field (Session 6e)

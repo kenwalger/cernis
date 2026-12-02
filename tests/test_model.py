@@ -821,12 +821,17 @@ def test_change_classes_match_design() -> None:
 # Snapshot: how its extractor was selected
 
 
-def test_extractor_selections_are_declared_prefix_host_and_generic() -> None:
-    """DESIGN.md section 3: the snapshot records which rule selected its extractor."""
+def test_extractor_selections_are_declared_prefix_host_detected_assumed_and_generic() -> None:
+    """DESIGN.md section 3: the snapshot records which rule selected its extractor.
+
+    ``detected`` and ``assumed`` are Session 11's; ``generic`` stays for stored snapshots.
+    """
     assert {selection.value for selection in ExtractorSelection} == {
         "declared",
         "prefix",
         "host",
+        "detected",
+        "assumed",
         "generic",
     }
 

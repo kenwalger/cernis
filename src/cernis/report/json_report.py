@@ -27,6 +27,13 @@ The report is one JSON object:
 - ``findings``: every finding, with every field, its derived ``key``, and
   its evidence;
 - ``receipts`` and ``snapshots``: every receipt and snapshot, with every field.
+- ``sites`` (Session 11): how each site was typed: its ``origin``,
+  ``site_type``, ``selection`` (``declared``, ``prefix``, ``host``,
+  ``detected``, or ``assumed``), the ``platform`` that matched, ``assumed``,
+  and for an assumed site the ``note`` the Markdown header gives;
+- ``platform_skips`` (Session 11): each platform plugin that raised while
+  loading or matching, by ``platform_id``, ``stage``, ``error_type``, and
+  ``count``.
 
 Field names are the model's. A change that removes or renames a field, or
 changes a value's meaning, bumps :data:`FORMAT_VERSION`; adding a field does
@@ -37,7 +44,19 @@ import json
 from typing import TYPE_CHECKING
 
 from cernis.checks.registry import CHECKS, SITE_LEVEL
-from cernis.model import Actor, Evidence, Finding, Receipt, Run, Snapshot, Status
+from cernis.model import (
+    ASSUMED_NOTE,
+    Actor,
+    Evidence,
+    Finding,
+    PlatformRef,
+    PlatformSkip,
+    Receipt,
+    Run,
+    SiteRecord,
+    Snapshot,
+    Status,
+)
 
 if TYPE_CHECKING:
     # The store imports this module's serializers; the status is only read here.
@@ -90,6 +109,55 @@ def snapshot_as_dict(snapshot: Snapshot) -> dict[str, object]:
         if snapshot.head_fields is None
         else [list(pair) for pair in snapshot.head_fields],
         "unhashed_head_fields": [list(pair) for pair in snapshot.unhashed_head_fields],
+        "site_type": snapshot.site_type,
+        "platform": platform_as_dict(snapshot.platform),
+    }
+
+
+def platform_as_dict(platform: PlatformRef | None) -> dict[str, object] | None:
+    """Represent a matched platform as JSON-ready data.
+
+    :param platform: The platform, or ``None``.
+    :return: Its fields, or ``None``.
+    """
+    if platform is None:
+        return None
+    return {
+        "id": platform.id,
+        "version": platform.version,
+        "signal": platform.signal,
+        "evidence": platform.evidence,
+        "others": list(platform.others),
+    }
+
+
+def site_as_dict(site: SiteRecord) -> dict[str, object]:
+    """Represent how one site was typed as JSON-ready data.
+
+    :param site: The site record.
+    :return: Its fields, with ``assumed`` and, for an assumed site, the note.
+    """
+    return {
+        "origin": site.origin,
+        "site_type": site.site_type,
+        "selection": site.selection.value,
+        "platform": platform_as_dict(site.platform),
+        "assumed": site.assumed,
+        "note": ASSUMED_NOTE if site.assumed else None,
+    }
+
+
+def skip_as_dict(skip: PlatformSkip) -> dict[str, object]:
+    """Represent a skipped platform plugin as JSON-ready data.
+
+    :param skip: The skip.
+    :return: Its fields.
+    """
+    return {
+        "platform_id": skip.platform_id,
+        "stage": skip.stage,
+        "error_type": skip.error_type,
+        "count": skip.count,
     }
 
 
@@ -240,5 +308,7 @@ def report_json(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         "findings": [finding_as_dict(finding) for finding in run.findings],
         "receipts": [receipt_as_dict(receipt) for receipt in run.receipts],
         "snapshots": [snapshot_as_dict(snapshot) for snapshot in run.snapshots],
+        "sites": [site_as_dict(site) for site in run.sites],
+        "platform_skips": [skip_as_dict(skip) for skip in run.platform_skips],
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

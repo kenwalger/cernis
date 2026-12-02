@@ -81,6 +81,7 @@ import hashlib
 import json
 import re
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
@@ -90,7 +91,6 @@ from cernis.parse.extractors import (
     SiteType,
     excluded,
     find_body,
-    select_extractor,
 )
 from cernis.parse.html import (
     NON_TEXT_ELEMENTS,
@@ -100,6 +100,9 @@ from cernis.parse.html import (
     rel_tokens,
     visible_text,
 )
+
+if TYPE_CHECKING:
+    from cernis.platforms import Resolution
 
 NORMALIZATION_VERSION = "4"
 """The version of the normalization rules in this module.
@@ -287,6 +290,7 @@ def build_snapshot(
     *,
     site: SiteType | None = None,
     prefixes: Sequence[SitePrefix] = (),
+    resolution: "Resolution | None" = None,
 ) -> Snapshot:
     """Build the snapshot of a receipt's whole body.
 
@@ -295,6 +299,9 @@ def build_snapshot(
     :param body: The body, which must hash to ``receipt.body_sha256``.
     :param site: The site type the author declared, if any.
     :param prefixes: Prefix rules from the pair map.
+    :param resolution: How the run resolved the page's site type and
+        extractor; if ``None``, it is resolved here from ``site``,
+        ``prefixes``, and the built-in platforms (no plugins).
     :return: The snapshot.
     :raises SnapshotError: If the receipt has no whole body (it failed, was
         cut off at the size limit, or had no body) or ``body`` is not that
@@ -305,9 +312,14 @@ def build_snapshot(
     if hashlib.sha256(body).hexdigest() != receipt.body_sha256:
         raise SnapshotError(f"the body given is not the body of receipt {receipt.id}")
     tree, _ = parse_tree(body, receipt.header("content-type"))
-    extractor, selection = select_extractor(
-        receipt.final_url or receipt.requested_url, site, prefixes
-    )
+    if resolution is None:
+        from cernis.platforms import load_platforms, page_signals
+
+        url = receipt.final_url or receipt.requested_url
+        resolution = load_platforms(entry_points=()).resolve(
+            url, declared=site, prefixes=prefixes, page=page_signals(url, tree)
+        )
+    extractor = resolution.extractor
     every_field = _head_fields(tree)
     fields = tuple(p for p in every_field if p[0] not in extractor.unhashed_head_fields)
     unhashed = tuple(p for p in every_field if p[0] in extractor.unhashed_head_fields)
@@ -322,10 +334,12 @@ def build_snapshot(
         receipt_id=receipt.id,
         extractor_id=extractor.id,
         extractor_version=f"{extractor.version}+n{NORMALIZATION_VERSION}",
-        extractor_selection=selection,
+        extractor_selection=resolution.selection,
         content_sha256=content,
         head_sha256=head_hash(fields),
         frame_sha256=_sha256(_frame_tokens(tree, match.node, rendered)),
         head_fields=fields,
         unhashed_head_fields=unhashed,
+        site_type=resolution.site.value,
+        platform=resolution.platform,
     )

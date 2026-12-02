@@ -843,7 +843,9 @@ def test_an_owned_page_has_author_actors_throughout(tmp_path: Path) -> None:
 
     assert {f.actor for f in run.findings if f.subject_url == OWNED_COPY} == {Actor.AUTHOR}
     (snapshot,) = run.snapshots
-    assert (snapshot.extractor_id, snapshot.content_sha256) == ("generic", None)
+    # Session 11: the generic extractor finds the page's single <article>.
+    assert snapshot.extractor_id == "generic"
+    assert snapshot.content_sha256 is not None
 
 
 def test_an_unreadable_owned_page_is_still_the_authors(tmp_path: Path) -> None:

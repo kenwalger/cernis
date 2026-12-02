@@ -250,16 +250,29 @@ def test_link_bodies_are_never_stored(tmp_path: Path) -> None:
     assert Cache(tmp_path).lookup(url) is None
 
 
-def test_a_page_with_no_article_extractor_says_what_would_answer(tmp_path: Path) -> None:
-    """The generic extractor cannot tell article links from navigation."""
-    site = web("https://www.example.org/a")
+def test_an_unfamiliar_page_with_no_body_candidate_says_why(tmp_path: Path) -> None:
+    """Session 11: no <article>, <main>, or h-entry, so article links cannot be told apart."""
+    site = Site()
+    markup = page("https://www.example.org/a").replace(b"<article>", b"<div>")
+    site.add(PAGE, respond(200, markup.replace(b"</article>", b"</div>"), HTML))
 
     found = links(run(site, tmp_path, site_type=None))
 
     (finding,) = found.values()
-    assert finding.reason_code is ReasonCode.REQUIRES_EXTERNAL_DATA
-    assert "dev or wordpress" in (finding.would_require or "")
+    assert finding.reason_code is ReasonCode.AMBIGUOUS
+    assert "no <article>, <main>, or h-entry" in finding.summary
     assert "https://www.example.org/a" not in site.urls()
+
+
+def test_an_unfamiliar_page_with_an_article_checks_its_links(tmp_path: Path) -> None:
+    """Session 11: undeclared, the page's single <article> is its body; its links are checked."""
+    site = web("https://www.example.org/a")
+    site.add("https://www.example.org/a", respond(200, b"x", HTML))
+
+    found = links(run(site, tmp_path, site_type=None))
+
+    assert "https://www.example.org/a" in found
+    assert "https://blog.example.com/about/" not in site.urls()
 
 
 def test_a_body_with_no_links_is_a_fact(tmp_path: Path) -> None:

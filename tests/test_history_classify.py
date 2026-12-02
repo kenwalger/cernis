@@ -18,7 +18,7 @@ from cernis.history.classify import (
     diff_views,
     run_views,
 )
-from cernis.history.fields import HISTORY_VERSION, load_head_fields
+from cernis.history.fields import HISTORY_VERSION, load_head_fields, platforms_version
 from cernis.history.report import format_diff_markdown
 from cernis.model import Actor, ChangeClass, Evidence, Run
 from cernis.parse import SiteType
@@ -241,8 +241,11 @@ def test_a_dev_template_edit_is_platform_rendering(tmp_path: Path) -> None:
     )
 
 
-def test_an_owned_template_edit_is_unclassified(tmp_path: Path) -> None:
-    """An owned page has no body, so its frame holds its text too: no class can be placed."""
+def test_an_owned_template_edit_is_author_frame(tmp_path: Path) -> None:
+    """An owned page has a body since Session 11 (its <article>): a template edit is the author's.
+
+    Before Session 11 the generic extractor found no body, and this was UNCLASSIFIED.
+    """
     before = make_run(
         tmp_path, START, fixture("wordpress-entry"), url=WORDPRESS_URL, site=SiteType.OWNED
     )
@@ -257,17 +260,24 @@ def test_an_owned_template_edit_is_unclassified(tmp_path: Path) -> None:
     diff = diff_runs(stored(before, after), WORDPRESS_URL)
 
     assert diff.page_change is not None
-    assert diff.page_change.change_class is ChangeClass.UNCLASSIFIED
-    assert any("content_sha256" in reason for reason in diff.page_change.reasons)
+    assert diff.page_change.change_class is ChangeClass.AUTHOR_FRAME
+    assert not any("content_sha256" in reason for reason in diff.page_change.reasons)
 
 
 def test_a_frame_change_where_nobody_is_known_to_control_the_frame_is_unclassified(
     tmp_path: Path,
 ) -> None:
-    """A generic page's frame is nobody's known, even if a body were found."""
+    """A generic page's frame is nobody's known, even if a body were found.
+
+    The snapshots are as stored before Session 11, with no ``site_type``.
+    """
     first, second = views(wordpress(tmp_path, 12), wordpress(tmp_path, 13))
-    first = with_snapshot(first, frame_sha256="f" * 64, extractor_selection="generic")
-    second = with_snapshot(second, extractor_id="generic", extractor_selection="generic")
+    first = with_snapshot(
+        first, frame_sha256="f" * 64, extractor_selection="generic", site_type=None
+    )
+    second = with_snapshot(
+        second, extractor_id="generic", extractor_selection="generic", site_type=None
+    )
     first = with_snapshot(first, extractor_id="generic")
 
     diff = diff_views(first, second, WORDPRESS_URL)
@@ -338,8 +348,13 @@ def test_two_classes_at_once_are_unclassified(tmp_path: Path) -> None:
     assert any("more than one class" in reason for reason in diff.page_change.reasons)
 
 
-def test_a_page_without_a_body_is_unclassified_when_it_changes(tmp_path: Path) -> None:
-    """The generic extractor finds no body, so a change cannot be placed."""
+def test_an_undeclared_wordpress_page_is_detected_so_a_frame_edit_is_the_authors(
+    tmp_path: Path,
+) -> None:
+    """Session 11: with no site type, the page's WordPress generator types it, so it has a body.
+
+    Before Session 11 the generic extractor found no body, and this was UNCLASSIFIED.
+    """
     before = make_run(tmp_path, START, fixture("wordpress-entry"), url=WORDPRESS_URL, site=None)
     after = make_run(
         tmp_path,
@@ -352,8 +367,8 @@ def test_a_page_without_a_body_is_unclassified_when_it_changes(tmp_path: Path) -
     diff = diff_runs(stored(before, after), WORDPRESS_URL)
 
     assert diff.page_change is not None
-    assert diff.page_change.change_class is ChangeClass.UNCLASSIFIED
-    assert any("content_sha256" in reason for reason in diff.page_change.reasons)
+    assert diff.page_change.change_class is ChangeClass.AUTHOR_FRAME
+    assert after.snapshots[0].extractor_id == "wordpress.entry"
 
 
 def test_a_head_change_without_head_fields_is_unclassified(tmp_path: Path) -> None:
@@ -847,7 +862,7 @@ def test_a_head_hash_change_with_no_field_change_is_unclassified(tmp_path: Path)
 def test_the_diff_names_the_version_of_the_control_it_used(tmp_path: Path) -> None:
     """A control file given by the caller is the one the version names."""
     first, second = views(dev(tmp_path, 12), dev(tmp_path, 13))
-    sites = ("dev", "wordpress", "owned", "generic")
+    sites = ("dev", "wordpress", "owned", "hosted", "generic")
     control = load_head_fields(
         "version = 7\n"
         + "".join(f'[site.{site}]\ndefault = "UNKNOWN"\nsource = "x"\n' for site in sites)
@@ -855,7 +870,7 @@ def test_the_diff_names_the_version_of_the_control_it_used(tmp_path: Path) -> No
 
     diff = diff_views(first, second, DEV_URL, control=control)
 
-    assert diff.classifier_version == f"{HISTORY_VERSION}+h7"
+    assert diff.classifier_version == f"{HISTORY_VERSION}+h7+p{platforms_version()}"
 
 
 def test_a_page_supplied_field_name_is_escaped_in_markdown(tmp_path: Path) -> None:
@@ -924,3 +939,32 @@ def test_a_dev_unknown_field_and_frame_change_is_unclassified(tmp_path: Path) ->
     assert diff.page_change is not None
     assert diff.page_change.change_class is ChangeClass.UNCLASSIFIED
     assert any("UNKNOWN" in r for r in diff.page_change.reasons)
+
+
+# Session 11: platforms and recorded site types
+
+
+def test_a_platform_version_change_is_checker(tmp_path: Path) -> None:
+    """A platform plugin's new version shows as a CHECKER change, like any other version."""
+    first, second = views(wordpress(tmp_path, 12), wordpress(tmp_path, 13))
+    ref = {"id": "ghost", "version": "1", "signal": "page", "evidence": "generator meta: Ghost 5"}
+    first = with_snapshot(first, platform=ref)
+    second = with_snapshot(second, platform={**ref, "version": "2"})
+
+    diff = diff_views(first, second, WORDPRESS_URL)
+
+    assert diff.page_change is not None
+    assert diff.page_change.change_class is ChangeClass.CHECKER
+    assert "the platform ghost changed version (1 to 2)" in diff.page_change.reasons
+
+
+def test_a_platform_s_evidence_alone_is_not_a_checker_change(tmp_path: Path) -> None:
+    """The generator's version is the page's, not Cernis's: only id and version are compared."""
+    first, second = views(wordpress(tmp_path, 12), wordpress(tmp_path, 13))
+    ref = {"id": "ghost", "version": "1", "signal": "page", "evidence": "generator meta: Ghost 5"}
+    first = with_snapshot(first, platform=ref)
+    second = with_snapshot(second, platform={**ref, "evidence": "generator meta: Ghost 6"})
+
+    diff = diff_views(first, second, WORDPRESS_URL)
+
+    assert diff.page_change is None

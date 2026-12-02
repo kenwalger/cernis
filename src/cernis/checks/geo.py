@@ -48,6 +48,7 @@ from datetime import date, datetime, time, timedelta
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
+from cernis.checks.peritext import body_actor
 from cernis.checks.registry import check
 from cernis.history.fields import head_field_control
 from cernis.model import Actor, Evidence, Finding, ReasonCode, Receipt, Status
@@ -543,17 +544,6 @@ def meta_actor(site: SiteType | None, field: str) -> Actor:
     return head_field_control().control("generic" if site is None else site.value, field)[0]
 
 
-def body_actor(site: SiteType | None) -> Actor:
-    """Say who controls what is in the article body.
-
-    :param site: The page's site type.
-    :return: ``AUTHOR`` on DEV, WordPress, and owned sites, else ``UNKNOWN``.
-    """
-    if site in (SiteType.DEV, SiteType.WORDPRESS, SiteType.OWNED):
-        return Actor.AUTHOR
-    return Actor.UNKNOWN
-
-
 def page_actor(site: SiteType | None) -> Actor:
     """Say who controls the page's template, outside the body and the head fields.
 
@@ -569,12 +559,13 @@ def served_actor(site: SiteType | None) -> Actor:
     """Say who controls how a page is served.
 
     :param site: The page's site type.
-    :return: ``PLATFORM`` on DEV, ``AUTHOR`` on WordPress and owned sites,
-        else ``UNKNOWN``.
+    :return: ``PLATFORM`` on DEV; ``AUTHOR`` on WordPress and owned sites, and
+        on hosted ones (the Owner's decision, Session 11: the count is of the
+        article body, whose words are the author's); else ``UNKNOWN``.
     """
     if site is SiteType.DEV:
         return Actor.PLATFORM
-    if site in (SiteType.WORDPRESS, SiteType.OWNED):
+    if site in (SiteType.WORDPRESS, SiteType.OWNED, SiteType.HOSTED):
         return Actor.AUTHOR
     return Actor.UNKNOWN
 
@@ -799,7 +790,7 @@ class _Geo:
                 f"{served.scripts} script elements"
             )
             evidence = (self.evidence("<body>", counted),)
-        elif not extractor.selectors:
+        elif not extractor.searches:
             code = ReasonCode.REQUIRES_EXTERNAL_DATA
             why = f"the {extractor.id} extractor finds no article body"
             would_require = "a site type whose extractor finds the article body (dev or wordpress)"

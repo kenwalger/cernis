@@ -8,6 +8,7 @@ from cernis.history.fields import (
     classifier_version,
     head_field_control,
     load_head_fields,
+    platforms_version,
     site_of,
 )
 from cernis.model import Actor, ExtractorSelection
@@ -18,12 +19,14 @@ def test_the_shipped_file_loads_with_a_version() -> None:
     control = head_field_control()
 
     assert control.version >= 1
-    assert set(control.sites) == {"dev", "wordpress", "owned", "generic"}
+    assert set(control.sites) == {"dev", "wordpress", "owned", "hosted", "generic"}
 
 
 def test_the_classifier_version_names_the_history_code_and_the_file() -> None:
     """A change to either is a CHECKER change."""
-    assert classifier_version() == f"{HISTORY_VERSION}+h{head_field_control().version}"
+    assert classifier_version() == (
+        f"{HISTORY_VERSION}+h{head_field_control().version}+p{platforms_version()}"
+    )
 
 
 @pytest.mark.parametrize("site", ["wordpress", "owned"])
@@ -94,7 +97,7 @@ source = "exact"
 """
         + "".join(
             f'[site.{site}]\ndefault = "UNKNOWN"\nsource = "x"\n'
-            for site in ("wordpress", "owned", "generic")
+            for site in ("wordpress", "owned", "hosted", "generic")
         )
     )
 
@@ -156,9 +159,27 @@ def test_a_field_named_twice_is_refused() -> None:
     """Two rules for one name would leave the control to file order."""
     sites = "".join(
         f'[site.{site}]\ndefault = "UNKNOWN"\nsource = "x"\n'
-        for site in ("wordpress", "owned", "generic")
+        for site in ("wordpress", "owned", "hosted", "generic")
     )
     rule = '[[site.dev.field]]\nname = "title"\ncontrol = "AUTHOR"\nsource = "x"\n'
 
     with pytest.raises(HeadFieldsError, match="title"):
         load_head_fields(_DEV + rule + rule + sites)
+
+
+# Session 11
+
+
+def test_a_hosted_page_s_fields_are_unknown() -> None:
+    """A hosted platform writes the template; no source shows which fields the author sets."""
+    control = head_field_control()
+
+    for name in ("title", "meta:name:description", "canonical", "json-ld"):
+        assert control.control("hosted", name)[0] is Actor.UNKNOWN
+
+
+def test_a_recorded_site_type_is_used_as_it_is() -> None:
+    """A Session 11 snapshot says its type; an assumed generic page is owned."""
+    assert site_of("generic", "assumed", "owned") == "owned"
+    assert site_of("generic", "detected", "hosted") == "hosted"
+    assert site_of("generic", "generic", None) == "generic"
