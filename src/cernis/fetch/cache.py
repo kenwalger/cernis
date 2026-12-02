@@ -1,8 +1,12 @@
 """A local cache of response bodies for conditional requests (DESIGN.md section 6).
 
 Each cached URL has a small JSON entry with its validators (``ETag`` and
-``Last-Modified``) and the SHA-256 of its body. Bodies are stored once, under
-their hash. A body whose hash no longer matches its name is treated as
+``Last-Modified``), the SHA-256 of its body, and (Session 14b) the original
+response's status and recorded headers, which a later ``304`` does not repeat
+and which the checks read as the answer the ``304`` validated. An entry
+without them, written before Session 14b, is a miss: the request is then made
+without conditional headers, and the entry rewritten. There is no migration.
+Bodies are stored once, under their hash. A body whose hash no longer matches its name is treated as
 missing, so a damaged cache can cost a full fetch but never supply the wrong
 body.
 
@@ -45,6 +49,9 @@ class CacheEntry:
     :param last_modified: The ``Last-Modified`` the server sent, if any.
     :param body: The body, as stored.
     :param body_sha256: The SHA-256 of ``body``, in lowercase hex.
+    :param status: The original response's status code.
+    :param headers: The original response's recorded headers (the subset a
+        receipt keeps, ``Content-Type`` and ``X-Robots-Tag`` among them).
     """
 
     url: str
@@ -52,6 +59,26 @@ class CacheEntry:
     last_modified: str | None
     body: bytes
     body_sha256: str
+    status: int
+    headers: tuple[tuple[str, str], ...]
+
+
+def _headers(value: object) -> tuple[tuple[str, str], ...] | None:
+    """Read an entry's recorded headers: a list of ``[name, value]`` text pairs.
+
+    :param value: The value read from a cache entry.
+    :return: The headers, or ``None`` if the value is missing or malformed.
+    """
+    if not isinstance(value, list):
+        return None
+    pairs: list[tuple[str, str]] = []
+    for item in value:
+        if not (
+            isinstance(item, list) and len(item) == 2 and all(isinstance(x, str) for x in item)
+        ):
+            return None
+        pairs.append((item[0], item[1]))
+    return tuple(pairs)
 
 
 def _usable_validator(value: object) -> str | None:
@@ -154,24 +181,45 @@ class Cache:
         etag = _usable_validator(record.get("etag"))
         last_modified = _usable_validator(record.get("last_modified"))
         digest = record.get("body_sha256")
+        status, headers = record.get("status"), _headers(record.get("headers"))
         if (etag is None and last_modified is None) or not (
             isinstance(digest, str) and _SHA256_HEX.fullmatch(digest)
         ):
+            return None
+        # An entry from before Session 14b has no status or headers: no cache.
+        if not isinstance(status, int) or isinstance(status, bool) or headers is None:
             return None
         body = _read_bounded(self._body_path(digest), self._max_body_bytes)
         if body is None or hashlib.sha256(body).hexdigest() != digest:
             return None
         return CacheEntry(
-            url=url, etag=etag, last_modified=last_modified, body=body, body_sha256=digest
+            url=url,
+            etag=etag,
+            last_modified=last_modified,
+            body=body,
+            body_sha256=digest,
+            status=status,
+            headers=headers,
         )
 
-    def store(self, url: str, *, etag: str | None, last_modified: str | None, body: bytes) -> None:
+    def store(
+        self,
+        url: str,
+        *,
+        etag: str | None,
+        last_modified: str | None,
+        body: bytes,
+        status: int,
+        headers: tuple[tuple[str, str], ...],
+    ) -> None:
         """Cache ``body`` as the answer to ``url``, or forget ``url`` if it cannot be revalidated.
 
         :param url: The request URL.
         :param etag: The response's ``ETag``, if any.
         :param last_modified: The response's ``Last-Modified``, if any.
         :param body: The whole response body.
+        :param status: The response's status code.
+        :param headers: The response's recorded headers.
         """
         etag = _usable_validator(etag)
         last_modified = _usable_validator(last_modified)
@@ -179,7 +227,14 @@ class Cache:
             self.drop(url)
             return
         digest = hashlib.sha256(body).hexdigest()
-        record = {"url": url, "etag": etag, "last_modified": last_modified, "body_sha256": digest}
+        record = {
+            "url": url,
+            "etag": etag,
+            "last_modified": last_modified,
+            "body_sha256": digest,
+            "status": status,
+            "headers": [list(pair) for pair in headers],
+        }
         try:
             if not self._directory.exists():
                 self._directory.mkdir(parents=True)
@@ -202,7 +257,14 @@ class Cache:
         new_etag = _usable_validator(etag) or entry.etag
         new_last_modified = _usable_validator(last_modified) or entry.last_modified
         if (new_etag, new_last_modified) != (entry.etag, entry.last_modified):
-            self.store(entry.url, etag=new_etag, last_modified=new_last_modified, body=entry.body)
+            self.store(
+                entry.url,
+                etag=new_etag,
+                last_modified=new_last_modified,
+                body=entry.body,
+                status=entry.status,
+                headers=entry.headers,
+            )
 
     def drop(self, url: str) -> None:
         """Forget the entry for ``url``, if any. Bodies are kept, since others may share them.

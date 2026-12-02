@@ -104,8 +104,8 @@ from cernis.parse.html import (
 if TYPE_CHECKING:
     from cernis.platforms import Resolution
 
-NORMALIZATION_VERSION = "4"
-"""The version of the normalization rules in this module.
+NORMALIZATION_VERSION = "5"
+"""The version of the normalization rules in this module, and of how a page is read.
 
 Version 2 (Session 6c): ``head_sha256`` is the hash of the per-field head
 values, which snapshots now keep; the values compared are the same.
@@ -116,7 +116,14 @@ its name (version 2 replaced it only for names containing ``csrf``,
 
 Version 4 (Session 8): an extractor's render timestamps
 (:attr:`~cernis.parse.extractors.Extractor.unhashed_head_fields`) are
-recorded but not hashed, in the head or, by value, in the frame."""
+recorded but not hashed, in the head or, by value, in the frame.
+
+Version 5 (Session 14b): a page that answered ``304`` is read with the cached
+response's headers, so it is decoded with the cached ``Content-Type``'s
+charset, not the ``304``'s (which has none). The rules here are unchanged,
+but what every page check and every snapshot reads from a cached page
+changed, and this version is the one every extractor's recorded version
+carries, so history calls that change ``CHECKER``, not a change in the page."""
 
 _URL_ATTRIBUTES = frozenset(
     {"href", "src", "srcset", "action", "poster", "data-src", "data-srcset"}

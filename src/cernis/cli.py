@@ -25,6 +25,7 @@ from cernis.history.report import format_diff_json, format_diff_markdown
 from cernis.model import Receipt, Run, RunSource
 from cernis.pairs import EXAMPLE_MAP, PairMap, PairMapError, load_pair_map
 from cernis.parse import SitePrefix, SiteType
+from cernis.parse.extractors import longest_prefix
 from cernis.report import report_html, report_json, report_markdown
 from cernis.report.actionable import FAIL_ON, any_assumed, fail_on_met
 from cernis.report.json_report import receipt_as_dict
@@ -1283,6 +1284,46 @@ def run_pair(
     return _run_and_write(options, (), (pair,), loaded.sites)
 
 
+def _nothing_from_dev(
+    username: str, listing: Listing, loaded: PairMap, pair_map: Path | None
+) -> str:
+    """Say why a DEV user's listing gave nothing to audit (Session 14b).
+
+    :param username: The DEV username.
+    :param listing: The listing.
+    :param loaded: The pair map, empty when none was given.
+    :param pair_map: The map file, or ``None``.
+    :return: The message: how many articles were listed, how many were not
+        cross-posted, how many cross-posts name a canonical no ``[[site]]`` in
+        the map covers, where the listing stopped early if it did, and
+        ``--list-only``.
+    """
+    articles = listing.articles
+    solo = sum(1 for article in articles if article.original is None)
+    if pair_map is None:
+        uncovered = "no map was given, so no canonical was matched against a [[site]]"
+    else:
+        count = sum(
+            1
+            for article in articles
+            if article.original is not None
+            and longest_prefix(article.original, loaded.sites) is None
+        )
+        uncovered = f"{count} cross-posted to a canonical no [[site]] in the map covers"
+    stopped = [
+        note.note.removeprefix("the listing stops here: ")
+        for note in listing.source.notes
+        if note.note.startswith("the listing stops here")
+    ]
+    early = f"; the listing stopped early: {'; '.join(stopped)}" if stopped else ""
+    return (
+        f"cernis pairs: nothing to audit: DEV user {username}: {len(articles)} articles "
+        f"listed, {solo} not cross-posted, {uncovered}{early}. "
+        f"`cernis pairs --from-dev-user {username} --list-only` shows the listing, with a "
+        "note for each article not paired."
+    )
+
+
 def run_pairs(
     pair_map: Path | None, options: RunOptions, source: SourceOptions | None = None
 ) -> int:
@@ -1324,6 +1365,9 @@ def run_pairs(
                 for article in listing.articles
                 if article.original is not None
             ]
+            if not pairs:
+                print(_nothing_from_dev(username, listing, loaded, pair_map), file=sys.stderr)
+                return 2
             return _audit_and_write(
                 options, fetches, writer, (), pairs, loaded.sites, [listing.source]
             )

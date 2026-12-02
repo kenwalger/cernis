@@ -248,7 +248,28 @@ def from_dev_user(fetches: RunFetches, username: str, *, limit: int | None = Non
         result = fetches.fetch(url)
         reason = unanswered(result, Actor.UNKNOWN)
         final = result.final
-        if reason is not None or final is None or final.status_code != 200 or not result.body:
+        # A 304 validates the cached copy the request was conditional on: the
+        # fetcher hands back that copy and records the 304 with its hash. Until
+        # Session 14b a 304 ended the listing, so any run after the first, with a
+        # warm cache, listed nothing.
+        cached = final is not None and final.status_code == 304 and result.body is not None
+        if cached:
+            assert final is not None
+            notes.append(
+                SourceNote(
+                    url=url,
+                    note=(
+                        "answered 304: Cernis used its cached copy of this page "
+                        f"(SHA-256 {final.body_sha256})"
+                    ),
+                )
+            )
+        if (
+            reason is not None
+            or final is None
+            or not result.body
+            or (final.status_code != 200 and not cached)
+        ):
             why = (
                 reason.why
                 if reason is not None
