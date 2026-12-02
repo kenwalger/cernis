@@ -63,7 +63,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **One finding per link target, and no tracebacks (session 14b, 2026-12-02).** `epi.links.resolve` 5 deduplicates by `normalize_url` and records every occurrence; a `RunError` from a trailing-slash or percent-encoding duplicate had crashed `audit`, `pair`, and `pairs` (0.1.0 too). `main` catches any unexpected exception: one line, exit 70 (`EXIT_INTERNAL_ERROR`), `--debug` for the traceback. The DEV listing reads the cached copy on a 304 (it had stopped there, so every run after the first listed nothing), and `pairs` says why it has nothing to audit. A 0.1.1 patch carrying the four fixes is prepared on `release/0.1.x` (worktree `..rnis-0.1.x`, uncommitted), stopped before the tag: the publish workflow requires the release commit on `main`, so the Owner chooses how (`docs/sessions/SESSION-14b.md`); On a 304 every check reads the cached response's status and headers, which the cache now keeps (`FetchResult.answer`; older entries are no cache); `epi.canonical.resolves` 4, `epi.llms_txt` 3, `peri.robots.directives` 4, normalization `+n5` (a cached page's charset; history reads the change as `CHECKER`). C-2d's runs start from this build. DESIGN.md is at draft 2.24.
 
-**Next:** the Owner's decision on 0.1.1; C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
+**0.1.1 released (2026-12-02)** from `release/0.1.x` (worktree `..\cernis-0.1.x`), recorded in `main`'s history by a `-s ours` merge so the publish workflow's on-`main` check passes; the procedure is `docs/RELEASING.md`, "Patch releases from a maintenance branch". `.gitattributes` keeps `tests/fixtures` and `tests/golden` at LF, so a default Windows clone passes the tests.
+
+**Next:** C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)
 

@@ -84,12 +84,50 @@ Do both before every release, not only the first. The sovereign-sdk 2.0.0 releas
 
 Run `uv version 0.2.0.dev0` (or the next development version), which updates `pyproject.toml` and `uv.lock` together, and commit both in a separate commit. Editing `pyproject.toml` by hand leaves `uv.lock` stale, and CI then fails on every run.
 
+### Patch releases from a maintenance branch
+
+Use this when a released version needs a fix but `main` already holds unreleased work that should not ship in a patch (0.1.1 was the first, Session 14b). The patch is built on a branch from the release tag, carries only the fixes, and is recorded in `main`'s history before it is tagged.
+
+**Why the extra merge.** The `build` job publishes only a commit that is on `main` (`git merge-base --is-ancestor <tag commit> origin/main`), so that nothing reaches PyPI without being in `main`'s reviewed history. A commit on a maintenance branch is not, so the run would stop there. A merge with the `ours` strategy makes the release commit an ancestor of `main` while keeping every file on `main` exactly as it was: `main` already has the fixes (usually at a newer version), and nothing from the old line is merged into it. The check passes unchanged, so the release machinery itself never moves for a patch. The alternative, widening the check to accept a maintenance branch, is a change to the publish workflow (release integrity), which this project audits at `deep` before it ships. The `pypi` environment's deployment rule is the tag pattern `v*` with no branch rule, so it allows a tag on any branch; only the workflow's check needs the merge.
+
+**Steps** (Windows PowerShell; `X.Y.Z` is the patch version, `X.Y.W` the release it fixes, `X.Y.x` the line):
+
+1. **Branch from the tag in its own worktree**, so `main`'s uncommitted work is not carried onto it:
+   ```powershell
+   git worktree add -b release/X.Y.x ..\cernis-X.Y.x vX.Y.W
+   Set-Location ..\cernis-X.Y.x
+   ```
+2. **Apply only the fixes.** Copy a fixed file whole from `main` only if the file is identical between `vX.Y.W` and `main` before the fix (`git diff --stat vX.Y.W <commit before the fix> -- <file>` prints nothing); otherwise re-apply the change by hand. Do not cherry-pick a commit that also carries unreleased work. Bring the fixes' tests, and adapt any test that depends on what the old line lacks.
+3. **Set the version and the changelog:** `uv version X.Y.Z`, then a `[X.Y.Z] - YYYY-MM-DD` section in `CHANGELOG.md` with the release date (not a placeholder), above the old line's last release.
+4. **Regenerate the goldens** (`CERNIS_UPDATE_GOLDEN=1`) and read the diff: only what the fixes change, and the version where an old line's goldens hold it.
+5. **Run the full check list** from `CLAUDE.md` in both shells on the branch, and the "Before tagging" checks above.
+6. **Commit and push the branch:** `git add -A`, `git commit -m "Release X.Y.Z"`, `git push -u origin release/X.Y.x`.
+7. **Record the release commit in `main`'s history**, from the main checkout, and check it:
+   ```powershell
+   Set-Location ..\cernis
+   git merge -s ours release/X.Y.x -m "Record release X.Y.Z in main's history"
+   git diff HEAD~1 --stat          # prints nothing: main's files are unchanged
+   git push origin main
+   git fetch origin
+   git merge-base --is-ancestor release/X.Y.x origin/main; if ($?) { "on origin/main" } else { "not on origin/main: stop" }
+   ```
+8. **Tag the release commit, not `main`,** and publish, then continue with steps 7 and 8 of "Steps" above:
+   ```powershell
+   git tag -a vX.Y.Z release/X.Y.x -m "Cernis X.Y.Z"
+   git rev-parse "vX.Y.Z^{commit}"
+   git push origin vX.Y.Z
+   gh release create vX.Y.Z --verify-tag --title "Cernis X.Y.Z" --notes-file <the changelog section>
+   ```
+9. **After the release:** add the `[X.Y.Z]` section to `main`'s `CHANGELOG.md` too, so both lines record it. `main`'s version stays its development version. The worktree can be removed (`git worktree remove ..\cernis-X.Y.x`); the branch stays, for the next patch on that line.
+
+A fresh worktree on Windows checks out text files with CRLF unless `.gitattributes` says otherwise; it holds the test fixtures and goldens at LF, so the tests pass in any checkout (Session 14b: before that rule, the first golden regeneration on the 0.1.x branch changed two fixtures' body hashes).
+
 ### If something goes wrong
 
 **Never move, delete and recreate, or reuse a release tag** (Session 12): a tag that has been pushed names one commit for good. If the cause can be fixed without changing the code (a PyPI or GitHub setting), fix it and re-run the failed jobs of the same workflow run (`gh run rerun <run id> -R kenwalger/cernis --failed`). If the fix needs a change to the code, the packaging, or the version, release the next patch version (X.Y.Z+1) from a new commit and a new tag.
 
 - **A check fails in the `checks` job.** Nothing is built or published. Fix the problem on `main` and release the next patch version.
-- **Release commit is not on `main`, or is not the tagged commit.** The build job fails and nothing is published. Push the commit to `main` if it was simply not pushed, then re-run the failed jobs; otherwise release the next patch version from a commit on `main`.
+- **Release commit is not on `main`, or is not the tagged commit.** The build job fails and nothing is published. Push the commit to `main` if it was simply not pushed, or, for a maintenance-branch patch, push the `-s ours` merge ("Patch releases from a maintenance branch", step 7), then re-run the failed jobs; otherwise release the next patch version from a commit on `main`.
 - **Tag and version do not match.** The build job fails and nothing is published. Release the next patch version, with the version and the tag set together (step 1).
 - **The built wheel does not run.** The build job fails and nothing is published. Fix the packaging on `main` and release the next patch version.
 - **Publish rejected by PyPI.** Check that the trusted publisher values in PyPI match the workflow file name and environment name exactly.

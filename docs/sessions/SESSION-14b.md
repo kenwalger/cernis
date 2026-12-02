@@ -232,3 +232,19 @@ The branch `release/0.1.x` was made from `v0.1.0` in a separate worktree, `..\ce
 After the release, whichever way: add the `[0.1.1]` section to `main`'s CHANGELOG, and `docs/RELEASING.md` should gain a paragraph on patch releases from a maintenance branch, saying which of these ways the project uses.
 
 Not done: committing, the merge, tagging, pushing, publishing. The release waits for the Owner's review of the branch and this decision.
+
+## After the release: 0.1.1 is out
+
+The Owner chose option 1 and ran the release. Checked afterwards, read-only: `release/0.1.x` was committed as `e3006c3` ("Release 0.1.1", the CHANGELOG dated 2026-12-02 before the commit), `main`'s work as `9a11a41`, and the `-s ours` merge as `3205ccb` ("Record release 0.1.1 in main's history"), all pushed; `v0.1.1` is on `origin/main`; the GitHub release `v0.1.1` was published at 2026-12-02T20:51:55Z; the `publish.yml` run for it ended in `success` on `e3006c3`; and `uvx --refresh cernis@0.1.1 --version` prints `cernis 0.1.1`.
+
+Then, on `main`:
+
+- **`CHANGELOG.md`** has the `[0.1.1] - 2026-12-02` section, as on the release branch, between `[Unreleased]` and `[0.1.0]`.
+- **`docs/RELEASING.md`** has "Patch releases from a maintenance branch": when to use it; why the `-s ours` merge (the `build` job publishes only a commit on `main`, the merge records the release commit in `main`'s history without changing a file on `main`, and widening the check instead would change the publish workflow, audited at `deep`; the `pypi` environment's rule is the tag pattern `v*` and allows any branch); and the steps in PowerShell, from the worktree to the CHANGELOG on `main`. The "If something goes wrong" entry for a release commit not on `main` points to it.
+- **`.gitattributes`** keeps `tests/fixtures/**` and `tests/golden/**` at LF (`text eol=lf`). Git for Windows sets `core.autocrlf=true` in its system configuration, so a default clone checks text out with CRLF, and the fixtures are compared byte for byte.
+  - **Before** (a fresh clone of `main` at `3205ccb`, default settings, into a temporary folder): both folders checked out `w/crlf`, and 11 tests failed: the HTML and JSON goldens, three snapshot tests that edit fixture bytes or pin their hashes, and six pair-check tests that replace text in fixtures.
+  - **After:** the same clone with the new `.gitattributes` added and the two folders checked out again: all 26 files `w/lf`, and 1,898 tests passed. (The clone was of the committed `main`, which does not have the file yet, so it was copied in; once it is committed, a plain `git clone` gives the same checkout.)
+  - The index already holds all 26 files as LF (`git ls-files --eol`: `i/lf`), so the rule changes no stored content, only checkouts.
+- **`CLAUDE.md`:** "Current stage" and "Next".
+
+`main`: all six checks pass in Git Bash and Windows PowerShell 5.1 (1,898 tests; no code changed).

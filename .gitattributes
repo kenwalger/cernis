@@ -1,0 +1,6 @@
+# Test fixtures and golden reports are compared byte for byte (response body
+# hashes, pinned snapshot hashes, golden files), so they keep LF line endings in
+# every checkout, whatever core.autocrlf says. Git for Windows sets it to true
+# by default, and a clone with CRLF fixtures fails those tests.
+tests/fixtures/** text eol=lf
+tests/golden/** text eol=lf
