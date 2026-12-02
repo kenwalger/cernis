@@ -300,6 +300,7 @@ cernis fetch <url>                                       # fetch only, and print
 | 1 | It ran but was not recorded, or the receipt store failed. The report is still written. |
 | 2 | A usage error, nothing to audit, a URL Cernis will not request at all (not an absolute http or https URL, or one with user information), a source that cannot be listed, the store in use by another command, or a report that cannot be written. |
 | 4 | The `--fail-on` condition was met. The report is still written in full. |
+| 70 | An internal error: a bug in Cernis. Any command says what it was in one line and asks you to report it at https://github.com/kenwalger/cernis/issues, with the command and `cernis --version`. Add `--debug` anywhere on the command line for the full traceback. |
 
 `--fail-on` is `never` by default, so findings alone never change the exit
 code. Set it to fail a CI step:

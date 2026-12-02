@@ -182,7 +182,11 @@ CHECKS: tuple[CheckSpec, ...] = (
         # reaches it today (links are AUTHOR wherever an extractor finds them), but
         # what the check can produce changed (the Session 7 audit, aud_BzbIG6RavZ).
         # Version 4 (Session 11, the Owner's decision): AUTHOR on hosted pages.
-        version="4",
+        # Version 5 (Session 14b): one finding per link target, deduplicated by
+        # the finding key's URL normalization, each occurrence in its evidence.
+        # Links differing only in a trailing slash or percent-encoding had made
+        # two findings with one key, and the run was refused (a RunError).
+        version="5",
     ),
     _epi(
         "epi.llms_txt",

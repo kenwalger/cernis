@@ -97,7 +97,7 @@ def test_every_check_is_implemented() -> None:
         "epi.og.image.shared": "3",
         "epi.robots.access": "2",
         "epi.sitemap.listed": "3",
-        "epi.links.resolve": "4",
+        "epi.links.resolve": "5",  # Session 14b: one finding per link target
         "epi.llms_txt": "2",
     }
     for spec in CHECKS:

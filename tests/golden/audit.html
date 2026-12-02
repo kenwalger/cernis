@@ -38,6 +38,7 @@
 <div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-010">receipt r-010</a>)</li>
+<li><code>article body link 1 of 3</code>: <code>https://www.example.org/paper</code> (<a href="#r-002">receipt r-002</a>)</li>
 </ul>
 </details>
 </div>
@@ -47,6 +48,7 @@
 <div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-011">receipt r-011</a>)</li>
+<li><code>article body link 2 of 3</code>: <code>/example-author/another-post-3c4d</code> (<a href="#r-002">receipt r-002</a>)</li>
 </ul>
 </details>
 </div>
@@ -458,9 +460,10 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-083</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Evidence</dt>
 <dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-010">receipt r-010</a>)</li>
+<li><code>article body link 1 of 3</code>: <code>https://www.example.org/paper</code> (<a href="#r-002">receipt r-002</a>)</li>
 </ul>
 </dd>
 </dl>
@@ -469,9 +472,10 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-084</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Evidence</dt>
 <dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-011">receipt r-011</a>)</li>
+<li><code>article body link 2 of 3</code>: <code>/example-author/another-post-3c4d</code> (<a href="#r-002">receipt r-002</a>)</li>
 </ul>
 </dd>
 </dl>
@@ -480,7 +484,7 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-085</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Evidence</dt>
 <dd><ul class="evidence"><li><code>article body links</code>: <code>1 fragment-only</code> (<a href="#r-002">receipt r-002</a>)</li>
 </ul>
@@ -518,7 +522,7 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-086</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Why</dt>
 <dd>The link names https://www.example.org/paper, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).</dd>
 <dt>Based on</dt>
@@ -531,7 +535,7 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-087</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Why</dt>
 <dd>The link names https://dev.to/example-author/another-post-3c4d, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).</dd>
 <dt>Based on</dt>
@@ -810,7 +814,7 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-106</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Evidence</dt>
 <dd><ul class="evidence"><li><code>article body</code>: searched for <code>an &lt;a href&gt; element</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
 </ul>
@@ -1182,7 +1186,7 @@
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-122</code></dd>
 <dt>Check version</dt>
-<dd><code>epi.links.resolve 4</code></dd>
+<dd><code>epi.links.resolve 5</code></dd>
 <dt>Question</dt>
 <dd>Whether the article body&#x27;s links resolve</dd>
 <dt>Reason</dt>

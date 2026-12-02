@@ -6,6 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`epi.links.resolve` version 5: one finding per link target.** An article
+  that linked to one URL twice, in forms differing only in a trailing slash
+  or the percent-encoding of an unreserved character (`/a/` and `/a`, `~`
+  and `%7E`), made two findings with one key, and `audit`, `pair`, and
+  `pairs` crashed with a `RunError` after every fetch. The check now
+  deduplicates links by the URL the finding key normalizes them to, and the
+  finding's evidence lists every occurrence, each `href` as written, in page
+  order. Cernis 0.1.0 has the same crash. History reads the version change
+  as a `CHECKER` change.
+- **No tracebacks.** An internal error (an exception Cernis did not expect)
+  now ends in one line saying what it was and how to report it, and exit
+  code 70. `--debug`, anywhere on the command line, shows the traceback.
+
 ### Added
 
 - **An HTML report:** `--format html` on `audit`, `pair`, and `pairs`, to

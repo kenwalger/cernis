@@ -10,7 +10,16 @@ address screen, pacing, retries).
   ``href`` values, and URLs the fetcher never fetches (``not fetchable``:
   user information, or a URL that does not parse). They are counted in one
   fact (target ``skipped links``), never dropped silently.
-- **Deduplicated**: by the URL as requested, without its fragment.
+- **One finding per link target** (Session 14b, version 5): links are
+  deduplicated by the URL the finding key normalizes them to
+  (:func:`cernis.urls.normalize_url`), so links that differ only in a
+  fragment, host case, one trailing slash, or the percent-encoding of an
+  unreserved character are one target, fetched once at the first one's URL.
+  The finding's evidence lists every occurrence, each ``href`` as written,
+  in page order (location ``article body link <n> of <total>``). Until
+  version 5, links were deduplicated by the URL as requested, which keeps a
+  trailing slash and percent-encoding as written, so two such links made
+  two findings with one key, and the run refused them.
 - **Limits** (:class:`LinkLimits`, configurable): at most ``per_page`` links
   per page, in document order, and at most ``per_external_host`` links to
   any one host other than the page's own, per run. The host budget is
@@ -53,7 +62,7 @@ from cernis.fetch import FetchError, FetchResult
 from cernis.fetch.client import url_problem
 from cernis.model import Evidence, Finding, ReasonCode, Status
 from cernis.parse.extractors import Article
-from cernis.urls import is_absolute_http_url
+from cernis.urls import is_absolute_http_url, normalize_url
 
 CHECK_ID = "epi.links.resolve"
 
@@ -121,11 +130,15 @@ class BodyLinks:
     :param skipped: How many links were skipped by design, by kind
         (``mailto:``, ``fragment-only``, ...).
     :param total: How many links the body has.
+    :param occurrences: For each URL to check, every link that names it: its
+        position among the body's links (from 1) and its ``href`` as written,
+        in page order.
     """
 
     urls: tuple[str, ...]
     skipped: dict[str, int]
     total: int
+    occurrences: dict[str, tuple[tuple[int, str], ...]] = field(default_factory=dict)
 
 
 def sort_links(article: Article, base: str) -> BodyLinks:
@@ -136,9 +149,10 @@ def sort_links(article: Article, base: str) -> BodyLinks:
     :return: The links to check and the ones skipped.
     """
     urls: list[str] = []
-    seen: set[str] = set()
+    first: dict[str, str] = {}
+    found: dict[str, list[tuple[int, str]]] = {}
     skipped: dict[str, int] = {}
-    for link in article.links:
+    for position, link in enumerate(article.links, start=1):
         href = link.href.strip()
         kind = None
         if not href:
@@ -162,16 +176,44 @@ def sort_links(article: Article, base: str) -> BodyLinks:
                 kind = "not fetchable"
             else:
                 try:
-                    key = str(httpx.URL(resolved))
+                    httpx.URL(resolved)
                 except httpx.InvalidURL:
                     kind = "not a URL"
                 else:
-                    if key not in seen:
-                        seen.add(key)
+                    # The finding key's normalization, so one target is one finding.
+                    key = normalize_url(resolved)
+                    if key not in first:
+                        first[key] = resolved
                         urls.append(resolved)
+                    found.setdefault(first[key], []).append((position, link.href))
                     continue
         skipped[kind] = skipped.get(kind, 0) + 1
-    return BodyLinks(urls=tuple(urls), skipped=skipped, total=len(article.links))
+    return BodyLinks(
+        urls=tuple(urls),
+        skipped=skipped,
+        total=len(article.links),
+        occurrences={url: tuple(items) for url, items in found.items()},
+    )
+
+
+def _occurrences(
+    receipt_id: str, occurrences: tuple[tuple[int, str], ...], total: int
+) -> list[Evidence]:
+    """Record every link that names one target, as written, in page order.
+
+    :param receipt_id: The page's receipt.
+    :param occurrences: Each link's position among the body's links and its href.
+    :param total: How many links the body has.
+    :return: One piece of evidence per occurrence.
+    """
+    return [
+        Evidence(
+            receipt_id=receipt_id,
+            location=f"article body link {position} of {total}",
+            observed=href,
+        )
+        for position, href in occurrences
+    ]
 
 
 def _host(url: str) -> str:
@@ -274,15 +316,25 @@ def not_read(page: FetchedPage, reason: Unreadable, *, new_id: NewId) -> Finding
     )
 
 
-def link_finding(page: FetchedPage, url: str, result: FetchResult, *, new_id: NewId) -> Finding:
-    """Report what one link answered.
+def link_finding(
+    page: FetchedPage,
+    url: str,
+    result: FetchResult,
+    *,
+    new_id: NewId,
+    occurrences: list[Evidence] | None = None,
+) -> Finding:
+    """Report what one link target answered.
 
     :param page: The page the link is on.
-    :param url: The link, resolved, without its fragment.
+    :param url: The link, resolved, without its fragment: the URL requested.
     :param result: Its fetch.
     :param new_id: The run's finding id source.
+    :param occurrences: Every link on the page that names this target, as
+        evidence (:func:`_occurrences`), after the fetch's own evidence.
     :return: The finding.
     """
+    seen = occurrences or []
     reason = unanswered(result, body_actor(page.site))
     if reason is not None:
         return _non_liquet(
@@ -292,7 +344,7 @@ def link_finding(page: FetchedPage, url: str, result: FetchResult, *, new_id: Ne
             question=f"Whether the link {url} resolves",
             why=reason.why,
             code=reason.reason_code,
-            evidence=reason.evidence,
+            evidence=(*reason.evidence, *seen),
         )
     final = result.final
     assert final is not None
@@ -318,7 +370,7 @@ def link_finding(page: FetchedPage, url: str, result: FetchResult, *, new_id: Ne
     if gone:
         summary = summary.removesuffix(".") + ", so it leads to no page."
     return _observed(
-        page, new_id=new_id, target=url, summary=summary, evidence=evidence, defect=gone
+        page, new_id=new_id, target=url, summary=summary, evidence=[*evidence, *seen], defect=gone
     )
 
 
@@ -409,7 +461,8 @@ def links_resolve(
             for hop_host in {_host(hop) for hop in hops if hop} - {host, own_host}:
                 budget.spend(hop_host)
         checked += 1
-        findings.append(link_finding(page, url, result, new_id=new_id))
+        seen = _occurrences(receipt_id, sorted_links.occurrences[url], sorted_links.total)
+        findings.append(link_finding(page, url, result, new_id=new_id, occurrences=seen))
     if not sorted_links.urls and not sorted_links.skipped:
         findings.append(
             _observed(

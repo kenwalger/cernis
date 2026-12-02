@@ -1,0 +1,19 @@
+﻿format = 1
+
+# The WordPress blog: every page under /blog/.
+[[site]]
+prefix = "https://www.kenwalger.com/blog/"
+type = "wordpress"
+
+# Three cross-posts: each original on the blog, its copy on DEV (kenwalger).
+[[pair]]
+original = { url = "https://www.kenwalger.com/blog/developer-relations/sealing-my-own-experiment/" }
+copy = { url = "https://dev.to/kenwalger/sealing-my-own-experiment-1674" }
+
+[[pair]]
+original = { url = "https://www.kenwalger.com/blog/developer-relations/one-script-four-documents/" }
+copy = { url = "https://dev.to/kenwalger/one-script-four-documents-2lb" }
+
+[[pair]]
+original = { url = "https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/" }
+copy = { url = "https://dev.to/kenwalger/do-you-need-an-ai-review-panel-151n" }

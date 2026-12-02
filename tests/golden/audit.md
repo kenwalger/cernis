@@ -2,7 +2,7 @@
 
 Run: 20261030T120000Z-0a1b2c · Cernis <CERNIS_VERSION>
 Started: 2026-10-30T12:00:00+00:00 · Finished: 2026-10-30T12:00:01+00:00
-Checks: peri.canonical.present 2 · peri.canonical.single 3 · peri.canonical.absolute 3 · peri.meta.description 2 · peri.og.core 5 · peri.og.url_matches_canonical 4 · peri.lang 4 · peri.jsonld.parses 4 · peri.title 3 · peri.robots.directives 3 · peri.jsonld.article 2 · peri.dates 3 · peri.author 2 · peri.content.served 3 · epi.canonical.resolves 3 · epi.og.image.resolves 4 · epi.robots.access 2+c1+m2 · epi.sitemap.listed 3 · epi.links.resolve 4 · epi.llms_txt 2
+Checks: peri.canonical.present 2 · peri.canonical.single 3 · peri.canonical.absolute 3 · peri.meta.description 2 · peri.og.core 5 · peri.og.url_matches_canonical 4 · peri.lang 4 · peri.jsonld.parses 4 · peri.title 3 · peri.robots.directives 3 · peri.jsonld.article 2 · peri.dates 3 · peri.author 2 · peri.content.served 3 · epi.canonical.resolves 3 · epi.og.image.resolves 4 · epi.robots.access 2+c1+m2 · epi.sitemap.listed 3 · epi.links.resolve 5 · epi.llms_txt 2
 
 Subjects:
 
@@ -46,12 +46,14 @@ Articles with at least one AUTHOR defect: 2 of 3.
   - DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
     The link https://www.example.org/paper answers 404, so it leads to no page.
     Evidence: `HTTP status`: `404` (receipt r-010)
+    Evidence: `article body link 1 of 3`: `https://www.example.org/paper` (receipt r-002)
 
 - Update or remove the article's link to https://dev.to/example-author/another-post-3c4d. (epi.links.resolve)
   Based on:
   - DEFECT · AUTHOR · epi.links.resolve · https://dev.to/example-author/another-post-3c4d
     The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.
     Evidence: `HTTP status`: `404` (receipt r-011)
+    Evidence: `article body link 2 of 3`: `/example-author/another-post-3c4d` (receipt r-002)
 
 ### https://blog.example.com/two-canonicals/
 
@@ -236,10 +238,12 @@ Links in the article, per link (epi.links.resolve, 2):
 - DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
   The link https://www.example.org/paper answers 404, so it leads to no page.
   Evidence: `HTTP status`: `404` (receipt r-010)
+  Evidence: `article body link 1 of 3`: `https://www.example.org/paper` (receipt r-002)
 
 - DEFECT · AUTHOR · epi.links.resolve · https://dev.to/example-author/another-post-3c4d
   The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.
   Evidence: `HTTP status`: `404` (receipt r-011)
+  Evidence: `article body link 2 of 3`: `/example-author/another-post-3c4d` (receipt r-002)
 
 - AUTHOR · epi.links.resolve · skipped links
   1 of the article body's 3 links is not checked, by design: 1 fragment-only.

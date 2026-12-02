@@ -61,7 +61,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **Re-rendering stored runs, and the report fixes (session 14, 2026-12-02).** Entry schema 2 (`ENTRY_SCHEMA_VERSION` 2; schema 1 still read): run records keep `command` and each source's `receipt_ids` and `notes`. `src/cernis/store/rebuild.py` and `cernis report --run` (JSON byte-identical, or exit 3 naming what an older run lacks; Markdown and HTML say "not recorded" where it applies); `cernis runs --limit`. Report fixes in `src/cernis/report/layout.py` (action items, per-target tables, pair headings, the article sentence) and both renderers; `--expanded`. The example map `docs/examples/cernis-map.toml` (`cernis pairs --help`); examples `report-before.html` (rendered from the store) and `report-after.html`. No check changed. DESIGN.md is at draft 2.23.
 
-**Next:** C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
+**One finding per link target, and no tracebacks (session 14b, 2026-12-02).** `epi.links.resolve` 5 deduplicates by `normalize_url` and records every occurrence; a `RunError` from a trailing-slash or percent-encoding duplicate had crashed `audit`, `pair`, and `pairs` (0.1.0 too). `main` catches any unexpected exception: one line, exit 70 (`EXIT_INTERNAL_ERROR`), `--debug` for the traceback. A 0.1.1 patch is proposed in `docs/sessions/SESSION-14b.md`, awaiting the Owner. C-2d's runs start from this build. DESIGN.md is at draft 2.24.
+
+**Next:** the Owner's decision on 0.1.1; C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)
 

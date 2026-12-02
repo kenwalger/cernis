@@ -82,7 +82,7 @@
     },
     {
       "id": "epi.links.resolve",
-      "version": "4"
+      "version": "5"
     },
     {
       "id": "epi.llms_txt",
@@ -2276,7 +2276,7 @@
       "id": "f-083",
       "key": "aeddee26bc6229e7c3976c2125f678b4965a7ac8b42dd2ed55cf1d1e80c8c1af",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": true,
@@ -2288,6 +2288,12 @@
           "receipt_id": "r-010",
           "location": "HTTP status",
           "observed": "404",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "article body link 1 of 3",
+          "observed": "https://www.example.org/paper",
           "searched_for": null
         }
       ],
@@ -2301,7 +2307,7 @@
       "id": "f-084",
       "key": "52e1b09b3562e50ce11b6295fc317f94c74ffb3b24757abeddfbcf49fbc39e72",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": true,
@@ -2313,6 +2319,12 @@
           "receipt_id": "r-011",
           "location": "HTTP status",
           "observed": "404",
+          "searched_for": null
+        },
+        {
+          "receipt_id": "r-002",
+          "location": "article body link 2 of 3",
+          "observed": "/example-author/another-post-3c4d",
           "searched_for": null
         }
       ],
@@ -2326,7 +2338,7 @@
       "id": "f-085",
       "key": "64b87259b441e03a4ca591a717f1ae887a27bcdd162cb620f04f5c64f2755c86",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -2351,7 +2363,7 @@
       "id": "f-086",
       "key": "eddea4c97c42715285edc8d0bf5941364b03eeedc3260c081aea6d50108f3c2d",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "RECOMMENDATION",
       "actor": "AUTHOR",
       "defect": false,
@@ -2371,7 +2383,7 @@
       "id": "f-087",
       "key": "15a1bf8e523613c44dd198d2434be3d7bdd318708933b732bee09aaf9bac8cb0",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "RECOMMENDATION",
       "actor": "AUTHOR",
       "defect": false,
@@ -2848,7 +2860,7 @@
       "id": "f-106",
       "key": "96c99a3b2b5a0413afb9b2fb5f59d7e068236ba36938683bef0e34560edbbe3e",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "OBSERVED",
       "actor": "AUTHOR",
       "defect": false,
@@ -3248,7 +3260,7 @@
       "id": "f-122",
       "key": "7825bdbbe1ace5710e45dcce2fe7d687d7dc2129fc0bddb834f519c217fcc5b6",
       "check_id": "epi.links.resolve",
-      "check_version": "4",
+      "check_version": "5",
       "status": "NOT_DETERMINABLE",
       "actor": "AUTHOR",
       "defect": false,
