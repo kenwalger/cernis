@@ -56,6 +56,13 @@ The workflow runs three jobs in order, and each must pass before the next starts
 2. `build` checks that the tag is `vX.Y.Z` with no leading zeros and equals `v` plus the version in `pyproject.toml`; checks that the checked-out commit is the commit the tag names and that this commit is on `main`; builds the sdist and wheel; checks that `dist/` holds exactly `cernis-X.Y.Z-py3-none-any.whl` and `cernis-X.Y.Z.tar.gz`; installs the wheel into a fresh environment and checks that `cernis --version` prints `cernis X.Y.Z`; and writes the commit and the SHA-256 of each file to the run summary.
 3. `publish` waits for approval on the `pypi` environment, then uploads.
 
+### Before tagging: check PyPI and the package
+
+Do both before every release, not only the first. The sovereign-sdk 2.0.0 release failed at upload because its project had no trusted publisher on PyPI; nothing in the workflow can detect that before the upload itself.
+
+1. **PyPI's trusted publisher.** On pypi.org, open **Your projects**, then **cernis**, then **Manage**, then **Publishing**, and confirm a GitHub publisher with owner `kenwalger`, repository `cernis`, workflow `publish.yml`, and environment `pypi`. If it is missing or differs, add or fix it with exactly those values (see "PyPI trusted publisher" above). The first Trusted Publishing upload of `cernis` (0.1.0) depends on it, since 0.0.1 was uploaded with a token.
+2. **The package, as PyPI will show it.** Run `uv build --no-sources --out-dir <a folder outside the repository>` and `uvx twine check <that folder>/*`. Every link and image in `README.md` must be absolute (`https://github.com/...` or `https://raw.githubusercontent.com/...`): PyPI renders the README as the project description, and relative links break there. Delete the folder afterward.
+
 ### Steps
 
 1. **Set the version.** Run `uv version X.Y.Z`, then confirm that `uv version --short` and `uv run cernis --version` both show `X.Y.Z`.
@@ -79,10 +86,12 @@ Run `uv version 0.2.0.dev0` (or the next development version), which updates `py
 
 ### If something goes wrong
 
-- **A check fails in the `checks` job.** Nothing is built or published. Delete the GitHub release and the tag, fix the problem on `main`, and start again from step 3.
-- **Release commit is not on `main`, or is not the tagged commit.** The build job fails and nothing is published. Delete the GitHub release and the tag, tag the release commit on `main`, and start again from step 5, including publishing a new GitHub release. Pushing a tag alone does not start the workflow.
-- **Tag and version do not match.** The build job fails and nothing is published. Delete the GitHub release and the tag (`git push origin :refs/tags/vX.Y.Z`), fix the version, and start again from step 1.
-- **The built wheel does not run.** The build job fails and nothing is published. Fix the packaging on `main`, delete the GitHub release and the tag, and start again from step 3.
+**Never move, delete and recreate, or reuse a release tag** (Session 12): a tag that has been pushed names one commit for good. If the cause can be fixed without changing the code (a PyPI or GitHub setting), fix it and re-run the failed jobs of the same workflow run (`gh run rerun <run id> -R kenwalger/cernis --failed`). If the fix needs a change to the code, the packaging, or the version, release the next patch version (X.Y.Z+1) from a new commit and a new tag.
+
+- **A check fails in the `checks` job.** Nothing is built or published. Fix the problem on `main` and release the next patch version.
+- **Release commit is not on `main`, or is not the tagged commit.** The build job fails and nothing is published. Push the commit to `main` if it was simply not pushed, then re-run the failed jobs; otherwise release the next patch version from a commit on `main`.
+- **Tag and version do not match.** The build job fails and nothing is published. Release the next patch version, with the version and the tag set together (step 1).
+- **The built wheel does not run.** The build job fails and nothing is published. Fix the packaging on `main` and release the next patch version.
 - **Publish rejected by PyPI.** Check that the trusted publisher values in PyPI match the workflow file name and environment name exactly.
 - **The publish job failed partway, or the run shows as cancelled.** Check which files PyPI already holds for the version. Re-run the failed jobs from the same workflow run, so the same `dist` artifact is uploaded; do not start a new release for the same version. If a file PyPI holds does not match the SHA-256 in the run summary, treat it as a bad release.
 - **A bad release reached PyPI.** A file name can never be uploaded twice, so a fix needs a new version. Yank the release on PyPI and publish a new patch version. Yanking does not stop installs that pin the exact version. If a file is compromised rather than merely broken, also delete the release on PyPI, report it to PyPI security (`security@pypi.org`), and tell known users.

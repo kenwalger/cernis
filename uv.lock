@@ -85,7 +85,7 @@ wheels = [
 
 [[package]]
 name = "cernis"
-version = "0.1.0.dev0"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpcore" },
@@ -107,8 +107,8 @@ dev = [
 requires-dist = [
     { name = "httpcore", specifier = ">=1.0.9,<2" },
     { name = "httpx", specifier = ">=0.28.1,<0.29" },
-    { name = "idna", specifier = ">=3.10" },
-    { name = "selectolax", specifier = ">=1.0.2" },
+    { name = "idna", specifier = ">=3.10,<4" },
+    { name = "selectolax", specifier = ">=1.0.2,<2" },
     { name = "sovereign-sdk-ledger", specifier = ">=2.0.0,<3.0.0" },
 ]
 

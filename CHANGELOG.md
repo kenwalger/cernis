@@ -6,10 +6,56 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Everything since 0.0.1. Sessions are recorded in `docs/sessions/`; the
-pre-release review list is `docs/RELEASE-AUDIT.md`.
+## [0.1.0] - 2026-12-01
+
+The first working release. Everything since 0.0.1, which only reserved the
+name. Sessions are recorded in `docs/sessions/`; the pre-release review list
+is `docs/RELEASE-AUDIT.md`.
+
+### Highlights
+
+- **Audit a published article.** `cernis audit <url>` fetches the page
+  politely (robots.txt respected, one request per second per host, an honest
+  user agent) and reports what search engines and AI answer engines can read
+  there, as findings that are Observed, Recommendations, or Not determinable,
+  each saying who can act on it (the author, the platform, or unknown) and
+  carrying its evidence and receipt. No scores, no grades, no predictions.
+- **What it checks:** canonical URLs, the meta description, Open Graph, the
+  page language, JSON-LD and Article structured data, published and modified
+  dates, authorship, how much of the article is in the HTML as served, robots
+  directives and robots.txt access for AI crawlers, sitemaps, broken links in
+  the article, social images, and `llms.txt`. Twenty-two checks in all;
+  `cernis checks` lists them.
+- **Cross-posts.** `cernis pair` and `cernis pairs` check that a copy (such as
+  a DEV post) names its original as canonical and that the canonical leads
+  to the same article; `cernis pairs --from-dev-user <name>` finds your
+  cross-posts for you.
+- **History and diffs.** Every run is recorded in a tamper-evident,
+  hash-chained receipt store. `cernis runs`, `history`, and `diff` show what
+  changed between runs and who caused it; `cernis store verify` checks the
+  chain.
+- **Platforms and plugins.** Cernis recognizes the site a page is on (DEV,
+  self-hosted WordPress, GitHub Pages, GitLab Pages, Netlify, Vercel,
+  Cloudflare Pages, Medium, Hashnode, Substack, Ghost, WordPress.com, itch.io,
+  and Blogger), and other platforms can be added as plugins
+  (`docs/PLATFORMS.md`).
+- **The default.** A site Cernis does not recognize is assumed to be yours
+  (`owned`), and the report says so once per site; `--site-type` confirms or
+  corrects it. On unfamiliar sites the article body is found from the
+  page's `<article>`, `<main>`, or h-entry.
+- **Report formats.** Markdown for people and JSON for programs; the JSON
+  report's `format_version` is 1, and its policy is in `docs/REPORTS.md`.
 
 ### Added
+
+- Release packaging (Session 12): version 0.1.0, development status Alpha,
+  Python 3.12 to 3.14 classifiers, the README as the PyPI description with a
+  quickstart and an example report, project URLs for the changelog and the
+  documentation, upper bounds on `idna` (`<4`) and `selectolax` (`<2`), and
+  `docs/REPORTS.md`: before 1.0 a report format may change in a minor
+  release, every change to the JSON report bumps `format_version` and is
+  listed here, and scripts should check it. JSON report format version 1 is
+  the format released in 0.1.0.
 
 - Platform plugins (Session 11, `docs/PLATFORMS.md`): a `Platform` (`id`,
   `version`, `match(url, page)`) says which site type and extractor a page

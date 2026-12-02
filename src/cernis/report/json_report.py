@@ -13,7 +13,7 @@ The report is one JSON object:
   run, in registry order;
 - ``subjects``: the audited URLs;
 - ``pairs``: each declared ``original`` and ``copy`` audited together
-  (added in Session 5a; adding a field does not change the version);
+  (added in Session 5a, before any release);
 - ``sources``: where the URLs came from when a sitemap or a DEV user listed
   them: ``kind``, ``query``, ``receipt_ids``, ``listed``, and ``notes``
   (each ``url`` and ``note``), such as articles not cross-posted (Session 5b);
@@ -35,9 +35,11 @@ The report is one JSON object:
   loading or matching, by ``platform_id``, ``stage``, ``error_type``, and
   ``count``.
 
-Field names are the model's. A change that removes or renames a field, or
-changes a value's meaning, bumps :data:`FORMAT_VERSION`; adding a field does
-not.
+Field names are the model's. Version 1 is the format released in Cernis 0.1.0
+(the fields above were added before any release, so none bumped it). From
+0.1.0 on (Session 12, ``docs/REPORTS.md``), every change to the report bumps
+:data:`FORMAT_VERSION` and is listed in ``CHANGELOG.md``: a field added,
+removed, or renamed, or a value whose meaning changes.
 """
 
 import json

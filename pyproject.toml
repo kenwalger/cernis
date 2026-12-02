@@ -1,15 +1,28 @@
 [project]
 name = "cernis"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "A content discoverability auditor for published articles."
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Ken W. Alger" }]
-keywords = ["seo", "metadata", "audit", "canonical", "robots.txt", "articles"]
+keywords = [
+    "seo",
+    "geo",
+    "metadata",
+    "audit",
+    "canonical",
+    "robots.txt",
+    "structured-data",
+    "cross-posting",
+    "articles",
+]
+# The license is declared by its SPDX expression above (PEP 639's
+# License-Expression); license classifiers are deprecated by PEP 639, and tools
+# may reject them alongside it, so none is listed.
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
@@ -17,15 +30,18 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
     "Topic :: Internet :: WWW/HTTP :: Site Management",
     "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Utilities",
     "Typing :: Typed",
 ]
 dependencies = [
     "httpcore>=1.0.9,<2",
     "httpx>=0.28.1,<0.29",
-    "idna>=3.10",
-    "selectolax>=1.0.2",
+    "idna>=3.10,<4",
+    "selectolax>=1.0.2,<2",
     "sovereign-sdk-ledger>=2.0.0,<3.0.0",
 ]
 
@@ -33,6 +49,8 @@ dependencies = [
 Homepage = "https://github.com/kenwalger/cernis"
 Repository = "https://github.com/kenwalger/cernis"
 Issues = "https://github.com/kenwalger/cernis/issues"
+Changelog = "https://github.com/kenwalger/cernis/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/kenwalger/cernis/blob/main/docs/DESIGN.md"
 
 [project.scripts]
 cernis = "cernis.cli:main"

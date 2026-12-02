@@ -30,9 +30,76 @@ Every finding also says who can act on it (the author, the platform, or unknown)
 and carries a receipt: the URL fetched, when, a hash of what came back, and the
 evidence. No scores, no grades, no predicted outcomes.
 
+## Quickstart
+
+```bash
+uv tool install cernis        # or: pipx install cernis
+cernis audit https://example.com/blog/your-post/
+```
+
+Or run it once without installing: `uvx cernis audit <your post's URL>`. The
+report has three sections: **Observed** (what Cernis verified, with evidence),
+**Recommendations** (a change to consider, each resting on an observation), and
+**Not determinable** (what it could not answer, and why). If Cernis does not
+recognize your site, it assumes the site is yours ("owned, assumed") and says
+so; declare `--site-type` to confirm or correct it. Audit only what you are
+authorized to: your own pages, or a client's with their permission.
+
+## An example report
+
+An excerpt of a real report: Cernis 0.1.0 auditing one of the author's own
+posts on 2026-12-02. The full report has 50 observed findings; most are cut
+here, and one long URL is shortened (`[...]`).
+
+```markdown
+Sites:
+
+- https://www.kenwalger.com: Site type: wordpress (detected: wordpress 1, generator meta: WordPress 7.1.5).
+
+## Summary
+
+AUTHOR defects per article:
+
+- https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/: 0
+
+Articles with at least one AUTHOR defect: 0 of 1.
+
+## Site (1)
+
+- AUTHOR · epi.llms_txt · https://www.kenwalger.com/llms.txt
+  https://www.kenwalger.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.
+  Evidence: `HTTP status`: `404` (receipt r-015)
+
+## Observed (50)
+
+- AUTHOR · peri.meta.description
+  The page has no meta description.
+  Evidence: `the whole document`: searched for a \<meta name="description"\>, found none (receipt r-002)
+
+- AUTHOR · peri.author · agreement
+  The author names agree: 2 sources name Ken W. Alger (the author meta tag, JSON-LD author). Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read.
+
+- AUTHOR · epi.sitemap.listed
+  The sitemap https://www.kenwalger.com/blog/sitemap-1.xml lists the page.
+
+## Recommendations (0)
+
+None.
+
+## Not determinable (non liquet) (4)
+
+- Whether the link https://twitter.com/intent/tweet?url=[...] resolves.
+  Reason: DISALLOWED_BY_ROBOTS. [...] robots.txt disallows https://twitter.com/intent/tweet?url=[...] for Cernis.
+```
+
+A missing meta description is a fact, not a defect: no published standard
+requires one. An absent `llms.txt` is a fact too, since llms.txt is a
+proposal. A page that needs nothing gets no recommendations, and the report
+says so.
+
 ## Status
 
-**Pre-release, under active development.** Working today:
+**0.1.0, alpha.** Working today:
 
 - single-page audits;
 - the cross-post pair check;
@@ -42,12 +109,27 @@ evidence. No scores, no grades, no predicted outcomes.
 - sitemaps, broken links, and `llms.txt`;
 - a tamper-evident store of every run, with history and diffs across runs.
 
-The version on PyPI (0.0.1) only reserves the name, so install from source for
-now. Expect commands and report formats to change before 0.1.0.
+**Stable:** the finding model: the three statuses (Observed,
+Recommendation, Not determinable), the actors (author, platform, unknown),
+and every finding's evidence and receipt. **May change before 1.0:** command
+options, and the report formats. The JSON report carries a `format_version`,
+and every change to it is listed in the changelog; see
+[docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md).
 
-## Install from source
+## Install
 
-Requires Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12 or later. From PyPI:
+
+```bash
+uv tool install cernis     # with uv
+pipx install cernis        # or with pipx
+pip install cernis         # or into an environment you manage
+```
+
+## Install from source (for contributors)
+
+Requires Python 3.12 or later and [uv](https://docs.astral.sh/uv/). Run
+commands through `uv run` (for example `uv run cernis audit <url>`).
 
 ```bash
 git clone https://github.com/kenwalger/cernis.git
@@ -61,7 +143,7 @@ uv run cernis --version
 Audit a page and print a Markdown report:
 
 ```bash
-uv run cernis audit https://dev.to/<user>/<article-slug>
+cernis audit https://dev.to/<user>/<article-slug>
 ```
 
 Cernis works out what kind of site a page is on, in this order:
@@ -81,16 +163,16 @@ Cernis works out what kind of site a page is on, in this order:
 To confirm or correct it, declare the site type:
 
 ```bash
-uv run cernis audit https://example.com/blog/my-post/ --site-type wordpress
+cernis audit https://example.com/blog/my-post/ --site-type wordpress
 ```
 
 The site types are `dev`, `wordpress`, `owned` (a site you fully control),
 and `hosted` (a platform that controls the page template, such as Medium).
 Other platforms can be added as plugins: see
-[docs/PLATFORMS.md](docs/PLATFORMS.md).
+[docs/PLATFORMS.md](https://github.com/kenwalger/cernis/blob/main/docs/PLATFORMS.md).
 
 Or declare site types once, in a map file, and reuse it
-(see [docs/PAIR-MAP.md](docs/PAIR-MAP.md)):
+(see [docs/PAIR-MAP.md](https://github.com/kenwalger/cernis/blob/main/docs/PAIR-MAP.md)):
 
 ```toml
 [[site]]
@@ -99,16 +181,16 @@ type = "wordpress"
 ```
 
 ```bash
-uv run cernis audit https://www.example.com/blog/my-post/ --map cernis-map.toml
+cernis audit https://www.example.com/blog/my-post/ --map cernis-map.toml
 ```
 
 Check a cross-post: audit the original and its copy, then check that the
 copy's canonical URL names the original, and that it leads to the same article:
 
 ```bash
-uv run cernis pair --original https://www.example.com/blog/my-post/ \
+cernis pair --original https://www.example.com/blog/my-post/ \
   --copy https://dev.to/<user>/<article-slug> --map cernis-map.toml
-uv run cernis pairs --map cernis-map.toml    # every [[pair]] in the map
+cernis pairs --map cernis-map.toml    # every [[pair]] in the map
 ```
 
 A pair in the map names one original and either one `copy` or several
@@ -128,9 +210,9 @@ names a page elsewhere is paired with that page. `--list-only` shows what it
 would audit and stops:
 
 ```bash
-uv run cernis pairs --from-dev-user <user> --list-only --limit 10
-uv run cernis pairs --from-dev-user <user> --map cernis-map.toml
-uv run cernis audit --from-sitemap https://www.example.com/sitemap.xml --include-prefix https://www.example.com/blog/
+cernis pairs --from-dev-user <user> --list-only --limit 10
+cernis pairs --from-dev-user <user> --map cernis-map.toml
+cernis audit --from-sitemap https://www.example.com/sitemap.xml --include-prefix https://www.example.com/blog/
 ```
 
 For a site you fully control that is neither DEV nor WordPress, `owned` is
@@ -140,9 +222,9 @@ in the map) confirms it and removes the note from the report.
 Other useful commands:
 
 ```bash
-uv run cernis audit <url> --format json --output report.json   # machine-readable report
-uv run cernis checks                                            # list every check and its version
-uv run cernis fetch <url>                                       # fetch only, and print the receipts
+cernis audit <url> --format json --output report.json   # machine-readable report
+cernis checks                                            # list every check and its version
+cernis fetch <url>                                       # fetch only, and print the receipts
 ```
 
 Every audit is recorded in a tamper-evident receipt store, a hash-chained
@@ -151,11 +233,11 @@ Cernis prints the ledger's tip, and the report's header records it. Page
 bodies are never stored there; they stay in the cache.
 
 ```bash
-uv run cernis runs                      # every stored run: id, times, subjects, counts
-uv run cernis history <url>             # every stored run that audited the URL, its findings by key
-uv run cernis store verify              # check the whole chain against the anchored tip
-uv run cernis diff <url>                # what changed between its two most recent runs, and why
-uv run cernis evaluate c4 --run <id>    # claim C-4's rules over one stored run
+cernis runs                      # every stored run: id, times, subjects, counts
+cernis history <url>             # every stored run that audited the URL, its findings by key
+cernis store verify              # check the whole chain against the anchored tip
+cernis diff <url>                # what changed between its two most recent runs, and why
+cernis evaluate c4 --run <id>    # claim C-4's rules over one stored run
 ```
 
 Every command writes UTF-8. `runs`, `history`, `diff`, and `evaluate` take
@@ -236,15 +318,17 @@ predicting what it will do for you.
 
 ## Documentation
 
-- [docs/DESIGN.md](docs/DESIGN.md): the design, principles, claims, and plan
-- [docs/PAIR-MAP.md](docs/PAIR-MAP.md): the map file format
-- [docs/PLATFORMS.md](docs/PLATFORMS.md): platform plugins, and how to write one
-- [docs/adr/](docs/adr/): architecture decisions
-- [docs/RELEASING.md](docs/RELEASING.md): how releases are made
-- [BRAND.md](BRAND.md): the name and logo
+- [docs/DESIGN.md](https://github.com/kenwalger/cernis/blob/main/docs/DESIGN.md): the design, principles, claims, and plan
+- [docs/PAIR-MAP.md](https://github.com/kenwalger/cernis/blob/main/docs/PAIR-MAP.md): the map file format
+- [docs/PLATFORMS.md](https://github.com/kenwalger/cernis/blob/main/docs/PLATFORMS.md): platform plugins, and how to write one
+- [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md): the report formats and their version policy
+- [CHANGELOG.md](https://github.com/kenwalger/cernis/blob/main/CHANGELOG.md): what changed in each release
+- [docs/adr/](https://github.com/kenwalger/cernis/tree/main/docs/adr/): architecture decisions
+- [docs/RELEASING.md](https://github.com/kenwalger/cernis/blob/main/docs/RELEASING.md): how releases are made
+- [BRAND.md](https://github.com/kenwalger/cernis/blob/main/BRAND.md): the name and logo
 
 Cernis is a sibling project of [Afterword](https://github.com/kenwalger/Afterword).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/kenwalger/cernis/blob/main/LICENSE).
