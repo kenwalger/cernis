@@ -38,7 +38,9 @@ cernis audit https://example.com/blog/your-post/
 ```
 
 Or run it once without installing: `uvx cernis audit <your post's URL>`. The
-report has three sections: **Observed** (what Cernis verified, with evidence),
+report opens with **What you can act on** (your defects and the
+recommendations for them, or "Nothing here for you to act on."), then has
+three sections: **Observed** (what Cernis verified, with evidence),
 **Recommendations** (a change to consider, each resting on an observation), and
 **Not determinable** (what it could not answer, and why). If Cernis does not
 recognize your site, it assumes the site is yours ("owned, assumed") and says
@@ -222,10 +224,64 @@ in the map) confirms it and removes the note from the report.
 Other useful commands:
 
 ```bash
+cernis audit <url> --format html --output report.html   # one self-contained page to read
 cernis audit <url> --format json --output report.json   # machine-readable report
 cernis checks                                            # list every check and its version
 cernis fetch <url>                                       # fetch only, and print the receipts
 ```
+
+### Reports
+
+`audit`, `pair`, and `pairs` write one of three formats:
+
+- `--format md` (the default) and `--format html` are for people. Both start
+  with **What you can act on**: every defect whose actor is you (`AUTHOR`)
+  and every recommendation addressed to you, grouped by page with each pair
+  together, each with the observations it rests on and its evidence. If any
+  site was assumed to be yours, the section says so once at its top. If
+  there is nothing, it says only "Nothing here for you to act on." The full
+  findings follow.
+- The HTML report is one file with no script and nothing fetched from
+  anywhere (its stylesheet and the Cernis mark are inline), light or dark
+  with your system, readable on a phone, and printable. Each finding opens
+  to show its evidence, receipt, and check version, and each recommendation
+  links to the observations it rests on. Everything taken from an audited
+  page is shown as text, never as markup. See
+  [an example](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md).
+- `--format json` is the contract for programs:
+  [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md).
+
+### Exit codes, for automation
+
+`audit`, `pair`, and `pairs` exit with:
+
+| Code | Meaning |
+|---|---|
+| 0 | The audit ran and was recorded, whatever it found. |
+| 1 | It ran but was not recorded, or the receipt store failed. The report is still written. |
+| 2 | A usage error, nothing to audit, a URL Cernis will not request at all (not an absolute http or https URL, or one with user information), a source that cannot be listed, the store in use by another command, or a report that cannot be written. |
+| 4 | The `--fail-on` condition was met. The report is still written in full. |
+
+`--fail-on` is `never` by default, so findings alone never change the exit
+code. Set it to fail a CI step:
+
+- `author-defect`: any observed defect whose actor is `AUTHOR`;
+- `author-actionable`: anything in What you can act on (an `AUTHOR` defect,
+  or a recommendation to you);
+- `any-defect`: any observed defect, whoever's it is.
+
+A not-determinable finding never meets a condition: an open question is not
+a defect. A page that times out or answers with an error is such a finding,
+not an error code. An error code (1 or 2) wins over 4. Pages on a site
+Cernis only assumed to be yours count as yours; when they meet the
+condition, Cernis says so on standard error. Declare the site type
+(`--site-type` or a map) so a CI gate never rests on an assumption.
+
+```bash
+cernis audit <url> --site-type wordpress --fail-on author-defect --format html --output report.html
+```
+
+### The receipt store
 
 Every audit is recorded in a tamper-evident receipt store, a hash-chained
 ledger in `.cernis/store/` (git-ignored; `--store` changes it). After each run
@@ -322,6 +378,7 @@ predicting what it will do for you.
 - [docs/PAIR-MAP.md](https://github.com/kenwalger/cernis/blob/main/docs/PAIR-MAP.md): the map file format
 - [docs/PLATFORMS.md](https://github.com/kenwalger/cernis/blob/main/docs/PLATFORMS.md): platform plugins, and how to write one
 - [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md): the report formats and their version policy
+- [docs/examples/](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md): an example HTML report
 - [CHANGELOG.md](https://github.com/kenwalger/cernis/blob/main/CHANGELOG.md): what changed in each release
 - [docs/adr/](https://github.com/kenwalger/cernis/tree/main/docs/adr/): architecture decisions
 - [docs/RELEASING.md](https://github.com/kenwalger/cernis/blob/main/docs/RELEASING.md): how releases are made

@@ -23,7 +23,8 @@ from cernis.history.report import format_diff_json, format_diff_markdown
 from cernis.model import Receipt, Run, RunSource
 from cernis.pairs import PairMap, PairMapError, load_pair_map
 from cernis.parse import SitePrefix, SiteType
-from cernis.report import report_json, report_markdown
+from cernis.report import report_html, report_json, report_markdown
+from cernis.report.actionable import FAIL_ON, any_assumed, fail_on_met
 from cernis.report.json_report import receipt_as_dict
 from cernis.sample import SampleError, counts_json, sample_dev_crossposts, write_map
 from cernis.sources import Listing, SourceError, from_dev_user, from_sitemap
@@ -64,16 +65,55 @@ STATUS_MESSAGE = (
 )
 
 
+EXIT_FAIL_ON = 4
+"""The exit code of an audit whose ``--fail-on`` condition is met (Session 13).
+It collides with no code any command returns: 0, 1, 2, and ``store verify``'s 3."""
+
+EXIT_CODES = (
+    "Exit codes: 0 the audit ran and was recorded (whatever it found); "
+    "1 it ran but was not recorded, or the store failed; "
+    "2 a usage error, nothing to audit, a URL Cernis will not request at all (not an "
+    "absolute http or https URL, or one with user information), a source that cannot be "
+    "listed, the store in use by another command, or a report that cannot be written; "
+    f"{EXIT_FAIL_ON} the --fail-on condition was met (the report is still written in full). "
+    "A URL that times out or answers with an error is a NOT_DETERMINABLE finding, not an "
+    "error code. An error code wins over --fail-on, and NOT_DETERMINABLE findings never "
+    "meet it."
+)
+"""What ``audit``, ``pair``, and ``pairs`` exit with, for their ``--help``."""
+
+ASSUMED_MET = (
+    "the --fail-on condition was met on sites Cernis only assumed to be yours; "
+    "declare them to confirm"
+)
+"""Said on standard error when a run that meets ``--fail-on`` has an assumed site."""
+
+
 def _add_run_options(parser: argparse.ArgumentParser) -> None:
     """Add the report and fetch options every auditing command shares.
 
     :param parser: The subcommand's parser.
     """
     parser.add_argument(
-        "--format", choices=("md", "json"), default="md", help="report format (default: md)"
+        "--format",
+        choices=("md", "json", "html"),
+        default="md",
+        help="report format: md and html for people, json for programs (default: md)",
     )
     parser.add_argument(
         "--output", type=Path, help="write the report to this file instead of standard output"
+    )
+    parser.add_argument(
+        "--fail-on",
+        choices=FAIL_ON,
+        default="never",
+        help=(
+            "exit with code "
+            f"{EXIT_FAIL_ON} when the run has: an AUTHOR defect (author-defect), anything "
+            "in What you can act on (author-actionable), or any defect (any-defect); "
+            "never by default. The report is written either way. Pages on sites Cernis "
+            "assumed to be yours count as yours; declare the site type to be sure"
+        ),
     )
     parser.add_argument(
         "--cache-dir",
@@ -228,6 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     audit_parser = commands.add_parser(
         "audit",
+        epilog=EXIT_CODES,
         help="audit published articles and report what was observed, recommended, and unknown",
         description=(
             "Fetch each URL politely, run the peritext checks on every page read whole, "
@@ -269,6 +310,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_listing_options(audit_parser)
     pair_parser = commands.add_parser(
         "pair",
+        epilog=EXIT_CODES,
         help="audit an original and its copy, then check the copy names the original",
         description=(
             "Audit both pages (every peritext check), check each page's canonical and "
@@ -293,6 +335,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pairs_parser = commands.add_parser(
         "pairs",
+        epilog=EXIT_CODES,
         help="audit every [[pair]] in a pair map, or a DEV user's cross-posts, in one run",
         description=(
             "Audit every original and copy listed in a pair map (docs/PAIR-MAP.md), or every "
@@ -673,6 +716,7 @@ class RunOptions:
     :param allow_loopback: Whether loopback addresses are allowed.
     :param limits: The limits on fetches around each page.
     :param store: The receipt store directory.
+    :param fail_on: The ``--fail-on`` condition.
     """
 
     command: str
@@ -682,6 +726,7 @@ class RunOptions:
     allow_loopback: bool = False
     limits: AuditLimits = field(default_factory=AuditLimits)
     store: Path = DEFAULT_STORE_DIR
+    fail_on: str = "never"
 
 
 def _load_map(pair_map: Path | None, command: str) -> PairMap | None:
@@ -903,7 +948,8 @@ def _audit_and_write(
     :return: The exit code: 0 when the audit ran (whatever it found) and was
         recorded, 1 when it ran but could not be recorded (or was recorded
         and its anchor could not be written), 2 when there is nothing to
-        audit or the report cannot be written.
+        audit or the report cannot be written, and :data:`EXIT_FAIL_ON` when
+        it would be 0 and the ``--fail-on`` condition is met.
     """
     if not targets and not pairs:
         print(f"cernis {options.command}: nothing to audit", file=sys.stderr)
@@ -919,13 +965,15 @@ def _audit_and_write(
         sources=sources,
     )
     status = _ledger_status(options, writer, run)
-    report = (
-        report_json(run, ledger=status)
-        if options.output_format == "json"
-        else report_markdown(run, ledger=status)
-    )
-    written = _write(options, report)
-    return written or (0 if status.recorded and status.reason is None else 1)
+    render = {"json": report_json, "html": report_html}.get(options.output_format, report_markdown)
+    written = _write(options, render(run, ledger=status))
+    code = written or (0 if status.recorded and status.reason is None else 1)
+    # An error code wins; only a clean run can report the --fail-on condition.
+    if code == 0 and fail_on_met(run, options.fail_on):
+        if any_assumed(run):
+            print(f"cernis {options.command}: {ASSUMED_MET}", file=sys.stderr)
+        return EXIT_FAIL_ON
+    return code
 
 
 def _run_and_write(
@@ -1418,6 +1466,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 sitemap_documents=args.max_sitemap_documents,
             ),
             store=args.store,
+            fail_on=args.fail_on,
         )
         if args.command == "pair":
             return run_pair(
@@ -1430,6 +1479,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             limit=args.limit,
             list_only=args.list_only,
         )
+        if source.list_only and options.output_format == "html":
+            # A usage error, refused before any request: a listing is md or json.
+            print(
+                f"cernis {args.command}: --list-only writes md or json, not html", file=sys.stderr
+            )
+            return 2
         if args.command == "audit":
             return run_audit(args.urls, args.site_type, options, args.map, source)
         return run_pairs(args.map, options, source)

@@ -6,6 +6,37 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **An HTML report:** `--format html` on `audit`, `pair`, and `pairs`, to
+  standard output or `--output`, always UTF-8. One self-contained file: no
+  script, no external request of any kind, a strict Content-Security-Policy
+  and `no-referrer` in `<meta>`, and the Cernis mark inline. Every value from
+  an audited page is escaped as text; only `http` and `https` URLs become
+  links. Each finding is a `<details>` element with a stable anchor, and
+  recommendations link to the observations they rest on. Light and dark
+  themes, phone width, and print. See `docs/REPORTS.md` and
+  `docs/examples/report-example.html`.
+- **What you can act on**, in the Markdown and HTML reports, after Summary
+  and Site: every `AUTHOR` defect and `AUTHOR` recommendation, by page with
+  pairs together, or "Nothing here for you to act on."
+- **`--fail-on`** on `audit`, `pair`, and `pairs`: `never` (the default),
+  `author-defect`, `author-actionable`, or `any-defect`. When the condition
+  is met the report is still written in full and the command exits with the
+  new code **4**. Not-determinable findings never meet it, and an existing
+  error code wins. A met condition on a site Cernis only assumed is yours
+  is named on standard error. Every exit code is listed in `--help` and the
+  README; exit 2 is a URL Cernis will not request at all, while a page that
+  times out is a not-determinable finding.
+
+### Changed
+
+- The Markdown report has the new "What you can act on" section. Its layout
+  has no version (`docs/REPORTS.md`); the JSON report is unchanged and is
+  still `format_version` 1.
+- `--list-only` refuses `--format html` (exit 2): a listing is written as
+  Markdown or JSON.
+
 ## [0.1.0] - 2026-12-01
 
 The first working release. Everything since 0.0.1, which only reserved the

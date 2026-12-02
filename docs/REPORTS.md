@@ -1,6 +1,26 @@
 # Report formats
 
-Cernis writes two report formats: Markdown for people (the default) and JSON for programs (`--format json`). Session 12, 2026-12-02, for release 0.1.0.
+Cernis writes three report formats. **HTML and Markdown are for people; JSON is the contract.** Markdown is the default; `--format html` writes one self-contained page; `--format json` is for programs. Session 12, 2026-12-02, for release 0.1.0; the HTML report and "What you can act on" were added in Session 13, 2026-12-02.
+
+## The reports for people
+
+The Markdown and HTML reports present the same run in the same order: the header (run, Cernis version, times, and the ledger tip or why the run was not recorded), Sites, Summary (plain counts), **What you can act on**, and every finding by page, pairs together, then by status. They hold nothing the JSON report does not.
+
+**What you can act on** is every `OBSERVED` finding with `defect` true and actor `AUTHOR`, and every `RECOMMENDATION` with actor `AUTHOR`; nothing else (`src/cernis/report/actionable.py`). Each item shows its summary, check id, the observations a recommendation rests on (by their summaries), and its evidence. When any site was assumed `owned`, the section says once at its top: "Some pages were assumed to be yours; declare them to confirm." When the set is empty it says only "Nothing here for you to act on." The section is a view of findings the run already holds: it creates, removes, and reclassifies none, and the JSON report has no such field, since a program can select the same findings from `findings`.
+
+**The HTML report** (`src/cernis/report/html.py`) is one file:
+
+- **No script and no external request.** The stylesheet is inline, the Cernis mark is inline SVG, and a Content-Security-Policy `<meta>` (`default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`) and `<meta name="referrer" content="no-referrer">` are set, so a browser would refuse a script or a fetch even if one got in.
+- **Page content is text, never markup.** Everything taken from an audited page (titles, meta values, JSON-LD, URLs, evidence, error messages) is escaped, in text and in attributes alike, by a builder with no way to mark a string safe. Only absolute `http` and `https` URLs become links, with `rel="noopener noreferrer nofollow"`; any other scheme (`javascript:`, `data:`, a scheme-relative `//host`) is shown as text. Page HTML is never embedded. Values longer than 160 characters are cut, with their full length stated; the JSON report has them whole.
+- **Each finding is a `<details>` element** whose closed line shows the status badge, the actor, and the check id, and whose open body shows the evidence (where, and the value seen or what was searched for), the receipt, and the check version; a not-determinable finding adds its question and reason code. Each has a stable anchor (`#f-001`), and recommendations link to the observations they rest on.
+- **Badges carry meaning by line first, color second**: solid for observed, outlined for a recommendation, dashed for not determinable.
+- **Light by default, dark with `prefers-color-scheme`**, in BRAND.md's palettes; every text color passes WCAG 2.2 AA (4.5:1) on every background it is used on, and the brand blue is used for borders, never for text. It reads at phone width and has a print stylesheet (printed in the light palette).
+
+Neither report for people has a version: its layout may change in any release. Script against the JSON.
+
+## Exit codes
+
+`audit`, `pair`, and `pairs` exit 0 when the audit ran and was recorded (whatever it found), 1 when it ran but was not recorded or the store failed, 2 for a usage error, nothing to audit, a URL Cernis will not request at all (not an absolute http or https URL, or one with user information), a source that cannot be listed, the store in use, or a report that cannot be written, and 4 when the `--fail-on` condition was met (`author-defect`, `author-actionable`, or `any-defect`; `never` by default). The report is written in full either way. An error code wins over 4, and a not-determinable finding (a page that timed out, say) never meets a condition. Pages on a site only assumed to be yours count as yours, and a met condition on one is named on standard error. Exit code 4 is new in Session 13 and collides with no code any command returns (`store verify` uses 3 for not determinable).
 
 ## The JSON report
 
@@ -26,6 +46,6 @@ The fields after them, as of version 1: `run` (id, start and finish times, Cerni
 - **Every bump is listed in `CHANGELOG.md`**, with what changed.
 - **If you script against the JSON, check `format` and `format_version` first**, and stop or warn on a version you do not know, rather than reading fields that may have moved.
 
-The Markdown report has no version: it is for reading, and its layout may change in any release. Script against the JSON.
+The Markdown and HTML reports have no version: they are for reading, and their layout may change in any release. Script against the JSON. The JSON report did not change in Session 13 and is still `format_version` 1.
 
 The finding model itself (the three statuses, `OBSERVED`, `RECOMMENDATION`, and `NOT_DETERMINABLE`, the actors, `AUTHOR`, `PLATFORM`, and `UNKNOWN`, and a finding's evidence and receipt) is the stable part, and changes to it are recorded as ADR amendments.

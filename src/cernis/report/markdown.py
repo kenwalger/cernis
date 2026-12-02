@@ -1,8 +1,11 @@
 """The Markdown report, for people (DESIGN.md section 7).
 
 The header names the run, the Cernis version, and the version of each check
-used, then each subject and how it was read. Three sections follow, each
-with a plain count and nothing else (principle 2): **Observed**,
+used, then each subject and how it was read. After **Summary** and **Site**
+comes **What you can act on** (Session 13, :mod:`cernis.report.actionable`):
+the author's defects and recommendations, by page, with what each rests on and
+its evidence; a plain sentence when there are none. Three sections follow,
+each with a plain count and nothing else (principle 2): **Observed**,
 **Recommendations**, and **Not determinable (non liquet)**. With more than
 one subject, each section is split by subject.
 
@@ -26,7 +29,9 @@ from typing import TYPE_CHECKING
 
 from cernis.checks.registry import SITE_LEVEL
 from cernis.model import ASSUMED_NOTE, Evidence, Finding, Run, SiteRecord, Snapshot, Status
+from cernis.report.actionable import ASSUMED_PAGES, NOTHING, actionable, any_assumed
 from cernis.report.json_report import author_defects, checks_in, section_counts
+from cernis.report.layout import PAIR_CHECK, page_groups, report_title
 
 if TYPE_CHECKING:
     # The store imports the report's serializers; the status is only read here.
@@ -226,25 +231,6 @@ def _subject_lines(run: Run) -> list[str]:
     return lines
 
 
-def _page_title(run: Run, subject: str) -> str | None:
-    """Return a subject page's title, if it was read.
-
-    :param run: The run.
-    :param subject: The subject URL.
-    :return: The title, whitespace collapsed, or ``None``.
-    """
-    for finding in run.findings:
-        if (
-            finding.check_id == "peri.title"
-            and finding.status is Status.OBSERVED
-            and finding.subject_url == subject
-        ):
-            observed = finding.evidence[0].observed
-            if observed and observed.strip():
-                return " ".join(observed.split())
-    return None
-
-
 def _title(run: Run) -> str:
     """Choose the report's heading.
 
@@ -252,42 +238,40 @@ def _title(run: Run) -> str:
     :return: ``Cernis audit: <title>`` for one page, or one pair (the
         original's title), with a title; else ``Cernis audit``.
     """
-    if len(run.subjects) == 1:
-        found = _page_title(run, run.subjects[0])
-    elif len(run.pairs) == 1 and len(run.subjects) == 2:
-        found = _page_title(run, run.pairs[0].original) or _page_title(run, run.pairs[0].copy)
-    else:
-        found = None
+    found = report_title(run)
     return f"Cernis audit: {escape(found)}" if found else "Cernis audit"
 
 
-_PAIR_CHECK = "epi.pair.canonical"
+_PAIR_CHECK = PAIR_CHECK
 
 
 def _groups(run: Run) -> list[tuple[str | None, list[tuple[str | None, str, bool]]]]:
-    """Arrange the subjects for the report: each pair as one subject, then the rest.
+    """Arrange the subjects for the report (:func:`cernis.report.layout.page_groups`).
 
     :param run: The run.
     :return: ``(heading, parts)`` per group, each part ``(heading, subject,
-        pair findings)``: the subject whose findings it shows, and whether it
-        shows that subject's pair-check findings rather than its page
-        findings. A page in several pairs is shown with the first.
+        pair findings)``, with the headings escaped for Markdown.
     """
-    groups: list[tuple[str | None, list[tuple[str | None, str, bool]]]] = []
-    shown: set[str] = set()
-    for pair in run.pairs:
-        parts: list[tuple[str | None, str, bool]] = []
-        for role, url in (("Original", pair.original), ("Copy", pair.copy)):
-            if url not in shown:
-                parts.append((f"{role}: {escape(url)}", url, False))
-                shown.add(url)
-        parts.append(("The pair", pair.copy, True))
-        heading = f"Pair: {escape(pair.copy)} (copy of {escape(pair.original)})"
-        groups.append((heading, parts))
-    for subject in run.subjects:
-        if subject not in shown:
-            groups.append((escape(subject), [(None, subject, False)]))
-    return groups
+    arranged: list[tuple[str | None, list[tuple[str | None, str, bool]]]] = []
+    for group in page_groups(run):
+        parts: list[tuple[str | None, str, bool]] = [
+            (
+                None
+                if part.role is None
+                else part.role
+                if part.pair_check
+                else f"{part.role}: {escape(part.subject)}",
+                part.subject,
+                part.pair_check,
+            )
+            for part in group.parts
+        ]
+        if group.pair is not None:
+            heading = f"Pair: {escape(group.pair.copy)} (copy of {escape(group.pair.original)})"
+        else:
+            heading = escape(group.subject or "")
+        arranged.append((heading, parts))
+    return arranged
 
 
 def ledger_line(ledger: "LedgerStatus") -> str:
@@ -369,6 +353,7 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
             lines += ["", *_observed(finding)]
     else:
         lines += ["", "None."]
+    lines += _actionable_section(run, by_id)
     sections = (
         ("Observed", Status.OBSERVED, counts["observed"] - counts["site"]),
         ("Recommendations", Status.RECOMMENDATION, counts["recommendations"]),
@@ -406,6 +391,67 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
             for body in rendered_parts:
                 lines += body
     return "\n".join(lines) + "\n"
+
+
+def _act_item(finding: Finding, by_id: dict[str, Finding]) -> list[str]:
+    """Render one finding of "What you can act on".
+
+    :param finding: An ``AUTHOR`` defect or recommendation.
+    :param by_id: Every finding in the run, by id.
+    :return: Its lines: the summary, the check, what a recommendation rests on,
+        and the evidence.
+    """
+    if finding.status is Status.OBSERVED:
+        return _observed(finding)
+    based = "; ".join(
+        f"{by_id[ref].check_id} ({escape(by_id[ref].summary)})" for ref in finding.based_on
+    )
+    return [
+        f"- {finding.check_id}",
+        f"  {escape(finding.summary)}",
+        f"  Based on: {based}",
+        *map(_evidence_line, finding.evidence),
+    ]
+
+
+def _actionable_section(run: Run, by_id: dict[str, Finding]) -> list[str]:
+    """Render "What you can act on": the author's defects and recommendations, by page.
+
+    :param run: The run.
+    :param by_id: Every finding in the run, by id.
+    :return: The section's lines.
+    """
+    chosen = actionable(run)
+    lines = ["", f"## What you can act on ({len(chosen)})"]
+    if not chosen:
+        return [*lines, "", NOTHING]
+    if any_assumed(run):
+        lines += ["", ASSUMED_PAGES]
+    ids = {finding.id for finding in chosen}
+    groups = _groups(run)
+    several = len(groups) > 1 or bool(run.pairs)
+    for group_heading, parts in groups:
+        body: list[str] = []
+        for part_heading, subject, pair_part in parts:
+            mine = [
+                f
+                for f in run.findings
+                if f.id in ids
+                and f.subject_url == subject
+                and (f.check_id == _PAIR_CHECK) is pair_part
+            ]
+            if not mine:
+                continue
+            if part_heading is not None:
+                body += ["", f"#### {part_heading}"]
+            for finding in mine:
+                body += ["", *_act_item(finding, by_id)]
+        if not body:
+            continue
+        if several and group_heading is not None:
+            lines += ["", f"### {group_heading}"]
+        lines += body
+    return lines
 
 
 def _render(chosen: list[Finding], status: Status, by_id: dict[str, Finding]) -> list[str]:

@@ -125,7 +125,9 @@ Switch to the mark-plus-wordmark files once they exist. Inside the repository (t
 
 ## The same idea in the reports
 
-The logo's three treatments are not only decoration. Reports may use the same visual language for finding statuses: a solid black or Paper badge for observed, a solid blue badge for recommendations, and an outlined badge with the Mist or Slate fill for not determinable. If they do, the colors and order follow this document.
+The logo's three treatments are not only decoration. The reports use the same visual language for finding statuses, by the line rule in DESIGN.md section 11: a **solid** badge for observed (filled with Ink, or Paper in dark), an **outlined** badge for recommendations (a blue line around an empty interior), and a **dashed** badge for not determinable (a dashed blue line, with the Mist or Slate fill). The line carries the meaning before the color, so the three stay distinct in grayscale, in print, and for viewers who do not distinguish the colors. The colors follow this document. The HTML report (`src/cernis/report/html.py`, Session 13) draws them this way.
+
+(Corrected 2026-12-02, Session 13. This paragraph had sketched a solid blue badge for recommendations and an outlined one for not determinable, which contradicted DESIGN.md section 11. The badges in the reports are not the mark: the mark's bands, described above, are unchanged.)
 
 ## Change control
 

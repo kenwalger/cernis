@@ -35,6 +35,53 @@ Articles with at least one AUTHOR defect: 2 of 3.
   https://blog.example.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.
   Evidence: `HTTP status`: `404` (receipt r-016)
 
+## What you can act on (10)
+
+### https://dev.to/example-author/a-synthetic-post-1a2b
+
+- DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
+  The link https://www.example.org/paper answers 404, so it leads to no page.
+  Evidence: `HTTP status`: `404` (receipt r-010)
+
+- DEFECT · AUTHOR · epi.links.resolve · https://dev.to/example-author/another-post-3c4d
+  The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.
+  Evidence: `HTTP status`: `404` (receipt r-011)
+
+- epi.links.resolve
+  Update or remove the article's link to https://www.example.org/paper.
+  Based on: epi.links.resolve (The link https://www.example.org/paper answers 404, so it leads to no page.)
+
+- epi.links.resolve
+  Update or remove the article's link to https://dev.to/example-author/another-post-3c4d.
+  Based on: epi.links.resolve (The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.)
+
+### https://blog.example.com/two-canonicals/
+
+- DEFECT · AUTHOR · peri.canonical.single
+  The page declares 2 canonical links that name different URLs.
+  Evidence: `head > link[rel="canonical"] href`: `https://blog.example.com/two-canonicals/` (receipt r-004)
+  Evidence: `head > link[rel="canonical"] href`: `https://dev.to/example-author/two-canonicals-5e6f` (receipt r-004)
+
+- peri.canonical.single
+  Remove the extra canonical links so that the page declares one canonical URL, the page's preferred URL.
+  Based on: peri.canonical.single (The page declares 2 canonical links that name different URLs.)
+
+- peri.jsonld.article
+  Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.
+  Based on: peri.jsonld.article (The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.)
+
+- peri.author
+  Add the article's author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.
+  Based on: peri.author (The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.)
+
+- DEFECT · AUTHOR · epi.canonical.resolves · https://dev.to/example-author/two-canonicals-5e6f
+  The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.
+  Evidence: `HTTP status`: `404` (receipt r-012)
+
+- epi.canonical.resolves
+  Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.
+  Based on: epi.canonical.resolves (The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.)
+
 ## Observed (94)
 
 ### https://dev.to/example-author/a-synthetic-post-1a2b

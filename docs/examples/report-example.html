@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><title>Cernis audit: Do You Need an AI Review Panel? – Blog of Ken W. Alger</title>
+<style>:root{--bg:#FFFFFF;--surface:#F6F8FA;--text:#111111;--muted:#4B5563;--blue:#477AA3;--nd:#C9D3DC;color-scheme:light dark}@media (prefers-color-scheme: dark){:root{--bg:#0D1117;--surface:#161B22;--text:#F2F2F2;--muted:#B6C2CF;--blue:#689BC3;--nd:#34495A;}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}.page{max-width:60rem;margin:0 auto;padding:1rem}header{display:flex;gap:1rem;align-items:flex-start;border-bottom:2px solid var(--blue);padding-bottom:1rem}header svg{flex:none;width:2.5rem;height:auto}header>div{min-width:0}h1{font-size:1.5rem;margin:0 0 .5rem}h2{font-size:1.25rem;margin:2rem 0 .75rem}h3{font-size:1.1rem;margin:1.5rem 0 .5rem}h4,h5{font-size:1rem;margin:1rem 0 .5rem}a{color:var(--text);text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.meta,.muted{color:var(--muted)}.meta{margin:0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;word-break:break-word}.url,.cut{overflow-wrap:anywhere}ul{padding-left:1.25rem}dl.counts{display:grid;grid-template-columns:max-content max-content;gap:.25rem 1rem}dl.counts dd{margin:0}dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:.5rem 0}dl.detail dt{color:var(--muted)}dl.detail dd{margin:0;min-width:0}details.finding,.act-item{background:var(--surface);border:1px solid var(--nd);border-radius:4px;margin:.5rem 0;padding:.5rem .75rem}details.finding>summary,details.actionable>summary{cursor:pointer}details.actionable>summary>h2{display:inline}.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:0 .4rem;border-radius:3px;margin-right:.25rem}.badge-observed{border:2px solid var(--text);background:var(--text);color:var(--bg)}.badge-recommendation{border:2px solid var(--blue);background:transparent;color:var(--text)}.badge-not-determinable{border:2px dashed var(--blue);background:var(--nd);color:var(--text)}.defect{font-weight:700;text-transform:uppercase;font-size:.8rem;border-bottom:2px solid var(--text)}.actor{font-size:.8rem;font-weight:600;margin-right:.25rem}.assumed{font-weight:700;border-bottom:2px dashed var(--blue)}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:left;border-bottom:1px solid var(--nd);padding:.25rem .5rem;vertical-align:top;overflow-wrap:anywhere}.receipts{overflow-x:auto}footer{margin-top:2rem;border-top:2px solid var(--blue);padding-top:1rem}.mark-nd{fill:var(--nd);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}.mark-obs{fill:var(--text);stroke:var(--text);stroke-width:5;stroke-miterlimit:10}.mark-rec{fill:var(--blue);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}@media (max-width:40rem){.page{padding:.75rem}dl.detail{grid-template-columns:1fr}header{flex-direction:column}}@media print{:root{--bg:#FFFFFF;--surface:#FFFFFF;--text:#000000;--muted:#333333;--blue:#477AA3;--nd:#C9D3DC}body{font-size:11pt}.page{max-width:none}details.finding,.act-item{break-inside:avoid}a{text-decoration:underline}}</style></head>
+<body><div class="page"><header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152.21 189.83" role="img" aria-label="Cernis"><path class="mark-nd" d="M43.71,109.25v-28.67c0-7.75,1.04-14.5,3.11-20.23H6.76c-2.84,10.59-4.26,22.54-4.26,35.85,0,14.86,1.76,27.92,5.3,39.15h41.8c-3.93-6.86-5.89-15.56-5.89-26.1Z"></path><path class="mark-obs" d="M148.93,144.58c-6.66,13.48-15.45,23.98-26.37,31.49s-24.57,11.26-40.96,11.26-30-3.41-41.85-10.24c-11.87-6.82-21.04-16.98-27.52-30.46-1.7-3.53-3.18-7.29-4.43-11.28h41.8c1.28,2.25,2.78,4.3,4.48,6.16,6.91,7.51,16.09,11.26,27.52,11.26,9.56,0,17.19-2.6,22.91-7.81,5.72-5.2,9.94-11.47,12.68-18.81l31.74,18.43Z"></path><path class="mark-rec" d="M122.43,12.74c-10.84-6.82-24.44-10.24-40.83-10.24s-30,3.63-41.85,10.88c-11.87,7.26-21.04,17.84-27.52,31.74-2.2,4.72-4.03,9.79-5.47,15.23h40.06c1.71-4.74,4.14-8.79,7.26-12.15,6.91-7.43,16.09-11.14,27.52-11.14,9.56,0,16.94,2.26,22.15,6.78,5.2,4.53,8.91,10.54,11.13,18.05l33.54-17.41c-6.49-14.33-15.15-24.91-25.99-31.74Z"></path></svg><div><h1>Cernis audit: Do You Need an AI Review Panel? – Blog of Ken W. Alger</h1>
+<p class="meta">Run <code>20261202T155228Z-5e7363</code> · Cernis 0.2.0.dev0</p>
+<p class="meta">Started 2026-12-02T15:52:28.167920+00:00 · Finished 2026-12-02T15:52:42.586856+00:00</p>
+<p class="meta">Ledger: recorded, tip 72 5c4959ad291962babb7268f58c278e996d3ceb6e7ff0faafac8ab6c2b49e3485</p>
+</div>
+</header>
+<main><section id="sites" aria-labelledby="sites-h"><h2 id="sites-h">Sites</h2>
+<ul><li><a href="https://www.kenwalger.com" rel="noopener noreferrer nofollow">https://www.kenwalger.com</a>: Site type: wordpress (declared)</li>
+</ul>
+</section>
+<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">Summary</h2>
+<dl class="counts"><dt>Observed</dt>
+<dd>51</dd>
+<dt>of which site-level</dt>
+<dd>1</dd>
+<dt>Recommendations</dt>
+<dd>0</dd>
+<dt>Not determinable</dt>
+<dd>4</dd>
+</dl>
+<h3>AUTHOR defects per article</h3>
+<ul><li><a href="https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</a>: 0</li>
+</ul>
+<p>Articles with at least one AUTHOR defect: 0 of 1.</p>
+</section>
+<section id="actionable" aria-labelledby="actionable-h"><h2 id="actionable-h">What you can act on (0)</h2>
+<p>Nothing here for you to act on.</p>
+</section>
+<section id="findings" aria-labelledby="findings-h"><h2 id="findings-h">All findings (55)</h2>
+<h3>Site</h3>
+<details id="f-055" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.llms_txt</code> <code>https://www.kenwalger.com/llms.txt</code> <span class="summary-text">https://www.kenwalger.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-055</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.llms_txt 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-015">receipt r-015</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h3><a href="https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</a></h3>
+<h4>Observed (50)</h4>
+<details id="f-001" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.present</code> <span class="summary-text">The page declares a canonical link.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-001</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.present 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-002" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.single</code> <span class="summary-text">The page declares one canonical URL: https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-002</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.single 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-003" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.absolute</code> <span class="summary-text">The canonical URL is absolute.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-003</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.absolute 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-004" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.meta.description</code> <span class="summary-text">The page has no meta description.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-004</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.meta.description 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta name=&quot;description&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-005" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:title</code> <span class="summary-text">og:title is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-005</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:title&quot;] content</code>: <code>Do You Need an AI Review Panel?</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-006" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:type</code> <span class="summary-text">og:type is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-006</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:type&quot;] content</code>: <code>article</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-007" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:description</code> <span class="summary-text">og:description is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-007</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:description&quot;] content</code>: <code>What independent AI code review catches, what it misses, and why verification still matters Disclosure: some of the experience in this post comes from evaluatin</code><span class="cut">... (198 characters)</span> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-008" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:image</code> <span class="summary-text">og:image is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-008</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:image&quot;] content</code>: <code>https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-009" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:url</code> <span class="summary-text">og:url is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-009</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:url&quot;] content</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-010" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.url_matches_canonical</code> <span class="summary-text">og:url and the canonical URL are identical.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-010</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.url_matches_canonical 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:url&quot;] content</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-011" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.lang</code> <span class="summary-text">The page declares its language as &#x27;en&#x27;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-011</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.lang 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>html lang</code>: <code>en</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-012" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.parses</code> <code>block 1</code> <span class="summary-text">JSON-LD block 1 parses; its @type is BlogPosting.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-012</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.parses 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1</code>: <code>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;BlogPosting&quot;,&quot;headline&quot;:&quot;Do You Need an AI Review Panel?&quot;,&quot;datePublished&quot;:&quot;2026-11-17T13:08:00+00:00&quot;,&quot;dateModified&quot;:&quot;</code><span class="cut">... (589 characters)</span> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-013" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.title</code> <span class="summary-text">The page&#x27;s title is 54 characters long.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-013</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.title 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; title</code>: <code>Do You Need an AI Review Panel? – Blog of Ken W. Alger</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-014" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.robots.directives</code> <span class="summary-text">The page declares robots directives: robots meta tag &#x27;max-image-preview:large&#x27;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-014</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.robots.directives 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[name=&quot;robots&quot;] content</code>: <code>max-image-preview:large</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-015" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>headline</code> <span class="summary-text">headline is present in the BlogPosting item in JSON-LD block 1: &quot;Do You Need an AI Review Panel?&quot;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-015</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 headline</code>: <code>Do You Need an AI Review Panel?</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-016" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>author</code> <span class="summary-text">author is present in the BlogPosting item in JSON-LD block 1, naming Ken W. Alger.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-016</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Ken W. Alger&quot;,&quot;url&quot;:&quot;https://www.kenwalger.com/blog/author/admin/&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-017" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>datePublished</code> <span class="summary-text">datePublished is present in the BlogPosting item in JSON-LD block 1: 2026-11-17T13:08:00+00:00.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-017</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-11-17T13:08:00+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-018" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>dateModified</code> <span class="summary-text">dateModified is present in the BlogPosting item in JSON-LD block 1: 2026-11-11T20:38:51+00:00.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-018</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 dateModified</code>: <code>2026-11-11T20:38:51+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-019" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>image</code> <span class="summary-text">image is present in the BlogPosting item in JSON-LD block 1: https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-019</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 image</code>: <code>https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-020" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>publisher</code> <span class="summary-text">publisher is present in the BlogPosting item in JSON-LD block 1, naming Blog of Ken W. Alger.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-020</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 publisher</code>: <code>{&quot;@type&quot;:&quot;Organization&quot;,&quot;name&quot;:&quot;Blog of Ken W. Alger&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-021" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>json-ld datePublished</code> <span class="summary-text">JSON-LD datePublished is 2026-11-17T13:08:00+00:00 (2026-11-17 in UTC).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-021</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-11-17T13:08:00+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-022" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>json-ld dateModified</code> <span class="summary-text">JSON-LD dateModified is 2026-11-11T20:38:51+00:00 (2026-11-11 in UTC).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-022</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 dateModified</code>: <code>2026-11-11T20:38:51+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-023" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>article:published_time</code> <span class="summary-text">article:published_time is 2026-11-17T13:08:00+00:00 (2026-11-17 in UTC).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-023</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;article:published_time&quot;] content</code>: <code>2026-11-17T13:08:00+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-024" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>article:modified_time</code> <span class="summary-text">article:modified_time is 2026-11-11T20:38:51+00:00 (2026-11-11 in UTC).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-024</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;article:modified_time&quot;] content</code>: <code>2026-11-11T20:38:51+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-025" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>agreement</code> <span class="summary-text">The published dates agree: 2 values give 2026-11-17 (JSON-LD datePublished, article:published_time). The modified dates agree: 2 values give 2026-11-11 (JSON-LD dateModified, article:modified_time). Dates are compared as days in UTC; a value with no time zone is taken as written.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-025</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-11-17T13:08:00+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>script[type=&quot;application/ld+json&quot;] #1 dateModified</code>: <code>2026-11-11T20:38:51+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>head &gt; meta[property=&quot;article:published_time&quot;] content</code>: <code>2026-11-17T13:08:00+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>head &gt; meta[property=&quot;article:modified_time&quot;] content</code>: <code>2026-11-11T20:38:51+00:00</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>article body</code>: searched for <code>a &lt;time&gt; element with a datetime</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-026" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.author</code> <code>meta author</code> <span class="summary-text">The author meta tag names Ken W. Alger.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-026</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[name=&quot;author&quot;] content</code>: <code>Ken W. Alger</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-027" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.author</code> <code>json-ld author</code> <span class="summary-text">JSON-LD author names Ken W. Alger.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-027</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Ken W. Alger&quot;,&quot;url&quot;:&quot;https://www.kenwalger.com/blog/author/admin/&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-028" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.author</code> <code>agreement</code> <span class="summary-text">The author names agree: 2 sources name Ken W. Alger (the author meta tag, JSON-LD author). Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-028</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[name=&quot;author&quot;] content</code>: <code>Ken W. Alger</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Ken W. Alger&quot;,&quot;url&quot;:&quot;https://www.kenwalger.com/blog/author/admin/&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>&lt;meta property=&quot;article:author&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>an &lt;a&gt; or &lt;link&gt; with rel=&quot;author&quot;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-029" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.content.served</code> <span class="summary-text">The article body found by the wordpress.entry extractor has 2489 words in the HTML as served, before any script runs.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-029</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.content.served 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body (wordpress.entry)</code>: <code>2489 words</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-030" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.canonical.resolves</code> <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> <span class="summary-text">The canonical URL https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/ answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-030</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.canonical.resolves 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-031" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.og.image.resolves</code> <code>https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png</code> <span class="summary-text">og:image https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png answers 200 with an image (image/png).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-031</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.og.image.resolves 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-003">receipt r-003</a>)</li>
+<li><code>Content-Type</code>: <code>image/png</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-032" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt allows general crawlers (*) to fetch this page: a group names *; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-032</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-033" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt allows GPTBot (OpenAI) to fetch this page: no group names GPTBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-033</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-034" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt allows ChatGPT-User (OpenAI) to fetch this page: no group names ChatGPT-User, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-034</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-035" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt allows OAI-SearchBot (OpenAI) to fetch this page: no group names OAI-SearchBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-035</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-036" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt allows ClaudeBot (Anthropic) to fetch this page: no group names ClaudeBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-036</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-037" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt allows Claude-User (Anthropic) to fetch this page: no group names Claude-User, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-037</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-038" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt allows Claude-SearchBot (Anthropic) to fetch this page: no group names Claude-SearchBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-038</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-039" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt allows Google-Extended (Google) to fetch this page: no group names Google-Extended, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-039</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-040" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt allows PerplexityBot (Perplexity) to fetch this page: no group names PerplexityBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-040</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-041" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt allows Perplexity-User (Perplexity) to fetch this page: no group names Perplexity-User, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-041</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-042" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt allows CCBot (Common Crawl) to fetch this page: no group names CCBot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-042</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-043" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt allows Applebot-Extended (Apple) to fetch this page: no group names Applebot-Extended, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-043</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-044" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt allows Amazonbot (Amazon) to fetch this page: no group names Amazonbot, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-044</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-045" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt allows Meta-ExternalAgent (Meta) to fetch this page: no group names Meta-ExternalAgent, so the * group applies; no rule matches.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-045</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/robots.txt, group for *</code>: searched for <code>a rule matching https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code>, found none (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-046" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.sitemap.listed</code> <span class="summary-text">The sitemap https://www.kenwalger.com/blog/sitemap-1.xml lists the page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-046</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.sitemap.listed 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://www.kenwalger.com/blog/sitemap-1.xml &lt;loc&gt;</code>: <code>https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-047" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.kenwalger.com/blog/ai-engineering/four-ways-a-test-can-lie/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel</code> <span class="summary-text">The link https://www.kenwalger.com/blog/ai-engineering/four-ways-a-test-can-lie/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-047</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-007">receipt r-007</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-048" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.kenwalger.com/blog/ai/nothing-reported-it/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel</code> <span class="summary-text">The link https://www.kenwalger.com/blog/ai/nothing-reported-it/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-048</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-008">receipt r-008</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-049" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows</code> <span class="summary-text">The link https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-049</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-010">receipt r-010</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-054" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>skipped links</code> <span class="summary-text">1 of the article body&#x27;s 8 links is not checked, by design: 1 mailto:.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-054</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body links</code>: <code>1 mailto:</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h4>Not determinable (non liquet) (4)</h4>
+<details id="f-050" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;t=Do%20You%20Need%20an%20AI%20Review%20Panel%3F&amp;s=100&amp;p[url]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;p[images][0]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fwp-content%2Fuploads%2F2026%2F11%2Ffour-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png&amp;p[title]=Do%20You%20Need%20an%20AI%20Review%20Panel%3F</code> <span class="summary-text">Whether the link https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;t=Do%20You%20Need%20an%20AI%20Review%20Panel%3F&amp;s=100&amp;p[url]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;p[images][0]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fwp-content%2Fuploads%2F2026%2F11%2Ffour-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png&amp;p[title]=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves is not determinable: robots.txt disallows https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;t=Do%20You%20Need%20an%20AI%20Review%20Panel%3F&amp;s=100&amp;p[url]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;p[images][0]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fwp-content%2Fuploads%2F2026%2F11%2Ffour-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png&amp;p[title]=Do%20You%20Need%20an%20AI%20Review%20Panel%3F for Cernis.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-050</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the link https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;t=Do%20You%20Need%20an%20AI%20Review%20Panel%3F&amp;s=100&amp;p[url]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;p[images][0]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fwp-content%2Fuploads%2F2026%2F11%2Ffour-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png&amp;p[title]=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves</dd>
+<dt>Reason</dt>
+<dd><code>DISALLOWED_BY_ROBOTS</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>robots.txt for https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;t=Do%20You%20Need%20an%20AI%20Review%20Panel%3F&amp;s=100&amp;p[url]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;p[images][0]=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fwp-content%2Fuploads%2F2026%2F11%2Ffour-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png&amp;p[title]=Do%20You%20Need%20an%20AI%20Review%20Panel%3F (RULES)</code>: <code>Disallow: /</code> (<a href="#r-011">receipt r-011</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-051" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;text=Hey%20check%20this%20out</code> <span class="summary-text">Whether the link https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;text=Hey%20check%20this%20out resolves is not determinable: robots.txt disallows https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;text=Hey%20check%20this%20out for Cernis.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-051</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the link https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;text=Hey%20check%20this%20out resolves</dd>
+<dt>Reason</dt>
+<dd><code>DISALLOWED_BY_ROBOTS</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>robots.txt for https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;text=Hey%20check%20this%20out (RULES)</code>: <code>Disallow: /</code> (<a href="#r-012">receipt r-012</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-052" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.reddit.com/submit?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F</code> <span class="summary-text">Whether the link https://www.reddit.com/submit?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves is not determinable: robots.txt disallows https://www.reddit.com/submit?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F for Cernis.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-052</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the link https://www.reddit.com/submit?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves</dd>
+<dt>Reason</dt>
+<dd><code>DISALLOWED_BY_ROBOTS</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>robots.txt for https://www.reddit.com/submit?url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F (RULES)</code>: <code>Disallow: /</code> (<a href="#r-013">receipt r-013</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-053" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F</code> <span class="summary-text">Whether the link https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves is not determinable: robots.txt disallows https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F for Cernis.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-053</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the link https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F resolves</dd>
+<dt>Reason</dt>
+<dd><code>DISALLOWED_BY_ROBOTS</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>robots.txt for https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.kenwalger.com%2Fblog%2Fai-engineering%2Fdo-you-need-an-ai-review-panel%2F&amp;title=Do%20You%20Need%20an%20AI%20Review%20Panel%3F (RULES)</code>: <code>Disallow: /</code> (<a href="#r-014">receipt r-014</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+</section>
+</main>
+<footer><h2>Receipts (15)</h2>
+<div class="receipts"><table><thead><tr><th scope="col">Receipt</th><th scope="col">URL</th><th scope="col">Status</th><th scope="col">Fetched</th><th scope="col">Body SHA-256</th></tr>
+</thead>
+<tbody><tr id="r-001"><td><code>r-001</code></td><td><a href="https://www.kenwalger.com/robots.txt" rel="noopener noreferrer nofollow">https://www.kenwalger.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:28.219358+00:00</td><td><code>58706f09f6901eeab7bbb389eb38f974946b3d9242bd78539aff64876cafd4c3</code></td></tr>
+<tr id="r-002"><td><code>r-002</code></td><td><a href="https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/</a></td><td>200</td><td>2026-12-02T15:52:29.219244+00:00</td><td><code>d5954149d53eff8a768f57a7374556bcd1ca8642047b381ec4531ee835b68c9c</code></td></tr>
+<tr id="r-003"><td><code>r-003</code></td><td><a href="https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/wp-content/uploads/2026/11/four-magnifying-glasses-focus-on-one-page-spot-6af4bf12d0fd8.png</a></td><td>200</td><td>2026-12-02T15:52:31.414127+00:00</td><td><code>434615966b806591406cea182f3b4604a943f16b07998e6d2e0c019146a5624f</code></td></tr>
+<tr id="r-004"><td><code>r-004</code></td><td><a href="https://www.kenwalger.com/blog/sitemap.xml" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/sitemap.xml</a></td><td>200</td><td>2026-12-02T15:52:32.414749+00:00</td><td><code>04bd90b240797eba0fded87453ffe4ee826f59e01b16e40ace4b4d86801b1360</code></td></tr>
+<tr id="r-005"><td><code>r-005</code></td><td><a href="https://www.kenwalger.com/blog/sitemap-1.xml" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/sitemap-1.xml</a></td><td>200</td><td>2026-12-02T15:52:34.017512+00:00</td><td><code>114f0fd491296773abad6e89748ab5bdfaeebc82a9e858e06be9bed91dc29106</code></td></tr>
+<tr id="r-006"><td><code>r-006</code></td><td><a href="https://www.kenwalger.com/blog/image-sitemap-1.xml" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/image-sitemap-1.xml</a></td><td>200</td><td>2026-12-02T15:52:35.493277+00:00</td><td><code>5d40893bd01ec11169549b0825e8f218a0727e5ec083c197ce39d134dc48a1ee</code></td></tr>
+<tr id="r-007"><td><code>r-007</code></td><td><a href="https://www.kenwalger.com/blog/ai-engineering/four-ways-a-test-can-lie/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/ai-engineering/four-ways-a-test-can-lie/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel</a></td><td>200</td><td>2026-12-02T15:52:37.071886+00:00</td><td><code>b9cb959637e25fe40bea0ca9f44af283c4ab7859cd0d0534aa62aa68fb460699</code></td></tr>
+<tr id="r-008"><td><code>r-008</code></td><td><a href="https://www.kenwalger.com/blog/ai/nothing-reported-it/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel" rel="noopener noreferrer nofollow">https://www.kenwalger.com/blog/ai/nothing-reported-it/?utm_source=kenwalger&amp;utm_medium=blog&amp;utm_campaign=ai_review_panel</a></td><td>200</td><td>2026-12-02T15:52:38.735445+00:00</td><td><code>bed632a3656cfd653afb92473f6cba4d8a40f2690ce9e99c9e5b002e174e20f4</code></td></tr>
+<tr id="r-009"><td><code>r-009</code></td><td><a href="https://docs.github.com/robots.txt" rel="noopener noreferrer nofollow">https://docs.github.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:40.503617+00:00</td><td><code>d9066d29c1dfed62e1bbde2c102079a5ccc0c1e9f669644fd89fd652cdc156bb</code></td></tr>
+<tr id="r-010"><td><code>r-010</code></td><td><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" rel="noopener noreferrer nofollow">https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows</a></td><td>200</td><td>2026-12-02T15:52:41.503907+00:00</td><td><code>285681675d1aadaabacadf15c11c1ac1c9a78e0736e29b3e0e4828d885ca40db</code></td></tr>
+<tr id="r-011"><td><code>r-011</code></td><td><a href="https://www.facebook.com/robots.txt" rel="noopener noreferrer nofollow">https://www.facebook.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:41.597238+00:00</td><td><code>077f48005abaa8752ba8b70cd4053df4eadab4e23d5f3489c75ba7e70ad615d7</code></td></tr>
+<tr id="r-012"><td><code>r-012</code></td><td><a href="https://twitter.com/robots.txt" rel="noopener noreferrer nofollow">https://twitter.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:41.843337+00:00</td><td><code>8307d26fa8e8042778d1c5e70f9034319685586978d2996e7d2863d43850883f</code></td></tr>
+<tr id="r-013"><td><code>r-013</code></td><td><a href="https://www.reddit.com/robots.txt" rel="noopener noreferrer nofollow">https://www.reddit.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:42.062341+00:00</td><td><code>41aea42110242175c7b4247f222fa95ac6caee62044af686b684785832781857</code></td></tr>
+<tr id="r-014"><td><code>r-014</code></td><td><a href="https://www.linkedin.com/robots.txt" rel="noopener noreferrer nofollow">https://www.linkedin.com/robots.txt</a></td><td>200</td><td>2026-12-02T15:52:42.257790+00:00</td><td><code>494156f4c40fd3726ba9df98fdb743841ed36264f6e34b0728890ca5ee17daa6</code></td></tr>
+<tr id="r-015"><td><code>r-015</code></td><td><a href="https://www.kenwalger.com/llms.txt" rel="noopener noreferrer nofollow">https://www.kenwalger.com/llms.txt</a></td><td>404</td><td>2026-12-02T15:52:42.519749+00:00</td><td><code>cdc8b52c9402b72ef9c698027c0d2ea63058ed98b832a31d3ac57c9e7f8b35ed</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="principles">Observed, recommended, and not determinable are kept apart. No scores. No predicted outcomes.</p>
+</footer>
+</div>
+</body>
+</html>
+

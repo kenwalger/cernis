@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><title>Cernis audit</title>
+<style>:root{--bg:#FFFFFF;--surface:#F6F8FA;--text:#111111;--muted:#4B5563;--blue:#477AA3;--nd:#C9D3DC;color-scheme:light dark}@media (prefers-color-scheme: dark){:root{--bg:#0D1117;--surface:#161B22;--text:#F2F2F2;--muted:#B6C2CF;--blue:#689BC3;--nd:#34495A;}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}.page{max-width:60rem;margin:0 auto;padding:1rem}header{display:flex;gap:1rem;align-items:flex-start;border-bottom:2px solid var(--blue);padding-bottom:1rem}header svg{flex:none;width:2.5rem;height:auto}header>div{min-width:0}h1{font-size:1.5rem;margin:0 0 .5rem}h2{font-size:1.25rem;margin:2rem 0 .75rem}h3{font-size:1.1rem;margin:1.5rem 0 .5rem}h4,h5{font-size:1rem;margin:1rem 0 .5rem}a{color:var(--text);text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.meta,.muted{color:var(--muted)}.meta{margin:0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;word-break:break-word}.url,.cut{overflow-wrap:anywhere}ul{padding-left:1.25rem}dl.counts{display:grid;grid-template-columns:max-content max-content;gap:.25rem 1rem}dl.counts dd{margin:0}dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:.5rem 0}dl.detail dt{color:var(--muted)}dl.detail dd{margin:0;min-width:0}details.finding,.act-item{background:var(--surface);border:1px solid var(--nd);border-radius:4px;margin:.5rem 0;padding:.5rem .75rem}details.finding>summary,details.actionable>summary{cursor:pointer}details.actionable>summary>h2{display:inline}.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:0 .4rem;border-radius:3px;margin-right:.25rem}.badge-observed{border:2px solid var(--text);background:var(--text);color:var(--bg)}.badge-recommendation{border:2px solid var(--blue);background:transparent;color:var(--text)}.badge-not-determinable{border:2px dashed var(--blue);background:var(--nd);color:var(--text)}.defect{font-weight:700;text-transform:uppercase;font-size:.8rem;border-bottom:2px solid var(--text)}.actor{font-size:.8rem;font-weight:600;margin-right:.25rem}.assumed{font-weight:700;border-bottom:2px dashed var(--blue)}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:left;border-bottom:1px solid var(--nd);padding:.25rem .5rem;vertical-align:top;overflow-wrap:anywhere}.receipts{overflow-x:auto}footer{margin-top:2rem;border-top:2px solid var(--blue);padding-top:1rem}.mark-nd{fill:var(--nd);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}.mark-obs{fill:var(--text);stroke:var(--text);stroke-width:5;stroke-miterlimit:10}.mark-rec{fill:var(--blue);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}@media (max-width:40rem){.page{padding:.75rem}dl.detail{grid-template-columns:1fr}header{flex-direction:column}}@media print{:root{--bg:#FFFFFF;--surface:#FFFFFF;--text:#000000;--muted:#333333;--blue:#477AA3;--nd:#C9D3DC}body{font-size:11pt}.page{max-width:none}details.finding,.act-item{break-inside:avoid}a{text-decoration:underline}}</style></head>
+<body><div class="page"><header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152.21 189.83" role="img" aria-label="Cernis"><path class="mark-nd" d="M43.71,109.25v-28.67c0-7.75,1.04-14.5,3.11-20.23H6.76c-2.84,10.59-4.26,22.54-4.26,35.85,0,14.86,1.76,27.92,5.3,39.15h41.8c-3.93-6.86-5.89-15.56-5.89-26.1Z"></path><path class="mark-obs" d="M148.93,144.58c-6.66,13.48-15.45,23.98-26.37,31.49s-24.57,11.26-40.96,11.26-30-3.41-41.85-10.24c-11.87-6.82-21.04-16.98-27.52-30.46-1.7-3.53-3.18-7.29-4.43-11.28h41.8c1.28,2.25,2.78,4.3,4.48,6.16,6.91,7.51,16.09,11.26,27.52,11.26,9.56,0,17.19-2.6,22.91-7.81,5.72-5.2,9.94-11.47,12.68-18.81l31.74,18.43Z"></path><path class="mark-rec" d="M122.43,12.74c-10.84-6.82-24.44-10.24-40.83-10.24s-30,3.63-41.85,10.88c-11.87,7.26-21.04,17.84-27.52,31.74-2.2,4.72-4.03,9.79-5.47,15.23h40.06c1.71-4.74,4.14-8.79,7.26-12.15,6.91-7.43,16.09-11.14,27.52-11.14,9.56,0,16.94,2.26,22.15,6.78,5.2,4.53,8.91,10.54,11.13,18.05l33.54-17.41c-6.49-14.33-15.15-24.91-25.99-31.74Z"></path></svg><div><h1>Cernis audit</h1>
+<p class="meta">Run <code>20261030T120000Z-0a1b2c</code> · Cernis <CERNIS_VERSION></p>
+<p class="meta">Started 2026-10-30T12:00:00+00:00 · Finished 2026-10-30T12:00:01+00:00</p>
+<p class="meta">Ledger: not recorded: no receipt store was used for this report.</p>
+</div>
+</header>
+<main><section id="sites" aria-labelledby="sites-h"><h2 id="sites-h">Sites</h2>
+<ul><li><a href="https://dev.to" rel="noopener noreferrer nofollow">https://dev.to</a>: Site type: dev (host)</li>
+<li><a href="https://blog.example.com" rel="noopener noreferrer nofollow">https://blog.example.com</a>: Site type: wordpress (declared)</li>
+</ul>
+</section>
+<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">Summary</h2>
+<dl class="counts"><dt>Observed</dt>
+<dd>96</dd>
+<dt>of which site-level</dt>
+<dd>2</dd>
+<dt>Recommendations</dt>
+<dd>8</dd>
+<dt>Not determinable</dt>
+<dd>20</dd>
+</dl>
+<h3>AUTHOR defects per article</h3>
+<ul><li><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a>: 2</li>
+<li><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a>: 2</li>
+<li><a href="https://blog.example.com/gone/" rel="noopener noreferrer nofollow">https://blog.example.com/gone/</a>: 0</li>
+</ul>
+<p>Articles with at least one AUTHOR defect: 2 of 3.</p>
+</section>
+<section id="actionable" aria-labelledby="actionable-h"><details class="actionable" open><summary><h2 id="actionable-h">What you can act on (10)</h2>
+</summary>
+<h3><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a></h3>
+<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-010">receipt r-010</a>)</li>
+</ul>
+</details>
+</div>
+<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-011">receipt r-011</a>)</li>
+</ul>
+</details>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-086">Update or remove the article&#x27;s link to https://www.example.org/paper.</a> <code>epi.links.resolve</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-083)</span></li>
+</ul>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-087">Update or remove the article&#x27;s link to https://dev.to/example-author/another-post-3c4d.</a> <code>epi.links.resolve</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-084)</span></li>
+</ul>
+</div>
+<h3><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a></h3>
+<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <code>peri.canonical.single</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/two-canonicals/</code> (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://dev.to/example-author/two-canonicals-5e6f</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</details>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-042">Remove the extra canonical links so that the page declares one canonical URL, the page&#x27;s preferred URL.</a> <code>peri.canonical.single</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <span class="muted">(peri.canonical.single, f-029)</span></li>
+</ul>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-047">Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.</a> <code>peri.jsonld.article</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-043">The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.</a> <span class="muted">(peri.jsonld.article, f-043)</span></li>
+</ul>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-048">Add the article&#x27;s author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.</a> <code>peri.author</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-045">The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.</a> <span class="muted">(peri.author, f-045)</span></li>
+</ul>
+</div>
+<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <code>epi.canonical.resolves</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-012">receipt r-012</a>)</li>
+</ul>
+</details>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-090">Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.</a> <code>epi.canonical.resolves</code></p>
+<p class="muted">Based on:</p>
+<ul class="based-on"><li><a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <span class="muted">(epi.canonical.resolves, f-089)</span></li>
+</ul>
+</div>
+</details>
+</section>
+<section id="findings" aria-labelledby="findings-h"><h2 id="findings-h">All findings (124)</h2>
+<h3>Site</h3>
+<details id="f-123" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.llms_txt</code> <code>https://dev.to/llms.txt</code> <span class="summary-text">https://dev.to/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-123</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.llms_txt 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-015">receipt r-015</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-124" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.llms_txt</code> <code>https://blog.example.com/llms.txt</code> <span class="summary-text">https://blog.example.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-124</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.llms_txt 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-016">receipt r-016</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h3><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a></h3>
+<h4>Observed (44)</h4>
+<details id="f-001" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.present</code> <span class="summary-text">The page declares a canonical link.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-001</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.present 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/2026/10/a-synthetic-post/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-002" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.single</code> <span class="summary-text">The page declares one canonical URL: https://blog.example.com/2026/10/a-synthetic-post/.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-002</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.single 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/2026/10/a-synthetic-post/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-003" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.absolute</code> <span class="summary-text">The canonical URL is absolute.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-003</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.absolute 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/2026/10/a-synthetic-post/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-004" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.meta.description</code> <span class="summary-text">The page has a meta description of 68 characters.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-004</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.meta.description 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[name=&quot;description&quot;] content</code>: <code>A hand-written page that imitates a DEV article, for Cernis&#x27;s tests.</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-005" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:title</code> <span class="summary-text">og:title is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-005</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:title&quot;] content</code>: <code>A Synthetic Post About Fixtures</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-006" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>peri.og.core</code> <code>og:type</code> <span class="summary-text">og:type is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-006</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:type&quot;] content</code>: <code>article</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-007" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:description</code> <span class="summary-text">og:description is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-007</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:description&quot;] content</code>: <code>A hand-written page that imitates a DEV article.</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-008" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:image</code> <span class="summary-text">og:image is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-008</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:image&quot;] content</code>: <code>https://media.dev.example/cover/synthetic-cover.png</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-009" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>peri.og.core</code> <code>og:url</code> <span class="summary-text">og:url is present.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-009</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:url&quot;] content</code>: <code>https://dev.to/example-author/a-synthetic-post-1a2b</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-010" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">PLATFORM</span><code>peri.og.url_matches_canonical</code> <span class="summary-text">og:url (https://dev.to/example-author/a-synthetic-post-1a2b) and the canonical URL (https://blog.example.com/2026/10/a-synthetic-post/) are different; the Open Graph protocol (ogp.me) defines og:url as the object&#x27;s canonical URL.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-010</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.url_matches_canonical 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[property=&quot;og:url&quot;] content</code>: <code>https://dev.to/example-author/a-synthetic-post-1a2b</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/2026/10/a-synthetic-post/</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-011" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>peri.lang</code> <span class="summary-text">The page declares its language as &#x27;en&#x27;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-011</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.lang 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>html lang</code>: <code>en</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-012" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.parses</code> <code>block 1</code> <span class="summary-text">JSON-LD block 1 parses; its @type is Article.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-012</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.parses 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1</code>: <code>{ &quot;@context&quot;: &quot;http://schema.org&quot;, &quot;@type&quot;: &quot;Article&quot;, &quot;headline&quot;: &quot;A Synthetic Post About Fixtures&quot;, &quot;author&quot;: {&quot;@type&quot;: &quot;Person&quot;, &quot;name&quot;: &quot;Example Author&quot;}, &quot;</code><span class="cut">... (200 characters)</span> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-013" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.title</code> <span class="summary-text">The page&#x27;s title is 47 characters long.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-013</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.title 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; title</code>: <code>A Synthetic Post About Fixtures - DEV Community</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-014" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>peri.robots.directives</code> <span class="summary-text">The page declares no robots directives: no robots meta tag and no X-Robots-Tag header.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-014</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.robots.directives 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta&gt; named one of: amazonbot, applebot-extended, bingbot, ccbot, chatgpt-user, claude-searchbot, claude-user, claudebot, google-extended, googlebot, googlebot-news, gptbot, meta-externalagent, oai-searchbot, perplexity-user, perplexitybot, robots</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>response headers</code>: searched for <code>an X-Robots-Tag header</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-015" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>headline</code> <span class="summary-text">headline is present in the Article item in JSON-LD block 1: &quot;A Synthetic Post About Fixtures&quot;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-015</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 headline</code>: <code>A Synthetic Post About Fixtures</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-016" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>author</code> <span class="summary-text">author is present in the Article item in JSON-LD block 1, naming Example Author.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-016</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Example Author&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-017" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>datePublished</code> <span class="summary-text">datePublished is present in the Article item in JSON-LD block 1: 2026-10-20T12:00:00Z.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-017</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-10-20T12:00:00Z</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-018" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>dateModified</code> <span class="summary-text">dateModified is absent from the Article item in JSON-LD block 1.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-018</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 dateModified</code>: searched for <code>the &quot;dateModified&quot; property</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-019" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>image</code> <span class="summary-text">image is absent from the Article item in JSON-LD block 1.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-019</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 image</code>: searched for <code>the &quot;image&quot; property</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-020" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>publisher</code> <span class="summary-text">publisher is absent from the Article item in JSON-LD block 1.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-020</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 publisher</code>: searched for <code>the &quot;publisher&quot; property</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-021" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.dates</code> <code>json-ld datePublished</code> <span class="summary-text">JSON-LD datePublished is 2026-10-20T12:00:00Z (2026-10-20 in UTC).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-021</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-10-20T12:00:00Z</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-022" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.dates</code> <code>agreement</code> <span class="summary-text">One source states a published date: JSON-LD datePublished (2026-10-20); there is nothing to compare it with. No source states a modified date that can be compared. Dates are compared as days in UTC; a value with no time zone is taken as written.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-022</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 datePublished</code>: <code>2026-10-20T12:00:00Z</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>dateModified in an article-type JSON-LD item</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;article:published_time&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;article:modified_time&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>article body</code>: searched for <code>a &lt;time&gt; element with a datetime</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-023" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.author</code> <code>json-ld author</code> <span class="summary-text">JSON-LD author names Example Author.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-023</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Example Author&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-024" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>peri.author</code> <code>agreement</code> <span class="summary-text">One source names the author: JSON-LD author, Example Author; there is nothing to compare it with. Names are compared after Unicode NFC, whitespace, and case-folding; visible bylines are not read.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-024</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>script[type=&quot;application/ld+json&quot;] #1 author</code>: <code>{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Example Author&quot;}</code> (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>&lt;meta name=&quot;author&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>&lt;meta property=&quot;article:author&quot;&gt;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+<li><code>the whole document</code>: searched for <code>an &lt;a&gt; or &lt;link&gt; with rel=&quot;author&quot;</code>, found none (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-025" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>peri.content.served</code> <span class="summary-text">The article body found by the dev.article extractor has 44 words in the HTML as served, before any script runs.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-025</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.content.served 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body (dev.article)</code>: <code>44 words</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-067" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.canonical.resolves</code> <code>https://blog.example.com/2026/10/a-synthetic-post/</code> <span class="summary-text">The canonical URL https://blog.example.com/2026/10/a-synthetic-post/ answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-067</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.canonical.resolves 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-006">receipt r-006</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-068" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">UNKNOWN</span><code>epi.og.image.resolves</code> <code>https://media.dev.example/cover/synthetic-cover.png</code> <span class="summary-text">og:image https://media.dev.example/cover/synthetic-cover.png answers 200 with an image (image/png).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-068</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.og.image.resolves 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-008">receipt r-008</a>)</li>
+<li><code>Content-Type</code>: <code>image/png</code> (<a href="#r-008">receipt r-008</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-069" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-069</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-070" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-070</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-071" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-071</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-072" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-072</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-073" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-073</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-074" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-074</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-075" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-075</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-076" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-076</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-077" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-077</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-078" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-078</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-079" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-079</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-080" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-080</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-081" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-081</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-082" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-082</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-083" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.example.org/paper</code> <span class="summary-text">The link https://www.example.org/paper answers 404, so it leads to no page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-083</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-010">receipt r-010</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-084" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://dev.to/example-author/another-post-3c4d</code> <span class="summary-text">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-084</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-011">receipt r-011</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-085" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>skipped links</code> <span class="summary-text">1 of the article body&#x27;s 3 links is not checked, by design: 1 fragment-only.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-085</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body links</code>: <code>1 fragment-only</code> (<a href="#r-002">receipt r-002</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h4>Recommendations (4)</h4>
+<details id="f-026" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>peri.jsonld.article.add-property:dateModified</code> <span class="summary-text">If a key in the post&#x27;s DEV front matter sets dateModified in its Article structured data (JSON-LD block 1), set it, giving the date and time the article was last modified, with a time zone; if DEV writes dateModified, only DEV can change it.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-026</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Why</dt>
+<dd>Google Search Central&#x27;s Article structured data documentation recommends dateModified in article structured data, and the page&#x27;s Article item has no dateModified. On DEV, the structured data mixes what the post&#x27;s front matter sets with what DEV writes.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-018">dateModified is absent from the Article item in JSON-LD block 1.</a> <span class="muted">(peri.jsonld.article, f-018)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-027" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <code>peri.jsonld.article.add-property:image</code> <span class="summary-text">If a key in the post&#x27;s DEV front matter sets image in its Article structured data (JSON-LD block 1), set it, giving the URL of an image representative of the article; if DEV writes image, only DEV can change it.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-027</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Why</dt>
+<dd>Google Search Central&#x27;s Article structured data documentation recommends image in article structured data, and the page&#x27;s Article item has no image. On DEV, the structured data mixes what the post&#x27;s front matter sets with what DEV writes.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-019">image is absent from the Article item in JSON-LD block 1.</a> <span class="muted">(peri.jsonld.article, f-019)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-086" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>epi.links.resolve.fix-link:https://www.example.org/paper</code> <span class="summary-text">Update or remove the article&#x27;s link to https://www.example.org/paper.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-086</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Why</dt>
+<dd>The link names https://www.example.org/paper, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-083)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-087" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>epi.links.resolve.fix-link:https://dev.to/example-author/another-post-3c4d</code> <span class="summary-text">Update or remove the article&#x27;s link to https://dev.to/example-author/another-post-3c4d.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-087</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Why</dt>
+<dd>The link names https://dev.to/example-author/another-post-3c4d, which answers 404: HTTP defines 404 as no current representation of the resource and 410 as gone (RFC 9110).</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-084)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<h3><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a></h3>
+<h4>Observed (36)</h4>
+<details id="f-028" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.present</code> <span class="summary-text">The page declares 2 canonical links.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-028</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.present 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/two-canonicals/</code> (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://dev.to/example-author/two-canonicals-5e6f</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-029" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">AUTHOR</span><code>peri.canonical.single</code> <span class="summary-text">The page declares 2 canonical links that name different URLs.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-029</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.single 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/two-canonicals/</code> (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://dev.to/example-author/two-canonicals-5e6f</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-030" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.absolute</code> <span class="summary-text">All 2 canonical URLs are absolute.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-030</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.absolute 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/two-canonicals/</code> (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://dev.to/example-author/two-canonicals-5e6f</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-031" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.meta.description</code> <span class="summary-text">The page has a meta description of 34 characters.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-031</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.meta.description 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; meta[name=&quot;description&quot;] content</code>: <code>Two canonical links that disagree.</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-032" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:title</code> <span class="summary-text">og:title is absent.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-032</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:title&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-033" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:type</code> <span class="summary-text">og:type is absent.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-033</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:type&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-034" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:description</code> <span class="summary-text">og:description is absent.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-034</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:description&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-035" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:image</code> <span class="summary-text">og:image is absent.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-035</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:image&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-036" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.core</code> <code>og:url</code> <span class="summary-text">og:url is absent.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-036</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:url&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-037" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.og.url_matches_canonical</code> <span class="summary-text">There is no og:url to compare with the canonical URL.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-037</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.url_matches_canonical 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;og:url&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-038" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.lang</code> <span class="summary-text">The page declares its language as &#x27;en&#x27;.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-038</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.lang 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>html lang</code>: <code>en</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-039" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.parses</code> <span class="summary-text">The page has no JSON-LD blocks.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-039</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.parses 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>&lt;script type=&quot;application/ld+json&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-040" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.title</code> <span class="summary-text">The page&#x27;s title is 26 characters long.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-040</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.title 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>head &gt; title</code>: <code>A Post With Two Canonicals</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-041" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.robots.directives</code> <span class="summary-text">The page declares no robots directives: no robots meta tag and no X-Robots-Tag header.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-041</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.robots.directives 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a &lt;meta&gt; named one of: amazonbot, applebot-extended, bingbot, ccbot, chatgpt-user, claude-searchbot, claude-user, claudebot, google-extended, googlebot, googlebot-news, gptbot, meta-externalagent, oai-searchbot, perplexity-user, perplexitybot, robots</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>response headers</code>: searched for <code>an X-Robots-Tag header</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-043" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <span class="summary-text">The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-043</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>a JSON-LD item whose @type is Article, BlogPosting, NewsArticle, or TechArticle (top level, in a top-level array, or in an @graph)</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-044" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.dates</code> <code>agreement</code> <span class="summary-text">The page states no published or modified date in any source Cernis reads: JSON-LD datePublished and dateModified, article:published_time, article:modified_time, and time elements in the article body.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-044</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>datePublished in an article-type JSON-LD item</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>dateModified in an article-type JSON-LD item</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;article:published_time&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>a &lt;meta property=&quot;article:modified_time&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>article body</code>: searched for <code>a &lt;time&gt; element with a datetime</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-045" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.author</code> <code>agreement</code> <span class="summary-text">The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-045</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>the whole document</code>: searched for <code>&lt;meta name=&quot;author&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>&lt;meta property=&quot;article:author&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>author in an article-type JSON-LD item</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>an &lt;a&gt; or &lt;link&gt; with rel=&quot;author&quot;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-046" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.content.served</code> <span class="summary-text">The article body found by the wordpress.entry extractor has 7 words in the HTML as served, before any script runs.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-046</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.content.served 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body (wordpress.entry)</code>: <code>7 words</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-088" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.canonical.resolves</code> <code>https://blog.example.com/two-canonicals/</code> <span class="summary-text">The canonical URL https://blog.example.com/two-canonicals/ answers 200.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-088</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.canonical.resolves 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>200</code> (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-089" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">AUTHOR</span><code>epi.canonical.resolves</code> <code>https://dev.to/example-author/two-canonicals-5e6f</code> <span class="summary-text">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-089</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.canonical.resolves 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-012">receipt r-012</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-091" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-091</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-092" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-092</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-093" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-093</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-094" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-094</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-095" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-095</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-096" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-096</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-097" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-097</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-098" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-098</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-099" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-099</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-100" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-100</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-101" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-101</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-102" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-102</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-103" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-103</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-104" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-104</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-105" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.sitemap.listed</code> <span class="summary-text">No sitemap was found: Cernis looked in robots.txt and at https://blog.example.com/sitemap.xml (answered 404); https://blog.example.com/wp-sitemap.xml (answered 404).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-105</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.sitemap.listed 3</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>robots.txt</code>: searched for <code>a Sitemap: line</code>, found none (<a href="#r-003">receipt r-003</a>)</li>
+<li><code>https://blog.example.com/sitemap.xml</code>: <code>answered 404</code> (<a href="#r-013">receipt r-013</a>)</li>
+<li><code>https://blog.example.com/wp-sitemap.xml</code>: <code>answered 404</code> (<a href="#r-014">receipt r-014</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-106" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <span class="summary-text">The article body has no links.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-106</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>article body</code>: searched for <code>an &lt;a href&gt; element</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h4>Recommendations (4)</h4>
+<details id="f-042" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>peri.canonical.single</code> <code>peri.canonical.single.keep-one</code> <span class="summary-text">Remove the extra canonical links so that the page declares one canonical URL, the page&#x27;s preferred URL.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-042</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.single 3</code></dd>
+<dt>Why</dt>
+<dd>The page declares 2 canonical links that name different URLs (https://blog.example.com/two-canonicals/, https://dev.to/example-author/two-canonicals-5e6f). RFC 6596 defines the canonical link relation as naming one preferred URL for a page; links that disagree leave that URL undeclared.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <span class="muted">(peri.canonical.single, f-029)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-047" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>peri.jsonld.article</code> <code>peri.jsonld.article.add-article</code> <span class="summary-text">Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-047</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Why</dt>
+<dd>Google Search Central&#x27;s Article structured data documentation recommends Article, NewsArticle, or BlogPosting structured data for an article, with no required properties, and recommends author, dateModified, datePublished, headline, and image; the page&#x27;s JSON-LD has no Article, BlogPosting, NewsArticle, or TechArticle item.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-043">The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.</a> <span class="muted">(peri.jsonld.article, f-043)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-048" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>peri.author</code> <code>peri.author.add-author</code> <span class="summary-text">Add the article&#x27;s author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-048</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Why</dt>
+<dd>Google Search Central&#x27;s Article structured data documentation recommends author, with author.name, and the page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, or rel=author links.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-045">The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.</a> <span class="muted">(peri.author, f-045)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-090" class="finding finding-recommendation"><summary><span class="badge badge-recommendation">Recommendation</span> <span class="actor">AUTHOR</span><code>epi.canonical.resolves</code> <code>epi.canonical.resolves.fix-canonical:https://dev.to/example-author/two-canonicals-5e6f</code> <span class="summary-text">Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-090</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.canonical.resolves 3</code></dd>
+<dt>Why</dt>
+<dd>A canonical URL names the preferred URL for the page (RFC 6596), and https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</dd>
+<dt>Based on</dt>
+<dd><ul class="based-on"><li><a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <span class="muted">(epi.canonical.resolves, f-089)</span></li>
+</ul>
+</dd>
+</dl>
+</details>
+<h3><a href="https://blog.example.com/gone/" rel="noopener noreferrer nofollow">https://blog.example.com/gone/</a></h3>
+<h4>Observed (14)</h4>
+<details id="f-107" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-107</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-108" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-108</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-109" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-109</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-110" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-110</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-111" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-111</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-112" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-112</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-113" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-113</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-114" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-114</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-115" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-115</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-116" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-116</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-117" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-117</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-118" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-118</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-119" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-119</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-120" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-120</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.robots.access 2+c1+m2</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<h4>Not determinable (non liquet) (20)</h4>
+<details id="f-049" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.canonical.present</code> <span class="summary-text">Whether the page declares a canonical link is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-049</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.present 2</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares a canonical link</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-050" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.canonical.single</code> <span class="summary-text">How many canonical URLs the page declares, and whether they agree is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-050</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.single 3</code></dd>
+<dt>Question</dt>
+<dd>How many canonical URLs the page declares, and whether they agree</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-051" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.canonical.absolute</code> <span class="summary-text">Whether the page&#x27;s canonical URL is absolute is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-051</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.canonical.absolute 3</code></dd>
+<dt>Question</dt>
+<dd>Whether the page&#x27;s canonical URL is absolute</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-052" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.meta.description</code> <span class="summary-text">Whether the page has a meta description, and how long it is is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-052</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.meta.description 2</code></dd>
+<dt>Question</dt>
+<dd>Whether the page has a meta description, and how long it is</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-053" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:title</code> <span class="summary-text">Whether the page declares og:title is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-053</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares og:title</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-054" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:type</code> <span class="summary-text">Whether the page declares og:type is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-054</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares og:type</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-055" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:description</code> <span class="summary-text">Whether the page declares og:description is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-055</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares og:description</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-056" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:image</code> <span class="summary-text">Whether the page declares og:image is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-056</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares og:image</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-057" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.core</code> <code>og:url</code> <span class="summary-text">Whether the page declares og:url is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-057</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.core 5</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares og:url</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-058" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.og.url_matches_canonical</code> <span class="summary-text">Whether og:url agrees with the canonical URL is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-058</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.og.url_matches_canonical 4</code></dd>
+<dt>Question</dt>
+<dd>Whether og:url agrees with the canonical URL</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-059" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.lang</code> <span class="summary-text">Whether the page declares its language is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-059</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.lang 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the page declares its language</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-060" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.parses</code> <span class="summary-text">Whether the page&#x27;s JSON-LD blocks parse is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-060</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.parses 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the page&#x27;s JSON-LD blocks parse</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-061" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.title</code> <span class="summary-text">What the page&#x27;s title is, and how long it is is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-061</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.title 3</code></dd>
+<dt>Question</dt>
+<dd>What the page&#x27;s title is, and how long it is</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-062" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.robots.directives</code> <span class="summary-text">Which robots directives the page declares is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-062</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.robots.directives 3</code></dd>
+<dt>Question</dt>
+<dd>Which robots directives the page declares</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-063" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.jsonld.article</code> <span class="summary-text">What the page&#x27;s article structured data says is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-063</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.jsonld.article 2</code></dd>
+<dt>Question</dt>
+<dd>What the page&#x27;s article structured data says</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-064" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.dates</code> <code>agreement</code> <span class="summary-text">Which published and modified dates the page states, and whether they agree is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-064</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.dates 3</code></dd>
+<dt>Question</dt>
+<dd>Which published and modified dates the page states, and whether they agree</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-065" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.author</code> <code>agreement</code> <span class="summary-text">Which author names the page states, and whether they agree is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-065</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.author 2</code></dd>
+<dt>Question</dt>
+<dd>Which author names the page states, and whether they agree</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-066" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.content.served</code> <span class="summary-text">How many words of the article are in the HTML as served is not determinable: the request timed out.</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-066</code></dd>
+<dt>Check version</dt>
+<dd><code>peri.content.served 3</code></dd>
+<dt>Question</dt>
+<dd>How many words of the article are in the HTML as served</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-121" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.sitemap.listed</code> <span class="summary-text">Whether the site&#x27;s sitemap lists the page is not determinable: the page was not read (the request timed out).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-121</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.sitemap.listed 3</code></dd>
+<dt>Question</dt>
+<dd>Whether the site&#x27;s sitemap lists the page</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+<details id="f-122" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <span class="summary-text">Whether the article body&#x27;s links resolve is not determinable: the page was not read (the request timed out).</span></summary>
+<dl class="detail"><dt>Finding</dt>
+<dd><code>f-122</code></dd>
+<dt>Check version</dt>
+<dd><code>epi.links.resolve 4</code></dd>
+<dt>Question</dt>
+<dd>Whether the article body&#x27;s links resolve</dd>
+<dt>Reason</dt>
+<dd><code>FETCH_FAILED</code></dd>
+<dt>Evidence</dt>
+<dd><ul class="evidence"><li><code>error_kind</code>: <code>TIMEOUT</code> (<a href="#r-005">receipt r-005</a>)</li>
+</ul>
+</dd>
+</dl>
+</details>
+</section>
+</main>
+<footer><h2>Receipts (16)</h2>
+<div class="receipts"><table><thead><tr><th scope="col">Receipt</th><th scope="col">URL</th><th scope="col">Status</th><th scope="col">Fetched</th><th scope="col">Body SHA-256</th></tr>
+</thead>
+<tbody><tr id="r-001"><td><code>r-001</code></td><td><a href="https://dev.to/robots.txt" rel="noopener noreferrer nofollow">https://dev.to/robots.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-002"><td><code>r-002</code></td><td><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a></td><td>200</td><td>2026-10-29T12:00:00+00:00</td><td><code>75b8e7c9cdf7cd7b1c5532e4a1cec0a2148493bb404557a9d3e10a7a28a9cd3a</code></td></tr>
+<tr id="r-003"><td><code>r-003</code></td><td><a href="https://blog.example.com/robots.txt" rel="noopener noreferrer nofollow">https://blog.example.com/robots.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-004"><td><code>r-004</code></td><td><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a></td><td>200</td><td>2026-10-29T12:00:00+00:00</td><td><code>ae39e3ccf2736f4325b395d6c334644c79f630a604fe2f66fa28a34ba633ff55</code></td></tr>
+<tr id="r-005"><td><code>r-005</code></td><td><a href="https://blog.example.com/gone/" rel="noopener noreferrer nofollow">https://blog.example.com/gone/</a></td><td>TIMEOUT</td><td>2026-10-29T12:00:00+00:00</td><td><code>none</code></td></tr>
+<tr id="r-006"><td><code>r-006</code></td><td><a href="https://blog.example.com/2026/10/a-synthetic-post/" rel="noopener noreferrer nofollow">https://blog.example.com/2026/10/a-synthetic-post/</a></td><td>200</td><td>2026-10-29T12:00:00+00:00</td><td><code>b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628</code></td></tr>
+<tr id="r-007"><td><code>r-007</code></td><td><a href="https://media.dev.example/robots.txt" rel="noopener noreferrer nofollow">https://media.dev.example/robots.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-008"><td><code>r-008</code></td><td><a href="https://media.dev.example/cover/synthetic-cover.png" rel="noopener noreferrer nofollow">https://media.dev.example/cover/synthetic-cover.png</a></td><td>200</td><td>2026-10-29T12:00:00+00:00</td><td><code>796120837694d3f3f29259cfeb25091698c2a0aa87873658d840b4993ee889b3</code></td></tr>
+<tr id="r-009"><td><code>r-009</code></td><td><a href="https://www.example.org/robots.txt" rel="noopener noreferrer nofollow">https://www.example.org/robots.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-010"><td><code>r-010</code></td><td><a href="https://www.example.org/paper" rel="noopener noreferrer nofollow">https://www.example.org/paper</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-011"><td><code>r-011</code></td><td><a href="https://dev.to/example-author/another-post-3c4d" rel="noopener noreferrer nofollow">https://dev.to/example-author/another-post-3c4d</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-012"><td><code>r-012</code></td><td><a href="https://dev.to/example-author/two-canonicals-5e6f" rel="noopener noreferrer nofollow">https://dev.to/example-author/two-canonicals-5e6f</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-013"><td><code>r-013</code></td><td><a href="https://blog.example.com/sitemap.xml" rel="noopener noreferrer nofollow">https://blog.example.com/sitemap.xml</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-014"><td><code>r-014</code></td><td><a href="https://blog.example.com/wp-sitemap.xml" rel="noopener noreferrer nofollow">https://blog.example.com/wp-sitemap.xml</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-015"><td><code>r-015</code></td><td><a href="https://dev.to/llms.txt" rel="noopener noreferrer nofollow">https://dev.to/llms.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+<tr id="r-016"><td><code>r-016</code></td><td><a href="https://blog.example.com/llms.txt" rel="noopener noreferrer nofollow">https://blog.example.com/llms.txt</a></td><td>404</td><td>2026-10-29T12:00:00+00:00</td><td><code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="principles">Observed, recommended, and not determinable are kept apart. No scores. No predicted outcomes.</p>
+</footer>
+</div>
+</body>
+</html>
+
