@@ -3,7 +3,9 @@
 The golden files in ``tests/golden/`` are a run over synthetic fixtures with
 a fixed clock and fixed ids. To regenerate them after a deliberate change,
 run ``CERNIS_UPDATE_GOLDEN=1 uv run pytest tests/test_reports.py`` and read
-the diff before committing.
+the diff before committing. The goldens hold ``<CERNIS_VERSION>`` wherever a
+report names the running Cernis version, so a release does not change them
+(:func:`without_version`).
 """
 
 import json
@@ -16,6 +18,7 @@ import pytest
 from fetch_support import Site, make_fetcher, respond
 from parse_support import DEV_URL, fixture
 
+from cernis import __version__
 from cernis.audit import Target, audit
 from cernis.model import Run
 from cernis.parse import SiteType
@@ -65,13 +68,35 @@ def golden_run(tmp_path: Path) -> Run:
     return audit(targets, fetcher, now=fixed_clock(), run_suffix=lambda: "0a1b2c")  # type: ignore[arg-type]
 
 
+VERSION_PLACEHOLDER = "<CERNIS_VERSION>"
+"""What the goldens hold where a report names the running Cernis version."""
+
+
+def without_version(text: str) -> str:
+    """Replace the running Cernis version with a placeholder, where a report names it.
+
+    The version changes with every release and says nothing about the report's
+    shape, so the goldens hold :data:`VERSION_PLACEHOLDER` instead. Only the
+    three places a report names it are replaced, so nothing else is loosened:
+    the Markdown header (``Cernis <version>``), the JSON ``cernis_version``
+    fields, and the user agent (``Cernis/<version> (``).
+
+    :param text: A report.
+    :return: The report with the version replaced.
+    """
+    for pattern in ("Cernis {}", '"cernis_version": "{}"', "Cernis/{} ("):
+        text = text.replace(pattern.format(__version__), pattern.format(VERSION_PLACEHOLDER))
+    return text
+
+
 def check_golden(name: str, text: str) -> None:
-    """Compare text with a golden file, or rewrite it when asked to.
+    """Compare text, with the version replaced, with a golden file, or rewrite it when asked to.
 
     :param name: The golden file's name.
     :param text: The text produced now.
     """
     path = GOLDEN / name
+    text = without_version(text)
     if os.environ.get("CERNIS_UPDATE_GOLDEN") == "1":
         GOLDEN.mkdir(exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -86,6 +111,23 @@ def test_the_markdown_report_matches_its_golden_file(tmp_path: Path) -> None:
 def test_the_json_report_matches_its_golden_file(tmp_path: Path) -> None:
     """The whole JSON report, byte for byte."""
     check_golden("audit.json", report_json(golden_run(tmp_path)))
+
+
+def test_the_goldens_name_no_cernis_version() -> None:
+    """Every place a report names the running version holds the placeholder instead.
+
+    So a release (a new version) never changes the goldens; everything else
+    in them is compared exactly.
+    """
+    markdown = (GOLDEN / "audit.md").read_text(encoding="utf-8")
+    data = (GOLDEN / "audit.json").read_text(encoding="utf-8")
+
+    assert f"Cernis {VERSION_PLACEHOLDER}" in markdown
+    assert f'"cernis_version": "{VERSION_PLACEHOLDER}"' in data
+    assert f"Cernis/{VERSION_PLACEHOLDER} (" in data
+    assert without_version(f"Cernis {__version__} and Cernis/{__version__} (") == (
+        f"Cernis {VERSION_PLACEHOLDER} and Cernis/{VERSION_PLACEHOLDER} ("
+    )
 
 
 # JSON

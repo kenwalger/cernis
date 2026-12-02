@@ -5,7 +5,7 @@
     "id": "20261030T120000Z-0a1b2c",
     "started_at": "2026-10-30T12:00:00+00:00",
     "finished_at": "2026-10-30T12:00:01+00:00",
-    "cernis_version": "0.1.0"
+    "cernis_version": "<CERNIS_VERSION>"
   },
   "checks": [
     {
@@ -3332,8 +3332,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-002",
@@ -3348,8 +3348,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-003",
@@ -3362,8 +3362,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-004",
@@ -3378,8 +3378,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-005",
@@ -3392,8 +3392,8 @@
       "body_sha256": null,
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-006",
@@ -3408,8 +3408,8 @@
       "headers": {
         "content-type": "text/html; charset=utf-8"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-007",
@@ -3422,8 +3422,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-008",
@@ -3438,8 +3438,8 @@
       "headers": {
         "content-type": "image/png"
       },
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-009",
@@ -3452,8 +3452,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-010",
@@ -3466,8 +3466,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-011",
@@ -3480,8 +3480,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-012",
@@ -3494,8 +3494,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-013",
@@ -3508,8 +3508,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-014",
@@ -3522,8 +3522,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-015",
@@ -3536,8 +3536,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     },
     {
       "id": "r-016",
@@ -3550,8 +3550,8 @@
       "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "body_truncated_at": null,
       "headers": {},
-      "cernis_version": "0.1.0",
-      "user_agent": "Cernis/0.1.0 (+https://github.com/kenwalger/cernis)"
+      "cernis_version": "<CERNIS_VERSION>",
+      "user_agent": "Cernis/<CERNIS_VERSION> (+https://github.com/kenwalger/cernis)"
     }
   ],
   "snapshots": [
