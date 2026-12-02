@@ -25,6 +25,7 @@ from cernis.parse import SiteType
 from cernis.promises import find_outcome_language
 from cernis.report import FORMAT, FORMAT_VERSION, report_json, report_markdown
 from cernis.report.actionable import actionable
+from cernis.report.layout import action_items
 from cernis.report.markdown import code, escape
 
 GOLDEN = Path(__file__).parent / "golden"
@@ -184,12 +185,14 @@ def test_the_markdown_report_has_the_header_and_three_sections(tmp_path: Path) -
     assert f"Run: {run.id} · Cernis {run.cernis_version}" in text
     assert "peri.canonical.single 3" in text
     statuses = [f.status.value for f in run.findings]
+    by_id = {f.id: f for f in run.findings}
     headings = [line for line in text.splitlines() if line.startswith("## ")]
     assert headings == [
         "## Summary",
         "## Site (2)",
-        # Session 13: what the author can act on, before the full findings.
-        f"## What you can act on ({len(actionable(run))})",
+        # Session 13: what the author can act on, before the full findings;
+        # Session 14: counted as things to do (a recommendation with its basis).
+        f"## What you can act on ({len(action_items(actionable(run), by_id))})",
         # Site-level facts are under Site, not Observed.
         f"## Observed ({statuses.count('OBSERVED') - 2})",
         f"## Recommendations ({statuses.count('RECOMMENDATION')})",

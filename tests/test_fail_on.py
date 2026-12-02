@@ -241,11 +241,12 @@ def test_a_run_not_recorded_keeps_its_code(monkeypatch: pytest.MonkeyPatch, tmp_
     """A run the store refused is 1 whatever --fail-on says; the report is still written."""
     two_canonicals(monkeypatch)
 
-    def refuse(writer: object, run: object) -> object:
+    def refuse(writer: object, run: object, command: str) -> object:
         """Refuse to record.
 
         :param writer: The writer.
         :param run: The run.
+        :param command: The command.
         :return: Never; it raises.
         :raises StoreError: Always.
         """

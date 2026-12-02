@@ -18,6 +18,14 @@ The Markdown and HTML reports present the same run in the same order: the header
 
 Neither report for people has a version: its layout may change in any release. Script against the JSON.
 
+## Re-rendering a stored run
+
+`cernis report --run <id>` renders a run's report again from the receipt store alone (Session 14). It makes no request. It verifies the store first, and each finding keeps the check version it was recorded with, and the run the Cernis version that made it.
+
+- **A re-rendered JSON report is identical to the original**, byte for byte, when the store holds everything the report has: every run recorded by Cernis 0.2.0.dev0 since Session 14 (entry schema 2), and earlier runs with no source and with site records. A test audits a synthetic site into a store, keeping the JSON, renders it back, and compares bytes, with and without a DEV source.
+- **A run that lacks part of it** (runs stored before Session 11 have no site records; schema 1 runs with a source lack its receipts and notes) is refused as JSON, with exit 3 and a message naming what is missing. Markdown and HTML render it, saying "not recorded" where each missing part would be shown.
+- **The reports for people** add one line to the header: "Rendered from the store by Cernis <version> on <date>."
+
 ## Exit codes
 
 `audit`, `pair`, and `pairs` exit 0 when the audit ran and was recorded (whatever it found), 1 when it ran but was not recorded or the store failed, 2 for a usage error, nothing to audit, a URL Cernis will not request at all (not an absolute http or https URL, or one with user information), a source that cannot be listed, the store in use, or a report that cannot be written, and 4 when the `--fail-on` condition was met (`author-defect`, `author-actionable`, or `any-defect`; `never` by default). The report is written in full either way. An error code wins over 4, and a not-determinable finding (a page that timed out, say) never meets a condition. Pages on a site only assumed to be yours count as yours, and a met condition on one is named on standard error. Exit code 4 is new in Session 13 and collides with no code any command returns (`store verify` uses 3 for not determinable).
@@ -46,6 +54,6 @@ The fields after them, as of version 1: `run` (id, start and finish times, Cerni
 - **Every bump is listed in `CHANGELOG.md`**, with what changed.
 - **If you script against the JSON, check `format` and `format_version` first**, and stop or warn on a version you do not know, rather than reading fields that may have moved.
 
-The Markdown and HTML reports have no version: they are for reading, and their layout may change in any release. Script against the JSON. The JSON report did not change in Session 13 and is still `format_version` 1.
+The Markdown and HTML reports have no version: they are for reading, and their layout may change in any release. Script against the JSON. The JSON report did not change in Sessions 13 or 14 and is still `format_version` 1.
 
 The finding model itself (the three statuses, `OBSERVED`, `RECOMMENDATION`, and `NOT_DETERMINABLE`, the actors, `AUTHOR`, `PLATFORM`, and `UNKNOWN`, and a finding's evidence and receipt) is the stable part, and changes to it are recorded as ADR amendments.

@@ -246,8 +246,36 @@ def load_pair_map(path: Path) -> PairMap:
     :raises PairMapError: If the file cannot be read, does not parse, or
         breaks a rule.
     """
+    if not path.exists():
+        raise PairMapError(f"{path} does not exist")
     try:
-        text = path.read_text(encoding="utf-8")
+        # utf-8-sig: a byte-order mark, as Windows PowerShell 5.1 writes, is dropped.
+        text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
         raise PairMapError(f"cannot read {path}: {exc}") from exc
     return parse_pair_map(text)
+
+
+EXAMPLE_MAP = """# A Cernis map: say what kind of site each of your sites is, and list cross-posts.
+# Copy this file, change the URLs to yours, and run:
+#   cernis pairs --map cernis-map.toml
+format = 1
+
+# A WordPress blog under /blog/ on its host.
+[[site]]
+prefix = "https://www.example.com/blog/"
+type = "wordpress"
+
+# A static site you build and deploy yourself, at the root of its host.
+[[site]]
+prefix = "https://notes.example.org/"
+type = "owned"
+
+# One original and its copy elsewhere. Add a [[pair]] for each cross-post,
+# or leave the pairs out and use: cernis pairs --from-dev-user <user> --map cernis-map.toml
+[[pair]]
+original = { url = "https://www.example.com/blog/my-post/" }
+copy = { url = "https://dev.to/example/my-post-1a2b" }
+"""
+"""A complete map, shown by ``cernis pairs --help``, in the README, and as
+``docs/examples/cernis-map.toml`` (Session 14). The tests keep the three the same."""

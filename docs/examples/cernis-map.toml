@@ -1,0 +1,20 @@
+# A Cernis map: say what kind of site each of your sites is, and list cross-posts.
+# Copy this file, change the URLs to yours, and run:
+#   cernis pairs --map cernis-map.toml
+format = 1
+
+# A WordPress blog under /blog/ on its host.
+[[site]]
+prefix = "https://www.example.com/blog/"
+type = "wordpress"
+
+# A static site you build and deploy yourself, at the root of its host.
+[[site]]
+prefix = "https://notes.example.org/"
+type = "owned"
+
+# One original and its copy elsewhere. Add a [[pair]] for each cross-post,
+# or leave the pairs out and use: cernis pairs --from-dev-user <user> --map cernis-map.toml
+[[pair]]
+original = { url = "https://www.example.com/blog/my-post/" }
+copy = { url = "https://dev.to/example/my-post-1a2b" }

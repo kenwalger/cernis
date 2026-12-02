@@ -116,6 +116,7 @@ def stored(*records: Mapping[str, object], run_id: str = RUN) -> list[StoredEntr
             record=record,
             schema_version=1,
             idempotency_key=f"cernis/{run_id}/finding/{record['id']}",
+            entry_hash=f"{n:064x}",
         )
         for n, record in enumerate(records, start=1)
     ]
@@ -127,6 +128,7 @@ def stored(*records: Mapping[str, object], run_id: str = RUN) -> list[StoredEntr
             record={"id": run_id},
             schema_version=1,
             idempotency_key=f"cernis/{run_id}/run/run",
+            entry_hash=f"{len(records) + 1:064x}",
         )
     )
     return entries

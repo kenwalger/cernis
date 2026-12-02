@@ -62,7 +62,7 @@ def test_a_file_is_loaded(tmp_path: Path) -> None:
 
 def test_a_missing_file_is_a_pair_map_error(tmp_path: Path) -> None:
     """The caller gets one exception type for every problem."""
-    with pytest.raises(PairMapError, match="cannot read"):
+    with pytest.raises(PairMapError, match="does not exist"):
         load_pair_map(tmp_path / "missing.toml")
 
 

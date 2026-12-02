@@ -875,7 +875,7 @@ def test_the_report_presents_the_pair_as_one_subject_with_both_pages(tmp_path: P
     observed = text.split("## Observed", 1)[1].split("## Recommendations", 1)[0]
     headings = [line for line in observed.splitlines() if line.startswith("###")]
     assert headings == [
-        f"### Pair: {DEV_URL} (copy of {WORDPRESS_URL})",
+        f"### Pair: {WORDPRESS_URL} and its copy at {DEV_URL}",
         f"#### Original: {WORDPRESS_URL}",
         f"#### Copy: {DEV_URL}",
         "#### The pair",

@@ -49,6 +49,8 @@ class StoredRun:
     :param anchor_status: What the check before the run found about the
         store's anchor: ``verified``, ``missing``, ``unreadable``, or ``empty``.
     :param findings: Its findings, by finding key.
+    :param command: The command that made it (``audit``, ``pair``, or
+        ``pairs``), or ``""`` when its record predates keeping it (entry schema 1).
     """
 
     id: str
@@ -59,6 +61,7 @@ class StoredRun:
     counts: Mapping[str, int]
     anchor_status: str = ""
     findings: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
+    command: str = ""
 
 
 ANCHOR_GAPS = ("missing", "unreadable", "behind")
@@ -123,6 +126,7 @@ def stored_runs(entries: Sequence[StoredEntry]) -> list[StoredRun]:
                 else {},
                 anchor_status=_text(record, "anchor_status"),
                 findings=findings.get(entry.run_id, {}),
+                command=_text(record, "command"),
             )
         )
     return runs
@@ -174,6 +178,7 @@ def _run_summary(run: StoredRun) -> dict[str, object]:
         "subjects": list(run.subjects),
         "counts": dict(run.counts),
         "anchor_status": run.anchor_status,
+        "command": run.command or None,
     }
 
 
@@ -220,6 +225,7 @@ def format_runs_markdown(runs: Sequence[StoredRun], store: str) -> str:
     for run in runs:
         lines.append(
             f"- {code(run.id)}: started {run.started_at}, finished {run.finished_at} · "
+            f"command {run.command or 'not recorded'} · {len(run.subjects)} pages · "
             f"Cernis {escape(run.cernis_version)} · {_counts_text(run.counts)}"
         )
         lines += [f"  - {escape(subject)}" for subject in run.subjects]

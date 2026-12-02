@@ -31,7 +31,23 @@ from cernis.checks.registry import SITE_LEVEL
 from cernis.model import ASSUMED_NOTE, Evidence, Finding, Run, SiteRecord, Snapshot, Status
 from cernis.report.actionable import ASSUMED_PAGES, NOTHING, actionable, any_assumed
 from cernis.report.json_report import author_defects, checks_in, section_counts
-from cernis.report.layout import PAIR_CHECK, page_groups, report_title
+from cernis.report.layout import (
+    ARTICLE_ONLY,
+    MISSING_SOURCE_NOTES,
+    MISSING_SOURCE_RECEIPTS,
+    PAIR_CHECK,
+    PAIR_HEADING,
+    ActionItem,
+    Rendered,
+    TargetTable,
+    action_items,
+    ledger_gaps,
+    not_recorded,
+    page_groups,
+    report_title,
+    table_only,
+    tables_for,
+)
 
 if TYPE_CHECKING:
     # The store imports the report's serializers; the status is only read here.
@@ -267,22 +283,29 @@ def _groups(run: Run) -> list[tuple[str | None, list[tuple[str | None, str, bool
             for part in group.parts
         ]
         if group.pair is not None:
-            heading = f"Pair: {escape(group.pair.copy)} (copy of {escape(group.pair.original)})"
+            heading = PAIR_HEADING.format(
+                original=escape(group.pair.original), copy=escape(group.pair.copy)
+            )
         else:
             heading = escape(group.subject or "")
         arranged.append((heading, parts))
     return arranged
 
 
-def ledger_line(ledger: "LedgerStatus") -> str:
+def ledger_line(ledger: "LedgerStatus", rendered: Rendered | None = None) -> str:
     """Say in the report header whether the run went to the receipt store.
 
     :param ledger: The run's ledger status.
-    :return: ``Ledger: recorded, tip <sequence> <hash>`` or ``Ledger: not recorded: <why>``.
+    :param rendered: How a stored run's report was rendered, for what its
+        record lacks, or ``None``.
+    :return: ``Ledger: recorded, entry <sequence>, hash <entry hash>`` (the
+        store's tip after the run) or ``Ledger: not recorded: <why>``.
     """
     if not ledger.recorded:
         return f"Ledger: not recorded: {escape(ledger.reason or 'unknown reason')}"
-    line = f"Ledger: recorded, tip {ledger.tip}"
+    tip = ledger.tip
+    where = "" if tip is None else f", entry {tip.sequence}, hash {tip.entry_hash}"
+    line = f"Ledger: recorded{where}" + ledger_gaps(rendered)
     if ledger.reason is not None:
         line += f"; but {escape(ledger.reason)}"
     if ledger.checked_before is not None and ledger.checked_before.value == "NOT_DETERMINABLE":
@@ -290,12 +313,16 @@ def ledger_line(ledger: "LedgerStatus") -> str:
     return line
 
 
-def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
+def report_markdown(
+    run: Run, ledger: "LedgerStatus | None" = None, *, rendered: Rendered | None = None
+) -> str:
     """Render a run as the Markdown report.
 
     :param run: The run.
     :param ledger: Whether the run went to the receipt store, or ``None``
         when there is no store (the header then has no ledger line).
+    :param rendered: For a stored run (``cernis report``): how it was
+        rendered, and what its record lacks; ``None`` for a new run.
     :return: The report, with a trailing newline.
     """
     counts = section_counts(run)
@@ -311,14 +338,19 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         f"Run: {run.id} · Cernis {run.cernis_version}",
         f"Started: {run.started_at.isoformat()} · Finished: {run.finished_at.isoformat()}",
         f"Checks: {checks or 'none'}",
-        *([ledger_line(ledger)] if ledger is not None else []),
+        *([ledger_line(ledger, rendered)] if ledger is not None else []),
+        *([rendered.line()] if rendered is not None else []),
         "",
         "Subjects:",
         "",
         *_subject_lines(run),
     ]
+    lines += ["", "Sites:", "", ARTICLE_ONLY]
     if run.sites:
-        lines += ["", "Sites:", "", *(_site_line(site) for site in run.sites)]
+        lines += ["", *(_site_line(site) for site in run.sites)]
+    gaps = not_recorded(rendered, run)
+    if gaps:
+        lines += ["", *gaps]
     if run.platform_skips:
         lines += ["", "Platform plugins skipped:", ""]
         lines += [
@@ -329,13 +361,17 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         ]
     for source in run.sources:
         what = "DEV user" if source.kind == "dev-user" else "sitemap"
-        receipts = ", ".join(source.receipt_ids) or "none"
+        if rendered is not None and rendered.lacks(MISSING_SOURCE_RECEIPTS):
+            receipts = "receipts not recorded"
+        else:
+            receipts = f"receipts {', '.join(source.receipt_ids) or 'none'}"
         lines += [
             "",
-            f"Source: {what} {escape(source.query)}: {len(source.listed)} listed "
-            f"(receipts {receipts})",
+            f"Source: {what} {escape(source.query)}: {len(source.listed)} listed ({receipts})",
         ]
-        if source.notes:
+        if rendered is not None and rendered.lacks(MISSING_SOURCE_NOTES):
+            lines += ["", "Notes: not recorded."]
+        elif source.notes:
             lines.append("")
             lines += [f"- {escape(note.url)}: {escape(note.note)}" for note in source.notes]
     defects = author_defects(run)
@@ -369,19 +405,27 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         for group_heading, parts in groups:
             rendered_parts: list[list[str]] = []
             for part_heading, subject, pair_part in parts:
-                chosen = [
+                here = [
                     f
                     for f in run.findings
-                    if f.status is status
-                    and f.check_id not in SITE_LEVEL
+                    if f.check_id not in SITE_LEVEL
                     and f.subject_url == subject
                     and (f.check_id == _PAIR_CHECK) is pair_part
                 ]
-                if not chosen:
+                hidden = table_only(here)
+                mine = [f for f in here if f.status is status]
+                chosen = [f for f in mine if f.id not in hidden]
+                tables = tables_for(here) if status is Status.OBSERVED else []
+                if not mine and not tables:
                     continue
                 body: list[str] = []
                 if part_heading is not None:
                     body += ["", f"#### {part_heading}"]
+                for table, rows in tables:
+                    body += _table(table, rows)
+                only = len(mine) - len(chosen)
+                if only:
+                    body += ["", f"{only} of these are shown only in the tables above."]
                 body += _render(chosen, status, by_id)
                 rendered_parts.append(body)
             if not rendered_parts:
@@ -393,59 +437,84 @@ def report_markdown(run: Run, ledger: "LedgerStatus | None" = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _act_item(finding: Finding, by_id: dict[str, Finding]) -> list[str]:
-    """Render one finding of "What you can act on".
+def _cell(text: str) -> str:
+    """Escape text for a Markdown table cell.
 
-    :param finding: An ``AUTHOR`` defect or recommendation.
-    :param by_id: Every finding in the run, by id.
-    :return: Its lines: the summary, the check, what a recommendation rests on,
-        and the evidence.
+    :param text: The text.
+    :return: The text, escaped, with its pipes escaped too.
     """
-    if finding.status is Status.OBSERVED:
-        return _observed(finding)
-    based = "; ".join(
-        f"{by_id[ref].check_id} ({escape(by_id[ref].summary)})" for ref in finding.based_on
-    )
-    return [
-        f"- {finding.check_id}",
-        f"  {escape(finding.summary)}",
-        f"  Based on: {based}",
-        *map(_evidence_line, finding.evidence),
+    return escape(" ".join(text.split())).replace("|", "\\|")
+
+
+def _table(table: TargetTable, rows: list[Finding]) -> list[str]:
+    """Render one per-target check's findings on a page as one Markdown table.
+
+    :param table: The check's table.
+    :param rows: Its findings on the page.
+    :return: The caption and the table.
+    """
+    columns = (*table.columns, "Finding")
+    lines = [
+        "",
+        f"{table.title} ({table.check_id}, {len(rows)}):",
+        "",
+        "| " + " | ".join(columns) + " |",
+        "|" + "---|" * len(columns),
     ]
+    for finding in rows:
+        cells = [*map(_cell, table.cells(finding)), finding.id]
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+def _act_item(item: ActionItem) -> list[str]:
+    """Render one thing the author can act on: the recommendation, then what it rests on.
+
+    :param item: A recommendation with the findings it is based on, or a defect.
+    :return: Its lines: the recommendation and its check, then each finding it
+        is based on, with its evidence; or the defect, with its evidence.
+    """
+    lead = item.lead
+    if lead.status is Status.OBSERVED:
+        return _observed(lead)
+    lines = [f"- {escape(lead.summary)} ({lead.check_id})"]
+    if item.basis:
+        lines.append("  Based on:")
+        for finding in item.basis:
+            lines += ["  " + line for line in _observed(finding)]
+    return lines + list(map(_evidence_line, lead.evidence))
 
 
 def _actionable_section(run: Run, by_id: dict[str, Finding]) -> list[str]:
-    """Render "What you can act on": the author's defects and recommendations, by page.
+    """Render "What you can act on": one item per thing to do, by page.
 
     :param run: The run.
     :param by_id: Every finding in the run, by id.
     :return: The section's lines.
     """
-    chosen = actionable(run)
-    lines = ["", f"## What you can act on ({len(chosen)})"]
-    if not chosen:
+    items = action_items(actionable(run), by_id)
+    lines = ["", f"## What you can act on ({len(items)})"]
+    if not items:
         return [*lines, "", NOTHING]
     if any_assumed(run):
         lines += ["", ASSUMED_PAGES]
-    ids = {finding.id for finding in chosen}
     groups = _groups(run)
     several = len(groups) > 1 or bool(run.pairs)
     for group_heading, parts in groups:
         body: list[str] = []
         for part_heading, subject, pair_part in parts:
             mine = [
-                f
-                for f in run.findings
-                if f.id in ids
-                and f.subject_url == subject
-                and (f.check_id == _PAIR_CHECK) is pair_part
+                item
+                for item in items
+                if item.lead.subject_url == subject
+                and (item.lead.check_id == _PAIR_CHECK) is pair_part
             ]
             if not mine:
                 continue
             if part_heading is not None:
                 body += ["", f"#### {part_heading}"]
-            for finding in mine:
-                body += ["", *_act_item(finding, by_id)]
+            for item in mine:
+                body += ["", *_act_item(item)]
         if not body:
             continue
         if several and group_heading is not None:

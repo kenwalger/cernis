@@ -6,6 +6,7 @@ import io
 import json
 import re
 import sys
+import textwrap
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -21,11 +22,12 @@ from cernis.fetch.cache import DEFAULT_CACHE_DIR
 from cernis.history.classify import DiffError, diff_runs
 from cernis.history.report import format_diff_json, format_diff_markdown
 from cernis.model import Receipt, Run, RunSource
-from cernis.pairs import PairMap, PairMapError, load_pair_map
+from cernis.pairs import EXAMPLE_MAP, PairMap, PairMapError, load_pair_map
 from cernis.parse import SitePrefix, SiteType
 from cernis.report import report_html, report_json, report_markdown
 from cernis.report.actionable import FAIL_ON, any_assumed, fail_on_met
 from cernis.report.json_report import receipt_as_dict
+from cernis.report.layout import Rendered
 from cernis.sample import SampleError, counts_json, sample_dev_crossposts, write_map
 from cernis.sources import Listing, SourceError, from_dev_user, from_sitemap
 from cernis.store import (
@@ -53,6 +55,7 @@ from cernis.store.read import (
     format_runs_json,
     format_runs_markdown,
 )
+from cernis.store.rebuild import UnknownRunError, stored_report
 from cernis.urls import normalize_url
 
 STATUS_MESSAGE = (
@@ -82,6 +85,12 @@ EXIT_CODES = (
 )
 """What ``audit``, ``pair``, and ``pairs`` exit with, for their ``--help``."""
 
+MAP_POINTER = (
+    "`cernis pairs --help` shows a complete example map "
+    "(docs/examples/cernis-map.toml in the repository; docs/PAIR-MAP.md has every key)"
+)
+"""Where a map error points the reader."""
+
 ASSUMED_MET = (
     "the --fail-on condition was met on sites Cernis only assumed to be yours; "
     "declare them to confirm"
@@ -102,6 +111,11 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--output", type=Path, help="write the report to this file instead of standard output"
+    )
+    parser.add_argument(
+        "--expanded",
+        action="store_true",
+        help="html: render every finding open, for printing and reading without clicking",
     )
     parser.add_argument(
         "--fail-on",
@@ -335,11 +349,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pairs_parser = commands.add_parser(
         "pairs",
-        epilog=EXIT_CODES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            textwrap.fill(EXIT_CODES, 78)
+            + "\n\nAn example map (also docs/examples/cernis-map.toml in the repository):\n\n"
+            + textwrap.indent(EXAMPLE_MAP, "  ")
+        ),
         help="audit every [[pair]] in a pair map, or a DEV user's cross-posts, in one run",
-        description=(
+        description=textwrap.fill(
             "Audit every original and copy listed in a pair map (docs/PAIR-MAP.md), or every "
-            "DEV article of a user whose canonical URL names a page off dev.to."
+            "DEV article of a user whose canonical URL names a page off dev.to.",
+            78,
         ),
     )
     pairs_parser.add_argument(
@@ -376,6 +396,45 @@ def build_parser() -> argparse.ArgumentParser:
         )
         _add_output_option(sub)
         _add_store_option(sub)
+    runs.add_argument(
+        "--limit", type=_positive, metavar="N", help="list only the most recent N runs"
+    )
+    report = commands.add_parser(
+        "report",
+        help="render a stored run's report again, from the store alone",
+        description=(
+            "Render the report of a run in the receipt store, with no request: the store is "
+            "verified first, and every finding keeps the check version it was recorded with. "
+            "JSON is the report the run wrote, byte for byte; Markdown and HTML add a line "
+            "saying they were rendered from the store."
+        ),
+        epilog=(
+            "Exit codes: 0 rendered; 1 the store failed verification, could not be read, or "
+            "the run cannot be rebuilt from it; 2 a usage error, a run id the store does not "
+            "hold (cernis runs lists them), or a report that cannot be written; "
+            f"{EXIT_NOT_DETERMINABLE} --format json for a run whose stored records lack part "
+            "of the JSON report (older runs; md and html say what is missing); "
+            f"{EXIT_FAIL_ON} the --fail-on condition was met (the report is still written)."
+        ),
+    )
+    report.add_argument("--run", required=True, metavar="RUN", help="the run's id")
+    report.add_argument(
+        "--format",
+        choices=REPORT_FORMATS,
+        default="md",
+        help="md (or markdown) and html for people, json for programs (default: md)",
+    )
+    report.add_argument(
+        "--expanded", action="store_true", help="html: render every finding open, for printing"
+    )
+    report.add_argument(
+        "--fail-on",
+        choices=FAIL_ON,
+        default="never",
+        help=f"exit with code {EXIT_FAIL_ON} on this condition, as for audit (default: never)",
+    )
+    _add_output_option(report)
+    _add_store_option(report)
     diff = commands.add_parser(
         "diff",
         help="compare two stored runs of a URL and classify what changed",
@@ -717,6 +776,7 @@ class RunOptions:
     :param limits: The limits on fetches around each page.
     :param store: The receipt store directory.
     :param fail_on: The ``--fail-on`` condition.
+    :param expanded: For HTML, render every finding open (``--expanded``).
     """
 
     command: str
@@ -727,6 +787,7 @@ class RunOptions:
     limits: AuditLimits = field(default_factory=AuditLimits)
     store: Path = DEFAULT_STORE_DIR
     fail_on: str = "never"
+    expanded: bool = False
 
 
 def _load_map(pair_map: Path | None, command: str) -> PairMap | None:
@@ -742,7 +803,11 @@ def _load_map(pair_map: Path | None, command: str) -> PairMap | None:
     try:
         return load_pair_map(pair_map)
     except PairMapError as exc:
-        print(f"cernis {command}: {exc}", file=sys.stderr)
+        message = str(exc)
+        if str(pair_map) not in message:
+            message = f"{pair_map}: {message}"
+        print(f"cernis {command}: {message}", file=sys.stderr)
+        print(f"cernis {command}: {MAP_POINTER}", file=sys.stderr)
         return None
 
 
@@ -793,10 +858,11 @@ def _loopback_refused(options: RunOptions, source: "SourceOptions") -> bool:
 class _NoWriter:
     """Stands in for the store's writer when a command records nothing (``--list-only``)."""
 
-    def record(self, run: Run) -> Recorded:
+    def record(self, run: Run, *, command: str | None = None) -> Recorded:
         """Refuse: a listing makes no run.
 
         :param run: The run.
+        :param command: The command.
         :return: Never returns.
         :raises StoreError: Always.
         """
@@ -882,14 +948,15 @@ def _run_clock() -> datetime:
     return datetime.now(UTC)
 
 
-def _record(writer: RunWriter, run: Run) -> Recorded:
+def _record(writer: RunWriter, run: Run, command: str) -> Recorded:
     """Record a completed run in the store.
 
     :param writer: The store's writer.
     :param run: The run.
+    :param command: The command that made it, kept in the run record.
     :return: What was recorded.
     """
-    return writer.record(run)
+    return writer.record(run, command=command)
 
 
 def _ledger_status(options: RunOptions, writer: RunWriter, run: Run) -> LedgerStatus:
@@ -903,7 +970,7 @@ def _ledger_status(options: RunOptions, writer: RunWriter, run: Run) -> LedgerSt
     :return: Whether the run was recorded, with the tip or the reason.
     """
     try:
-        recorded = _record(writer, run)
+        recorded = _record(writer, run, options.command)
     except StoreAnchorError as exc:
         print(f"cernis {options.command}: {exc}", file=sys.stderr)
         return LedgerStatus(
@@ -965,8 +1032,13 @@ def _audit_and_write(
         sources=sources,
     )
     status = _ledger_status(options, writer, run)
-    render = {"json": report_json, "html": report_html}.get(options.output_format, report_markdown)
-    written = _write(options, render(run, ledger=status))
+    if options.output_format == "json":
+        text = report_json(run, ledger=status)
+    elif options.output_format == "html":
+        text = report_html(run, ledger=status, expanded=options.expanded)
+    else:
+        text = report_markdown(run, ledger=status)
+    written = _write(options, text)
     code = written or (0 if status.recorded and status.reason is None else 1)
     # An error code wins; only a clean run can report the --fail-on condition.
     if code == 0 and fail_on_met(run, options.fail_on):
@@ -1263,6 +1335,20 @@ def _read_store(command: str, store: Path) -> list[StoredEntry] | None:
         verification or could not be read (the reason is printed, and none
         of what was read is used).
     """
+    read = _read_verified(command, store)
+    return None if read is None else read[0]
+
+
+def _read_verified(command: str, store: Path) -> tuple[list[StoredEntry], StoreTip | None] | None:
+    """Verify the store against its anchor, and read its entries and the anchor back.
+
+    :param command: The command name, for messages.
+    :param store: The store directory.
+    :return: Every entry, verified, and the anchor when verification found it
+        at the tip (``None`` when there was none to check); or ``None`` when
+        the store failed verification or could not be read (the reason is
+        printed, and none of what was read is used).
+    """
     ledger = LedgerStore(store)
     try:
         verification = ledger.verify()
@@ -1276,26 +1362,115 @@ def _read_store(command: str, store: Path) -> list[StoredEntry] | None:
             return None
         if verification.status is VerificationStatus.NOT_DETERMINABLE:
             print(f"cernis {command}: not determinable: {verification.note}", file=sys.stderr)
-        return ledger.entries()
+            return ledger.entries(), None
+        return ledger.entries(), verification.anchor
     except StoreError as exc:
         print(f"cernis {command}: {exc}", file=sys.stderr)
         return None
 
 
-def run_runs(store: Path, output_format: str, output: Path | None = None) -> int:
+def run_runs(
+    store: Path, output_format: str, output: Path | None = None, limit: int | None = None
+) -> int:
     """List the runs in the store.
 
     :param store: The store directory.
     :param output_format: ``md`` or ``json``.
     :param output: A file to write to, or ``None`` for standard output.
+    :param limit: List only the most recent this many runs, or all with ``None``.
     :return: 0; 1 when the store failed verification or could not be read;
         2 when the output file cannot be written.
     """
     entries = _read_store("runs", store)
     if entries is None:
         return 1
+    runs = stored_runs(entries)
+    if limit is not None:
+        runs = runs[-limit:] if limit else []
     render = format_runs_json if output_format == "json" else format_runs_markdown
-    return _emit("runs", output, render(stored_runs(entries), str(store)))
+    return _emit("runs", output, render(runs, str(store)))
+
+
+REPORT_FORMATS = ("md", "markdown", "html", "json")
+"""The formats ``cernis report`` writes; ``markdown`` is another name for ``md``."""
+
+EXIT_NOT_DETERMINABLE = 3
+"""The exit code when what was asked cannot be determined from the store.
+
+``store verify`` uses it for a chain with no anchor to check it against;
+``report --format json`` uses it for a stored run that lacks part of what
+the JSON report holds. Neither is a usage error (2) or a failed store (1)."""
+
+
+def run_report(
+    run_id: str,
+    store: Path,
+    output_format: str,
+    output: Path | None,
+    *,
+    fail_on: str = "never",
+    expanded: bool = False,
+) -> int:
+    """Render a stored run's report from the store alone, with no request.
+
+    The store is verified first, as by the other readers. JSON is the report
+    the run wrote, byte for byte, so a run that lacks part of it is refused
+    as JSON; Markdown and HTML say where each part is missing.
+
+    :param run_id: The run.
+    :param store: The store directory.
+    :param output_format: One of :data:`REPORT_FORMATS`.
+    :param output: A file to write to, or ``None`` for standard output.
+    :param fail_on: The ``--fail-on`` condition, with the auditing commands'
+        meanings.
+    :param expanded: For HTML, render every ``<details>`` open.
+    :return: 0; 1 when the store failed verification or could not be read,
+        or the run cannot be rebuilt; 2 for a run the store does not hold or
+        an output file that cannot be written; :data:`EXIT_NOT_DETERMINABLE`
+        for JSON from a run that lacks part of it; :data:`EXIT_FAIL_ON` when
+        it would be 0 and the condition is met.
+    """
+    read = _read_verified("report", store)
+    if read is None:
+        return 1
+    entries, anchor = read
+    try:
+        stored = stored_report(entries, run_id, anchor=anchor)
+    except UnknownRunError:
+        print(
+            f"cernis report: the store {store} holds no run {run_id}; "
+            f"`cernis runs --store {store}` lists the stored runs",
+            file=sys.stderr,
+        )
+        return 2
+    except StoreError as exc:
+        print(f"cernis report: {exc}", file=sys.stderr)
+        return 1
+    run = stored.run
+    if output_format == "json":
+        if stored.missing:
+            print(
+                f"cernis report: run {run_id} cannot be written as JSON: the store lacks "
+                f"{', '.join(stored.missing)} (recorded by Cernis {run.cernis_version}, "
+                f"entry schema {stored.schema_version}). Use --format md or --format html, "
+                "which say where each is missing.",
+                file=sys.stderr,
+            )
+            return EXIT_NOT_DETERMINABLE
+        text = report_json(run, ledger=stored.ledger)
+    else:
+        rendered = Rendered(version=__version__, on=_run_clock().date(), missing=stored.missing)
+        text = (
+            report_html(run, ledger=stored.ledger, rendered=rendered, expanded=expanded)
+            if output_format == "html"
+            else report_markdown(run, ledger=stored.ledger, rendered=rendered)
+        )
+    code = _emit("report", output, text)
+    if code == 0 and fail_on_met(run, fail_on):
+        if any_assumed(run):
+            print(f"cernis report: {ASSUMED_MET}", file=sys.stderr)
+        return EXIT_FAIL_ON
+    return code
 
 
 def run_history_command(
@@ -1467,6 +1642,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             ),
             store=args.store,
             fail_on=args.fail_on,
+            expanded=args.expanded,
         )
         if args.command == "pair":
             return run_pair(
@@ -1495,7 +1671,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "fetch":
         return run_fetch(args.url, args.cache_dir, args.format, args.allow_loopback)
     if args.command == "runs":
-        return run_runs(args.store, args.format, args.output)
+        return run_runs(args.store, args.format, args.output, args.limit)
+    if args.command == "report":
+        return run_report(
+            args.run,
+            args.store,
+            "md" if args.format == "markdown" else args.format,
+            args.output,
+            fail_on=args.fail_on,
+            expanded=args.expanded,
+        )
     if args.command == "history":
         return run_history_command(args.url, args.store, args.format, args.output)
     if args.command == "diff":

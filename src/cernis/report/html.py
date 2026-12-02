@@ -33,6 +33,7 @@ it passes WCAG AA on white (4.58:1) but not on the report's card surface.
 """
 
 import html as _html
+import re
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -41,7 +42,24 @@ from cernis.checks.registry import SITE_LEVEL
 from cernis.model import ASSUMED_NOTE, Evidence, Finding, Receipt, Run, SiteRecord, Status
 from cernis.report.actionable import ASSUMED_PAGES, NOTHING, actionable, any_assumed
 from cernis.report.json_report import author_defects, section_counts
-from cernis.report.layout import Group, Part, page_groups, report_title
+from cernis.report.layout import (
+    ARTICLE_ONLY,
+    MISSING_SOURCE_NOTES,
+    MISSING_SOURCE_RECEIPTS,
+    PAIR_HEADING,
+    ActionItem,
+    Group,
+    Part,
+    Rendered,
+    TargetTable,
+    action_items,
+    ledger_gaps,
+    not_recorded,
+    page_groups,
+    report_title,
+    table_only,
+    tables_for,
+)
 
 if TYPE_CHECKING:
     # The store imports the report's serializers; the status is only read here.
@@ -252,6 +270,32 @@ def link(url: str, label: str | None = None) -> Markup:
     )
 
 
+_CODE_SPAN = re.compile(r"`([^`]+)`")
+
+
+def _prose(text: str) -> Child:
+    """Show Cernis's own prose, with its Markdown code spans as ``<code>``.
+
+    Some of Cernis's sentences are written for both reports and mark a command
+    or option as Markdown code (```--site-type```). In HTML each such span
+    becomes a ``<code>`` element, escaped like any other text (Session 14).
+
+    :param text: The sentence.
+    :return: Its text and ``<code>`` elements, in order.
+    """
+    parts = _CODE_SPAN.split(text)
+    return [el("code", None, part) if odd else part for odd, part in _alternating(parts)]
+
+
+def _alternating(parts: list[str]) -> list[tuple[bool, str]]:
+    """Mark the odd items of a split, the captured code spans.
+
+    :param parts: The pieces of :func:`re.split` with one group.
+    :return: Each piece, with whether it was a code span.
+    """
+    return [(index % 2 == 1, part) for index, part in enumerate(parts) if part]
+
+
 def _value(text: str) -> Markup:
     """Show an evidence value: whitespace collapsed, cut with its full length stated.
 
@@ -341,7 +385,10 @@ CSS = (
     "table{border-collapse:collapse;width:100%;font-size:.85rem}"
     "th,td{text-align:left;border-bottom:1px solid var(--nd);padding:.25rem .5rem;"
     "vertical-align:top;overflow-wrap:anywhere}"
-    ".receipts{overflow-x:auto}"
+    ".receipts,.table-wrap{overflow-x:auto}"
+    "caption{text-align:left;font-weight:600;padding:.25rem 0}"
+    "tr.matters td{font-weight:600}"
+    ".act-basis{border-left:3px solid var(--nd);margin:.25rem 0 .25rem .5rem;padding-left:.75rem}"
     "footer{margin-top:2rem;border-top:2px solid var(--blue);padding-top:1rem}"
     ".mark-nd{fill:var(--nd);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}"
     ".mark-obs{fill:var(--text);stroke:var(--text);stroke-width:5;stroke-miterlimit:10}"
@@ -458,11 +505,12 @@ def _summary_line(finding: Finding) -> Markup:
     )
 
 
-def _finding(finding: Finding, by_id: Mapping[str, Finding]) -> Markup:
+def _finding(finding: Finding, by_id: Mapping[str, Finding], expanded: bool = False) -> Markup:
     """Show one finding as a ``<details>`` with a stable anchor (its id).
 
     :param finding: The finding.
     :param by_id: Every finding in the run, by id.
+    :param expanded: Render it open (``--expanded``).
     :return: The element.
     """
     rows: list[Markup] = [
@@ -499,7 +547,7 @@ def _finding(finding: Finding, by_id: Mapping[str, Finding]) -> Markup:
         classes += " is-defect"
     return el(
         "details",
-        {"id": finding.id, "class": classes},
+        {"id": finding.id, "class": classes, "open": "" if expanded else None},
         _summary_line(finding),
         el("dl", {"class": "detail"}, rows),
     )
@@ -528,29 +576,35 @@ def _group_heading(group: Group, level: str) -> Markup:
     :return: The heading.
     """
     if group.pair is not None:
+        before, between = PAIR_HEADING.split("{original}")
+        middle = between.split("{copy}")[0]
         return el(
             level,
             None,
-            "Pair: ",
-            link(group.pair.copy),
-            " (copy of ",
+            before,
             link(group.pair.original),
-            ")",
+            middle,
+            link(group.pair.copy),
         )
     return el(level, None, link(group.subject or ""))
 
 
-def _ledger_text(ledger: "LedgerStatus | None") -> str:
-    """Say whether the run was recorded, with the tip or the reason.
+def _ledger_text(ledger: "LedgerStatus | None", rendered: Rendered | None = None) -> str:
+    """Say whether the run was recorded, with its ledger entry or the reason.
 
     :param ledger: The run's ledger status, or ``None`` without a store.
-    :return: The sentence.
+    :param rendered: How a stored run's report was rendered, for what its
+        record lacks, or ``None``.
+    :return: The sentence: ``Ledger: recorded, entry <sequence>, hash
+        <entry hash>``, the store's tip after the run.
     """
     if ledger is None:
         return "Ledger: not recorded: no receipt store was used for this report."
     if not ledger.recorded:
         return f"Ledger: not recorded: {ledger.reason or 'unknown reason'}"
-    text = f"Ledger: recorded, tip {ledger.tip}"
+    tip = ledger.tip
+    where = "" if tip is None else f", entry {tip.sequence}, hash {tip.entry_hash}"
+    text = f"Ledger: recorded{where}" + ledger_gaps(rendered)
     if ledger.reason is not None:
         text += f"; but {ledger.reason}"
     if ledger.checked_before is not None and ledger.checked_before.value == "NOT_DETERMINABLE":
@@ -558,12 +612,15 @@ def _ledger_text(ledger: "LedgerStatus | None") -> str:
     return text
 
 
-def _header(run: Run, title: str, ledger: "LedgerStatus | None") -> Markup:
+def _header(
+    run: Run, title: str, ledger: "LedgerStatus | None", rendered: Rendered | None
+) -> Markup:
     """Build the header: the mark, the title, the run, the times, and the ledger.
 
     :param run: The run.
     :param title: The report's title.
     :param ledger: The ledger status.
+    :param rendered: How a stored run's report was rendered, or ``None``.
     :return: The ``<header>``.
     """
     return el(
@@ -586,7 +643,8 @@ def _header(run: Run, title: str, ledger: "LedgerStatus | None") -> Markup:
                 {"class": "meta"},
                 f"Started {run.started_at.isoformat()} · Finished {run.finished_at.isoformat()}",
             ),
-            el("p", {"class": "meta"}, _ledger_text(ledger)),
+            el("p", {"class": "meta"}, _ledger_text(ledger, rendered)),
+            el("p", {"class": "meta"}, rendered.line()) if rendered is not None else None,
         ),
     )
 
@@ -605,7 +663,7 @@ def _site(site: SiteRecord) -> Markup:
             ": ",
             el("span", {"class": "assumed"}, "Assumed"),
             " ",
-            ASSUMED_NOTE,
+            _prose(ASSUMED_NOTE),
         )
     how: list[Child] = [f"Site type: {site.site_type} (", site.selection.value]
     if site.platform is not None:
@@ -616,17 +674,50 @@ def _site(site: SiteRecord) -> Markup:
     return el("li", None, link(site.origin), ": ", how)
 
 
-def _sites(run: Run) -> Markup:
-    """Build the Sites section.
+def _sources(run: Run, rendered: Rendered | None) -> list[Child]:
+    """Show where a run's URLs came from, saying where a stored run lacks part of it.
 
     :param run: The run.
+    :param rendered: How a stored run's report was rendered, or ``None``.
+    :return: A paragraph per source, with its notes.
+    """
+    shown: list[Child] = []
+    for source in run.sources:
+        what = "DEV user" if source.kind == "dev-user" else "sitemap"
+        if rendered is not None and rendered.lacks(MISSING_SOURCE_RECEIPTS):
+            receipts = "receipts not recorded"
+        else:
+            receipts = f"receipts {', '.join(source.receipt_ids) or 'none'}"
+        shown.append(
+            el(
+                "p",
+                None,
+                f"Source: {what} {source.query}: {len(source.listed)} listed ({receipts})",
+            )
+        )
+        if rendered is not None and rendered.lacks(MISSING_SOURCE_NOTES):
+            shown.append(el("p", None, "Notes: not recorded."))
+        elif source.notes:
+            shown.append(
+                el("ul", None, [el("li", None, link(n.url), f": {n.note}") for n in source.notes])
+            )
+    return shown
+
+
+def _sites(run: Run, rendered: Rendered | None = None) -> Markup:
+    """Build the Sites section: how each site was typed, the article sentence, and sources.
+
+    :param run: The run.
+    :param rendered: How a stored run's report was rendered, or ``None``.
     :return: The section.
     """
-    body: Child = (
-        el("ul", None, [_site(site) for site in run.sites])
-        if run.sites
-        else el("p", None, "This run recorded no sites.")
-    )
+    gaps = not_recorded(rendered, run)
+    if run.sites:
+        body: Child = el("ul", None, [_site(site) for site in run.sites])
+    elif gaps:
+        body = None
+    else:
+        body = el("p", None, "This run recorded no sites.")
     skips: Child = None
     if run.platform_skips:
         skips = [
@@ -649,8 +740,11 @@ def _sites(run: Run) -> Markup:
         "section",
         {"id": "sites", "aria-labelledby": "sites-h"},
         el("h2", {"id": "sites-h"}, "Sites"),
+        el("p", None, ARTICLE_ONLY),
         body,
+        [el("p", None, gap) for gap in gaps],
         skips,
+        _sources(run, rendered),
     )
 
 
@@ -692,60 +786,88 @@ def _summary(run: Run) -> Markup:
     )
 
 
-def _act_item(finding: Finding, by_id: Mapping[str, Finding]) -> Markup:
-    """Show one thing the author can act on: summary, check, what it rests on, evidence.
+def _act_line(finding: Finding) -> Markup:
+    """Name one finding inside an action item: badge, defect, summary, check.
 
-    :param finding: An AUTHOR defect or recommendation.
-    :param by_id: Every finding in the run, by id.
-    :return: The item.
+    :param finding: The finding.
+    :return: A paragraph.
     """
-    evidence = _evidence_list(finding)
     return el(
-        "div",
-        {"class": "act-item"},
-        el(
-            "p",
-            None,
-            _badge(finding.status),
-            el("span", {"class": "defect"}, "Defect") if finding.defect else None,
-            " ",
-            el("a", {"href": f"#{finding.id}"}, finding.summary),
-            " ",
-            el("code", None, finding.check_id),
-        ),
-        [el("p", {"class": "muted"}, "Based on:"), _based_on(finding, by_id)]
-        if finding.status is Status.RECOMMENDATION
-        else None,
-        el("details", None, el("summary", None, "Evidence"), evidence)
-        if evidence is not None
-        else None,
+        "p",
+        None,
+        _badge(finding.status),
+        el("span", {"class": "defect"}, "Defect") if finding.defect else None,
+        " ",
+        el("a", {"href": f"#{finding.id}"}, finding.summary),
+        " ",
+        el("code", None, finding.check_id),
     )
 
 
-def _actionable(run: Run, by_id: Mapping[str, Finding]) -> Markup:
-    """Build What you can act on: open, by page; a plain sentence when empty.
+def _act_evidence(finding: Finding, expanded: bool) -> Markup | None:
+    """Show a finding's evidence inside an action item, closed unless ``--expanded``.
+
+    :param finding: The finding.
+    :param expanded: Render it open.
+    :return: The ``<details>``, or ``None`` without evidence.
+    """
+    evidence = _evidence_list(finding)
+    if evidence is None:
+        return None
+    return el(
+        "details", {"open": "" if expanded else None}, el("summary", None, "Evidence"), evidence
+    )
+
+
+def _act_item(item: ActionItem, expanded: bool) -> Markup:
+    """Show one thing the author can act on: the recommendation, and what it rests on.
+
+    :param item: A recommendation with the findings it is based on, or a defect.
+    :param expanded: Render its evidence open.
+    :return: The item.
+    """
+    basis: Child = None
+    if item.basis:
+        basis = [
+            el("p", {"class": "muted"}, "Based on:"),
+            [
+                el("div", {"class": "act-basis"}, _act_line(f), _act_evidence(f, expanded))
+                for f in item.basis
+            ],
+        ]
+    return el(
+        "div",
+        {"class": "act-item"},
+        _act_line(item.lead),
+        basis,
+        _act_evidence(item.lead, expanded),
+    )
+
+
+def _actionable(run: Run, by_id: Mapping[str, Finding], expanded: bool = False) -> Markup:
+    """Build What you can act on: one item per thing to do, open, by page.
 
     :param run: The run.
     :param by_id: Every finding in the run, by id.
+    :param expanded: Render each item's evidence open.
     :return: The section.
     """
-    chosen = actionable(run)
-    heading = el("h2", {"id": "actionable-h"}, f"What you can act on ({len(chosen)})")
-    if not chosen:
+    items = action_items(actionable(run), by_id)
+    heading = el("h2", {"id": "actionable-h"}, f"What you can act on ({len(items)})")
+    if not items:
         return el(
             "section",
             {"id": "actionable", "aria-labelledby": "actionable-h"},
             heading,
             el("p", None, NOTHING),
         )
-    ids = {finding.id for finding in chosen}
     body: list[Child] = [el("p", None, ASSUMED_PAGES) if any_assumed(run) else None]
     for group in page_groups(run):
         parts: list[Child] = []
         for part in group.parts:
-            mine = [f for f in run.findings if f.id in ids and part.holds(f)]
+            mine = [item for item in items if part.holds(item.lead)]
             if mine:
-                parts += [_part_heading(group, part, "h4"), [_act_item(f, by_id) for f in mine]]
+                parts += [_part_heading(group, part, "h4"), [_act_item(i, expanded) for i in mine]]
         if parts:
             body += [_group_heading(group, "h3"), parts]
     return el(
@@ -755,36 +877,98 @@ def _actionable(run: Run, by_id: Mapping[str, Finding]) -> Markup:
     )
 
 
-def _findings(run: Run, by_id: Mapping[str, Finding]) -> Markup:
+def _table(table: TargetTable, rows: list[Finding]) -> Markup:
+    """Show one per-target check's findings on a page as one table.
+
+    Each row keeps its finding's anchor: the row is the anchor when the
+    finding is shown only here, and links to the full finding otherwise.
+
+    :param table: The check's table.
+    :param rows: Its findings on the page.
+    :return: The table, in a scrolling wrapper.
+    """
+    head = el(
+        "tr", None, [el("th", {"scope": "col"}, name) for name in (*table.columns, "Finding")]
+    )
+    body = []
+    for finding in rows:
+        listed = table.is_listed(finding)
+        cells = table.cells(finding)
+        first: Child = link(cells[0]) if cells[0].startswith("http") else el("code", None, cells[0])
+        anchor: Child = (
+            el("a", {"href": f"#{finding.id}"}, finding.id)
+            if listed
+            else el("code", None, finding.id)
+        )
+        body.append(
+            el(
+                "tr",
+                {
+                    "id": None if listed else finding.id,
+                    "data-finding": finding.id,
+                    "class": "matters" if listed else None,
+                },
+                el("td", None, first),
+                [el("td", None, cell) for cell in cells[1:]],
+                el("td", None, anchor),
+            )
+        )
+    return el(
+        "div",
+        {"class": "table-wrap"},
+        el(
+            "table",
+            {"data-check": table.check_id},
+            el("caption", None, f"{table.title} ({table.check_id}, {len(rows)})"),
+            el("thead", None, head),
+            el("tbody", None, body),
+        ),
+    )
+
+
+def _findings(run: Run, by_id: Mapping[str, Finding], expanded: bool = False) -> Markup:
     """Build All findings: site-level first, then by page (pairs together), then by status.
+
+    On each page, each per-target check is one table first; a status list
+    then shows every other finding, and each tabled one that matters.
 
     :param run: The run.
     :param by_id: Every finding in the run, by id.
+    :param expanded: Render every finding open.
     :return: The section.
     """
     body: list[Child] = []
     site = [f for f in run.findings if f.check_id in SITE_LEVEL]
     if site:
-        body += [el("h3", None, "Site"), [_finding(f, by_id) for f in site]]
+        body += [el("h3", None, "Site"), [_finding(f, by_id, expanded) for f in site]]
     for group in page_groups(run):
         parts: list[Child] = []
         for part in group.parts:
-            statuses: list[Child] = []
+            here = [f for f in run.findings if f.check_id not in SITE_LEVEL and part.holds(f)]
+            hidden = table_only(here)
             # One level below the part's heading, or the page's when the part has none.
             level = "h4" if part.role is None else "h5"
+            statuses: list[Child] = []
             for status, label in _SECTIONS:
-                mine = [
-                    f
-                    for f in run.findings
-                    if f.status is status and f.check_id not in SITE_LEVEL and part.holds(f)
+                mine = [f for f in here if f.status is status]
+                if not mine:
+                    continue
+                shown = [f for f in mine if f.id not in hidden]
+                only = len(mine) - len(shown)
+                statuses += [
+                    el(level, None, f"{label} ({len(mine)})"),
+                    el(
+                        "p",
+                        {"class": "muted"},
+                        f"{only} of these are shown only in the tables above.",
+                    )
+                    if only
+                    else None,
+                    [_finding(f, by_id, expanded) for f in shown],
                 ]
-                if mine:
-                    statuses += [
-                        el(level, None, f"{label} ({len(mine)})"),
-                        [_finding(f, by_id) for f in mine],
-                    ]
-            if statuses:
-                parts += [_part_heading(group, part, "h4"), statuses]
+            tables = [_table(table, rows) for table, rows in tables_for(here)]
+            if statuses or tables:
+                parts += [_part_heading(group, part, "h4"), tables, statuses]
         if parts:
             body += [_group_heading(group, "h3"), parts]
     return el(
@@ -847,12 +1031,22 @@ def _footer(run: Run) -> Markup:
     )
 
 
-def report_html(run: Run, ledger: "LedgerStatus | None" = None) -> str:
+def report_html(
+    run: Run,
+    ledger: "LedgerStatus | None" = None,
+    *,
+    rendered: Rendered | None = None,
+    expanded: bool = False,
+) -> str:
     """Render a run as the HTML report.
 
     :param run: The run.
     :param ledger: Whether the run went to the receipt store, or ``None``
         when there is no store (the header then says it was not recorded).
+    :param rendered: For a stored run (``cernis report``): how it was
+        rendered, and what its record lacks; ``None`` for a new run.
+    :param expanded: Render every ``<details>`` open, for printing and for
+        reading without clicking (``--expanded``).
     :return: The document, with a trailing newline.
     """
     found = report_title(run)
@@ -874,14 +1068,14 @@ def report_html(run: Run, ledger: "LedgerStatus | None" = None) -> str:
         el(
             "div",
             {"class": "page"},
-            _header(run, title, ledger),
+            _header(run, title, ledger, rendered),
             el(
                 "main",
                 None,
-                _sites(run),
+                _sites(run, rendered),
                 _summary(run),
-                _actionable(run, by_id),
-                _findings(run, by_id),
+                _actionable(run, by_id, expanded),
+                _findings(run, by_id, expanded),
             ),
             _footer(run),
         ),

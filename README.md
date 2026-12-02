@@ -195,6 +195,37 @@ cernis pair --original https://www.example.com/blog/my-post/ \
 cernis pairs --map cernis-map.toml    # every [[pair]] in the map
 ```
 
+A complete map to copy and edit, with a WordPress blog under `/blog/` and a
+static site at the root of its host. `cernis pairs --help` shows the same map,
+and it is in the repository as
+[docs/examples/cernis-map.toml](https://github.com/kenwalger/cernis/blob/main/docs/examples/cernis-map.toml):
+
+```toml
+# A Cernis map: say what kind of site each of your sites is, and list cross-posts.
+# Copy this file, change the URLs to yours, and run:
+#   cernis pairs --map cernis-map.toml
+format = 1
+
+# A WordPress blog under /blog/ on its host.
+[[site]]
+prefix = "https://www.example.com/blog/"
+type = "wordpress"
+
+# A static site you build and deploy yourself, at the root of its host.
+[[site]]
+prefix = "https://notes.example.org/"
+type = "owned"
+
+# One original and its copy elsewhere. Add a [[pair]] for each cross-post,
+# or leave the pairs out and use: cernis pairs --from-dev-user <user> --map cernis-map.toml
+[[pair]]
+original = { url = "https://www.example.com/blog/my-post/" }
+copy = { url = "https://dev.to/example/my-post-1a2b" }
+```
+
+If a map cannot be read, Cernis names the problem (the file, the line, or the
+key) and points back to this example.
+
 A pair in the map names one original and either one `copy` or several
 `copies`, each audited as its own pair:
 
@@ -235,19 +266,27 @@ cernis fetch <url>                                       # fetch only, and print
 `audit`, `pair`, and `pairs` write one of three formats:
 
 - `--format md` (the default) and `--format html` are for people. Both start
-  with **What you can act on**: every defect whose actor is you (`AUTHOR`)
-  and every recommendation addressed to you, grouped by page with each pair
-  together, each with the observations it rests on and its evidence. If any
-  site was assumed to be yours, the section says so once at its top. If
+  with **What you can act on**: one item per thing to do, each a
+  recommendation addressed to you with the observations it rests on (and
+  their evidence) inside it, or a defect of yours that no recommendation
+  covers, grouped by page with each pair together (the original first). If
+  any site was assumed to be yours, the section says so once at its top. If
   there is nothing, it says only "Nothing here for you to act on." The full
-  findings follow.
+  findings follow, with two checks that report one finding per target shown
+  as one table per page: `epi.robots.access` (a row per crawler) and
+  `epi.links.resolve` (a row per link). A defect, a blocked crawler, or
+  anything not determinable in a table is also listed in full.
 - The HTML report is one file with no script and nothing fetched from
   anywhere (its stylesheet and the Cernis mark are inline), light or dark
   with your system, readable on a phone, and printable. Each finding opens
   to show its evidence, receipt, and check version, and each recommendation
   links to the observations it rests on. Everything taken from an audited
-  page is shown as text, never as markup. See
-  [an example](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md).
+  page is shown as text, never as markup. `--expanded` renders every
+  finding open, for printing and for reading without clicking. See
+  [a before-and-after pair of example reports](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md):
+  [before](https://github.com/kenwalger/cernis/blob/main/docs/examples/report-before.html)
+  and [after](https://github.com/kenwalger/cernis/blob/main/docs/examples/report-after.html)
+  a structured-data fix.
 - `--format json` is the contract for programs:
   [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md).
 
@@ -289,12 +328,25 @@ Cernis prints the ledger's tip, and the report's header records it. Page
 bodies are never stored there; they stay in the cache.
 
 ```bash
-cernis runs                      # every stored run: id, times, subjects, counts
+cernis runs                      # every stored run: id, times, command, pages, counts
+cernis runs --limit 5            # the five most recent
+cernis report --run <id> --format html --output report.html   # a stored run's report again
 cernis history <url>             # every stored run that audited the URL, its findings by key
 cernis store verify              # check the whole chain against the anchored tip
 cernis diff <url>                # what changed between its two most recent runs, and why
 cernis evaluate c4 --run <id>    # claim C-4's rules over one stored run
 ```
+
+`cernis report --run <id>` renders a stored run's report again from the
+store alone, with no request: the store is verified first, and every finding
+keeps the check version it was recorded with. As JSON it is the report the
+run wrote, byte for byte. As Markdown or HTML it adds one line, "Rendered from
+the store by Cernis <version> on <date>." Runs stored by older versions of
+Cernis lack some of what reports show now; the Markdown and HTML reports say
+"not recorded" where each would be, and JSON is refused for them (exit 3),
+naming what is missing. It exits 0, 1 when the store fails verification, 2
+for a run id the store does not hold, 3 for JSON from an incomplete run, and
+4 for a met `--fail-on`, which means the same as for `audit`.
 
 Every command writes UTF-8. `runs`, `history`, `diff`, and `evaluate` take
 `--output <file>` too, which is the reliable way to save their output from
@@ -309,6 +361,10 @@ calendar, a platform's render timestamps, a CMS update. Cernis reports each of
 those, and who controls it, rather than hiding it.
 
 ## What it checks today
+
+Cernis audits each URL as an article. On pages that aren't articles, such as
+a home page, article recommendations may not apply. Every report says so
+once, since Cernis cannot tell which pages are not articles.
 
 Checks on the page itself (peritext):
 
@@ -378,7 +434,7 @@ predicting what it will do for you.
 - [docs/PAIR-MAP.md](https://github.com/kenwalger/cernis/blob/main/docs/PAIR-MAP.md): the map file format
 - [docs/PLATFORMS.md](https://github.com/kenwalger/cernis/blob/main/docs/PLATFORMS.md): platform plugins, and how to write one
 - [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md): the report formats and their version policy
-- [docs/examples/](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md): an example HTML report
+- [docs/examples/](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md): example HTML reports, before and after a fix, and a map to copy
 - [CHANGELOG.md](https://github.com/kenwalger/cernis/blob/main/CHANGELOG.md): what changed in each release
 - [docs/adr/](https://github.com/kenwalger/cernis/tree/main/docs/adr/): architecture decisions
 - [docs/RELEASING.md](https://github.com/kenwalger/cernis/blob/main/docs/RELEASING.md): how releases are made

@@ -57,8 +57,8 @@ class MemoryStore:
         :return: The entries, in sequence order.
         """
         found = (
-            parse_entry(number, entry.content, entry.idempotency_key)
-            for number, (entry, _) in enumerate(self._entries, start=1)
+            parse_entry(number, entry.content, entry.idempotency_key, digest)
+            for number, (entry, digest) in enumerate(self._entries, start=1)
         )
         return [entry for entry in found if entry is not None]
 
@@ -119,7 +119,7 @@ class _MemoryWriter:
     def __init__(self, store: MemoryStore) -> None:
         self._store = store
 
-    def record(self, run: Run) -> Recorded:
+    def record(self, run: Run, *, command: str | None = None) -> Recorded:
         """Record a completed run.
 
         A :class:`~cernis.store.base.StoreError` from
@@ -127,10 +127,13 @@ class _MemoryWriter:
         run's id) reaches the caller, and nothing is appended.
 
         :param run: The run.
+        :param command: The command that made it, kept in the run record.
         :return: What was recorded.
         """
         before = self._store.verify()
-        prepared = run_entries(run, anchor_status="verified" if before.entries_checked else "empty")
+        prepared = run_entries(
+            run, anchor_status="verified" if before.entries_checked else "empty", command=command
+        )
         prefix = f"cernis/{run.id}/"
         recorded = {
             entry.idempotency_key: entry.payload_hash

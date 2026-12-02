@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><title>Cernis audit</title>
-<style>:root{--bg:#FFFFFF;--surface:#F6F8FA;--text:#111111;--muted:#4B5563;--blue:#477AA3;--nd:#C9D3DC;color-scheme:light dark}@media (prefers-color-scheme: dark){:root{--bg:#0D1117;--surface:#161B22;--text:#F2F2F2;--muted:#B6C2CF;--blue:#689BC3;--nd:#34495A;}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}.page{max-width:60rem;margin:0 auto;padding:1rem}header{display:flex;gap:1rem;align-items:flex-start;border-bottom:2px solid var(--blue);padding-bottom:1rem}header svg{flex:none;width:2.5rem;height:auto}header>div{min-width:0}h1{font-size:1.5rem;margin:0 0 .5rem}h2{font-size:1.25rem;margin:2rem 0 .75rem}h3{font-size:1.1rem;margin:1.5rem 0 .5rem}h4,h5{font-size:1rem;margin:1rem 0 .5rem}a{color:var(--text);text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.meta,.muted{color:var(--muted)}.meta{margin:0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;word-break:break-word}.url,.cut{overflow-wrap:anywhere}ul{padding-left:1.25rem}dl.counts{display:grid;grid-template-columns:max-content max-content;gap:.25rem 1rem}dl.counts dd{margin:0}dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:.5rem 0}dl.detail dt{color:var(--muted)}dl.detail dd{margin:0;min-width:0}details.finding,.act-item{background:var(--surface);border:1px solid var(--nd);border-radius:4px;margin:.5rem 0;padding:.5rem .75rem}details.finding>summary,details.actionable>summary{cursor:pointer}details.actionable>summary>h2{display:inline}.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:0 .4rem;border-radius:3px;margin-right:.25rem}.badge-observed{border:2px solid var(--text);background:var(--text);color:var(--bg)}.badge-recommendation{border:2px solid var(--blue);background:transparent;color:var(--text)}.badge-not-determinable{border:2px dashed var(--blue);background:var(--nd);color:var(--text)}.defect{font-weight:700;text-transform:uppercase;font-size:.8rem;border-bottom:2px solid var(--text)}.actor{font-size:.8rem;font-weight:600;margin-right:.25rem}.assumed{font-weight:700;border-bottom:2px dashed var(--blue)}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:left;border-bottom:1px solid var(--nd);padding:.25rem .5rem;vertical-align:top;overflow-wrap:anywhere}.receipts{overflow-x:auto}footer{margin-top:2rem;border-top:2px solid var(--blue);padding-top:1rem}.mark-nd{fill:var(--nd);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}.mark-obs{fill:var(--text);stroke:var(--text);stroke-width:5;stroke-miterlimit:10}.mark-rec{fill:var(--blue);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}@media (max-width:40rem){.page{padding:.75rem}dl.detail{grid-template-columns:1fr}header{flex-direction:column}}@media print{:root{--bg:#FFFFFF;--surface:#FFFFFF;--text:#000000;--muted:#333333;--blue:#477AA3;--nd:#C9D3DC}body{font-size:11pt}.page{max-width:none}details.finding,.act-item{break-inside:avoid}a{text-decoration:underline}}</style></head>
+<style>:root{--bg:#FFFFFF;--surface:#F6F8FA;--text:#111111;--muted:#4B5563;--blue:#477AA3;--nd:#C9D3DC;color-scheme:light dark}@media (prefers-color-scheme: dark){:root{--bg:#0D1117;--surface:#161B22;--text:#F2F2F2;--muted:#B6C2CF;--blue:#689BC3;--nd:#34495A;}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}.page{max-width:60rem;margin:0 auto;padding:1rem}header{display:flex;gap:1rem;align-items:flex-start;border-bottom:2px solid var(--blue);padding-bottom:1rem}header svg{flex:none;width:2.5rem;height:auto}header>div{min-width:0}h1{font-size:1.5rem;margin:0 0 .5rem}h2{font-size:1.25rem;margin:2rem 0 .75rem}h3{font-size:1.1rem;margin:1.5rem 0 .5rem}h4,h5{font-size:1rem;margin:1rem 0 .5rem}a{color:var(--text);text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.meta,.muted{color:var(--muted)}.meta{margin:0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;word-break:break-word}.url,.cut{overflow-wrap:anywhere}ul{padding-left:1.25rem}dl.counts{display:grid;grid-template-columns:max-content max-content;gap:.25rem 1rem}dl.counts dd{margin:0}dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:.5rem 0}dl.detail dt{color:var(--muted)}dl.detail dd{margin:0;min-width:0}details.finding,.act-item{background:var(--surface);border:1px solid var(--nd);border-radius:4px;margin:.5rem 0;padding:.5rem .75rem}details.finding>summary,details.actionable>summary{cursor:pointer}details.actionable>summary>h2{display:inline}.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:0 .4rem;border-radius:3px;margin-right:.25rem}.badge-observed{border:2px solid var(--text);background:var(--text);color:var(--bg)}.badge-recommendation{border:2px solid var(--blue);background:transparent;color:var(--text)}.badge-not-determinable{border:2px dashed var(--blue);background:var(--nd);color:var(--text)}.defect{font-weight:700;text-transform:uppercase;font-size:.8rem;border-bottom:2px solid var(--text)}.actor{font-size:.8rem;font-weight:600;margin-right:.25rem}.assumed{font-weight:700;border-bottom:2px dashed var(--blue)}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:left;border-bottom:1px solid var(--nd);padding:.25rem .5rem;vertical-align:top;overflow-wrap:anywhere}.receipts,.table-wrap{overflow-x:auto}caption{text-align:left;font-weight:600;padding:.25rem 0}tr.matters td{font-weight:600}.act-basis{border-left:3px solid var(--nd);margin:.25rem 0 .25rem .5rem;padding-left:.75rem}footer{margin-top:2rem;border-top:2px solid var(--blue);padding-top:1rem}.mark-nd{fill:var(--nd);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}.mark-obs{fill:var(--text);stroke:var(--text);stroke-width:5;stroke-miterlimit:10}.mark-rec{fill:var(--blue);stroke:var(--blue);stroke-width:5;stroke-miterlimit:10}@media (max-width:40rem){.page{padding:.75rem}dl.detail{grid-template-columns:1fr}header{flex-direction:column}}@media print{:root{--bg:#FFFFFF;--surface:#FFFFFF;--text:#000000;--muted:#333333;--blue:#477AA3;--nd:#C9D3DC}body{font-size:11pt}.page{max-width:none}details.finding,.act-item{break-inside:avoid}a{text-decoration:underline}}</style></head>
 <body><div class="page"><header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152.21 189.83" role="img" aria-label="Cernis"><path class="mark-nd" d="M43.71,109.25v-28.67c0-7.75,1.04-14.5,3.11-20.23H6.76c-2.84,10.59-4.26,22.54-4.26,35.85,0,14.86,1.76,27.92,5.3,39.15h41.8c-3.93-6.86-5.89-15.56-5.89-26.1Z"></path><path class="mark-obs" d="M148.93,144.58c-6.66,13.48-15.45,23.98-26.37,31.49s-24.57,11.26-40.96,11.26-30-3.41-41.85-10.24c-11.87-6.82-21.04-16.98-27.52-30.46-1.7-3.53-3.18-7.29-4.43-11.28h41.8c1.28,2.25,2.78,4.3,4.48,6.16,6.91,7.51,16.09,11.26,27.52,11.26,9.56,0,17.19-2.6,22.91-7.81,5.72-5.2,9.94-11.47,12.68-18.81l31.74,18.43Z"></path><path class="mark-rec" d="M122.43,12.74c-10.84-6.82-24.44-10.24-40.83-10.24s-30,3.63-41.85,10.88c-11.87,7.26-21.04,17.84-27.52,31.74-2.2,4.72-4.03,9.79-5.47,15.23h40.06c1.71-4.74,4.14-8.79,7.26-12.15,6.91-7.43,16.09-11.14,27.52-11.14,9.56,0,16.94,2.26,22.15,6.78,5.2,4.53,8.91,10.54,11.13,18.05l33.54-17.41c-6.49-14.33-15.15-24.91-25.99-31.74Z"></path></svg><div><h1>Cernis audit</h1>
 <p class="meta">Run <code>20261030T120000Z-0a1b2c</code> · Cernis <CERNIS_VERSION></p>
 <p class="meta">Started 2026-10-30T12:00:00+00:00 · Finished 2026-10-30T12:00:01+00:00</p>
@@ -8,6 +8,7 @@
 </div>
 </header>
 <main><section id="sites" aria-labelledby="sites-h"><h2 id="sites-h">Sites</h2>
+<p>Cernis audits each URL as an article. On pages that aren&#x27;t articles, such as a home page, article recommendations may not apply.</p>
 <ul><li><a href="https://dev.to" rel="noopener noreferrer nofollow">https://dev.to</a>: Site type: dev (host)</li>
 <li><a href="https://blog.example.com" rel="noopener noreferrer nofollow">https://blog.example.com</a>: Site type: wordpress (declared)</li>
 </ul>
@@ -29,64 +30,67 @@
 </ul>
 <p>Articles with at least one AUTHOR defect: 2 of 3.</p>
 </section>
-<section id="actionable" aria-labelledby="actionable-h"><details class="actionable" open><summary><h2 id="actionable-h">What you can act on (10)</h2>
+<section id="actionable" aria-labelledby="actionable-h"><details class="actionable" open><summary><h2 id="actionable-h">What you can act on (6)</h2>
 </summary>
 <h3><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a></h3>
-<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-086">Update or remove the article&#x27;s link to https://www.example.org/paper.</a> <code>epi.links.resolve</code></p>
+<p class="muted">Based on:</p>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-010">receipt r-010</a>)</li>
 </ul>
 </details>
 </div>
-<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-087">Update or remove the article&#x27;s link to https://dev.to/example-author/another-post-3c4d.</a> <code>epi.links.resolve</code></p>
+<p class="muted">Based on:</p>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <code>epi.links.resolve</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-011">receipt r-011</a>)</li>
 </ul>
 </details>
 </div>
-<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-086">Update or remove the article&#x27;s link to https://www.example.org/paper.</a> <code>epi.links.resolve</code></p>
-<p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-083">The link https://www.example.org/paper answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-083)</span></li>
-</ul>
-</div>
-<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-087">Update or remove the article&#x27;s link to https://dev.to/example-author/another-post-3c4d.</a> <code>epi.links.resolve</code></p>
-<p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-084">The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.</a> <span class="muted">(epi.links.resolve, f-084)</span></li>
-</ul>
 </div>
 <h3><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a></h3>
-<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <code>peri.canonical.single</code></p>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-042">Remove the extra canonical links so that the page declares one canonical URL, the page&#x27;s preferred URL.</a> <code>peri.canonical.single</code></p>
+<p class="muted">Based on:</p>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <code>peri.canonical.single</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://blog.example.com/two-canonicals/</code> (<a href="#r-004">receipt r-004</a>)</li>
 <li><code>head &gt; link[rel=&quot;canonical&quot;] href</code>: <code>https://dev.to/example-author/two-canonicals-5e6f</code> (<a href="#r-004">receipt r-004</a>)</li>
 </ul>
 </details>
 </div>
-<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-042">Remove the extra canonical links so that the page declares one canonical URL, the page&#x27;s preferred URL.</a> <code>peri.canonical.single</code></p>
-<p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-029">The page declares 2 canonical links that name different URLs.</a> <span class="muted">(peri.canonical.single, f-029)</span></li>
-</ul>
 </div>
 <div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-047">Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.</a> <code>peri.jsonld.article</code></p>
 <p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-043">The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.</a> <span class="muted">(peri.jsonld.article, f-043)</span></li>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span> <a href="#f-043">The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.</a> <code>peri.jsonld.article</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>the whole document</code>: searched for <code>a JSON-LD item whose @type is Article, BlogPosting, NewsArticle, or TechArticle (top level, in a top-level array, or in an @graph)</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
 </ul>
+</details>
+</div>
 </div>
 <div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-048">Add the article&#x27;s author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.</a> <code>peri.author</code></p>
 <p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-045">The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.</a> <span class="muted">(peri.author, f-045)</span></li>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span> <a href="#f-045">The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.</a> <code>peri.author</code></p>
+<details><summary>Evidence</summary>
+<ul class="evidence"><li><code>the whole document</code>: searched for <code>&lt;meta name=&quot;author&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>&lt;meta property=&quot;article:author&quot;&gt;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>author in an article-type JSON-LD item</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
+<li><code>the whole document</code>: searched for <code>an &lt;a&gt; or &lt;link&gt; with rel=&quot;author&quot;</code>, found none (<a href="#r-004">receipt r-004</a>)</li>
 </ul>
+</details>
 </div>
-<div class="act-item"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <code>epi.canonical.resolves</code></p>
+</div>
+<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-090">Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.</a> <code>epi.canonical.resolves</code></p>
+<p class="muted">Based on:</p>
+<div class="act-basis"><p><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <code>epi.canonical.resolves</code></p>
 <details><summary>Evidence</summary>
 <ul class="evidence"><li><code>HTTP status</code>: <code>404</code> (<a href="#r-012">receipt r-012</a>)</li>
 </ul>
 </details>
 </div>
-<div class="act-item"><p><span class="badge badge-recommendation">Recommendation</span> <a href="#f-090">Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.</a> <code>epi.canonical.resolves</code></p>
-<p class="muted">Based on:</p>
-<ul class="based-on"><li><a href="#f-089">The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.</a> <span class="muted">(epi.canonical.resolves, f-089)</span></li>
-</ul>
 </div>
 </details>
 </section>
@@ -115,7 +119,34 @@
 </dl>
 </details>
 <h3><a href="https://dev.to/example-author/a-synthetic-post-1a2b" rel="noopener noreferrer nofollow">https://dev.to/example-author/a-synthetic-post-1a2b</a></h3>
+<div class="table-wrap"><table data-check="epi.robots.access"><caption>robots.txt, per crawler (epi.robots.access, 14)</caption><thead><tr><th scope="col">Crawler</th><th scope="col">Operator</th><th scope="col">Access</th><th scope="col">Group</th><th scope="col">Rule</th><th scope="col">Finding</th></tr>
+</thead>
+<tbody><tr id="f-069" data-finding="f-069"><td><code>*</code></td><td>general crawlers</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-069</code></td></tr>
+<tr id="f-070" data-finding="f-070"><td><code>GPTBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-070</code></td></tr>
+<tr id="f-071" data-finding="f-071"><td><code>ChatGPT-User</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-071</code></td></tr>
+<tr id="f-072" data-finding="f-072"><td><code>OAI-SearchBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-072</code></td></tr>
+<tr id="f-073" data-finding="f-073"><td><code>ClaudeBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-073</code></td></tr>
+<tr id="f-074" data-finding="f-074"><td><code>Claude-User</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-074</code></td></tr>
+<tr id="f-075" data-finding="f-075"><td><code>Claude-SearchBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-075</code></td></tr>
+<tr id="f-076" data-finding="f-076"><td><code>Google-Extended</code></td><td>Google</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-076</code></td></tr>
+<tr id="f-077" data-finding="f-077"><td><code>PerplexityBot</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-077</code></td></tr>
+<tr id="f-078" data-finding="f-078"><td><code>Perplexity-User</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-078</code></td></tr>
+<tr id="f-079" data-finding="f-079"><td><code>CCBot</code></td><td>Common Crawl</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-079</code></td></tr>
+<tr id="f-080" data-finding="f-080"><td><code>Applebot-Extended</code></td><td>Apple</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-080</code></td></tr>
+<tr id="f-081" data-finding="f-081"><td><code>Amazonbot</code></td><td>Amazon</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-081</code></td></tr>
+<tr id="f-082" data-finding="f-082"><td><code>Meta-ExternalAgent</code></td><td>Meta</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-082</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap"><table data-check="epi.links.resolve"><caption>Links in the article, per link (epi.links.resolve, 2)</caption><thead><tr><th scope="col">Link</th><th scope="col">Outcome</th><th scope="col">Status</th><th scope="col">Finding</th></tr>
+</thead>
+<tbody><tr data-finding="f-083" class="matters"><td><a href="https://www.example.org/paper" rel="noopener noreferrer nofollow">https://www.example.org/paper</a></td><td>404 (leads to no page)</td><td>observed</td><td><a href="#f-083">f-083</a></td></tr>
+<tr data-finding="f-084" class="matters"><td><a href="https://dev.to/example-author/another-post-3c4d" rel="noopener noreferrer nofollow">https://dev.to/example-author/another-post-3c4d</a></td><td>404 (leads to no page)</td><td>observed</td><td><a href="#f-084">f-084</a></td></tr>
+</tbody>
+</table>
+</div>
 <h4>Observed (44)</h4>
+<p class="muted">14 of these are shown only in the tables above.</p>
 <details id="f-001" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.present</code> <span class="summary-text">The page declares a canonical link.</span></summary>
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-001</code></dd>
@@ -423,160 +454,6 @@
 </dd>
 </dl>
 </details>
-<details id="f-069" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-069</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-070" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-070</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-071" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-071</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-072" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-072</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-073" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-073</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-074" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-074</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-075" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-075</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-076" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-076</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-077" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-077</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-078" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-078</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-079" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-079</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-080" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-080</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-081" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-081</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-082" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">PLATFORM</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-082</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://dev.to/robots.txt</code>: <code>404</code> (<a href="#r-001">receipt r-001</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
 <details id="f-083" class="finding finding-observed is-defect"><summary><span class="badge badge-observed">Observed</span><span class="defect">Defect</span> <span class="actor">AUTHOR</span><code>epi.links.resolve</code> <code>https://www.example.org/paper</code> <span class="summary-text">The link https://www.example.org/paper answers 404, so it leads to no page.</span></summary>
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-083</code></dd>
@@ -664,7 +541,27 @@
 </dl>
 </details>
 <h3><a href="https://blog.example.com/two-canonicals/" rel="noopener noreferrer nofollow">https://blog.example.com/two-canonicals/</a></h3>
+<div class="table-wrap"><table data-check="epi.robots.access"><caption>robots.txt, per crawler (epi.robots.access, 14)</caption><thead><tr><th scope="col">Crawler</th><th scope="col">Operator</th><th scope="col">Access</th><th scope="col">Group</th><th scope="col">Rule</th><th scope="col">Finding</th></tr>
+</thead>
+<tbody><tr id="f-091" data-finding="f-091"><td><code>*</code></td><td>general crawlers</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-091</code></td></tr>
+<tr id="f-092" data-finding="f-092"><td><code>GPTBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-092</code></td></tr>
+<tr id="f-093" data-finding="f-093"><td><code>ChatGPT-User</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-093</code></td></tr>
+<tr id="f-094" data-finding="f-094"><td><code>OAI-SearchBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-094</code></td></tr>
+<tr id="f-095" data-finding="f-095"><td><code>ClaudeBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-095</code></td></tr>
+<tr id="f-096" data-finding="f-096"><td><code>Claude-User</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-096</code></td></tr>
+<tr id="f-097" data-finding="f-097"><td><code>Claude-SearchBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-097</code></td></tr>
+<tr id="f-098" data-finding="f-098"><td><code>Google-Extended</code></td><td>Google</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-098</code></td></tr>
+<tr id="f-099" data-finding="f-099"><td><code>PerplexityBot</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-099</code></td></tr>
+<tr id="f-100" data-finding="f-100"><td><code>Perplexity-User</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-100</code></td></tr>
+<tr id="f-101" data-finding="f-101"><td><code>CCBot</code></td><td>Common Crawl</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-101</code></td></tr>
+<tr id="f-102" data-finding="f-102"><td><code>Applebot-Extended</code></td><td>Apple</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-102</code></td></tr>
+<tr id="f-103" data-finding="f-103"><td><code>Amazonbot</code></td><td>Amazon</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-103</code></td></tr>
+<tr id="f-104" data-finding="f-104"><td><code>Meta-ExternalAgent</code></td><td>Meta</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-104</code></td></tr>
+</tbody>
+</table>
+</div>
 <h4>Observed (36)</h4>
+<p class="muted">14 of these are shown only in the tables above.</p>
 <details id="f-028" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>peri.canonical.present</code> <span class="summary-text">The page declares 2 canonical links.</span></summary>
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-028</code></dd>
@@ -896,160 +793,6 @@
 </dd>
 </dl>
 </details>
-<details id="f-091" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-091</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-092" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-092</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-093" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-093</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-094" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-094</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-095" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-095</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-096" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-096</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-097" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-097</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-098" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-098</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-099" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-099</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-100" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-100</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-101" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-101</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-102" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-102</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-103" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-103</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-104" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-104</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
 <details id="f-105" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.sitemap.listed</code> <span class="summary-text">No sitemap was found: Cernis looked in robots.txt and at https://blog.example.com/sitemap.xml (answered 404); https://blog.example.com/wp-sitemap.xml (answered 404).</span></summary>
 <dl class="detail"><dt>Finding</dt>
 <dd><code>f-105</code></dd>
@@ -1128,161 +871,27 @@
 </dl>
 </details>
 <h3><a href="https://blog.example.com/gone/" rel="noopener noreferrer nofollow">https://blog.example.com/gone/</a></h3>
+<div class="table-wrap"><table data-check="epi.robots.access"><caption>robots.txt, per crawler (epi.robots.access, 14)</caption><thead><tr><th scope="col">Crawler</th><th scope="col">Operator</th><th scope="col">Access</th><th scope="col">Group</th><th scope="col">Rule</th><th scope="col">Finding</th></tr>
+</thead>
+<tbody><tr id="f-107" data-finding="f-107"><td><code>*</code></td><td>general crawlers</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-107</code></td></tr>
+<tr id="f-108" data-finding="f-108"><td><code>GPTBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-108</code></td></tr>
+<tr id="f-109" data-finding="f-109"><td><code>ChatGPT-User</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-109</code></td></tr>
+<tr id="f-110" data-finding="f-110"><td><code>OAI-SearchBot</code></td><td>OpenAI</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-110</code></td></tr>
+<tr id="f-111" data-finding="f-111"><td><code>ClaudeBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-111</code></td></tr>
+<tr id="f-112" data-finding="f-112"><td><code>Claude-User</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-112</code></td></tr>
+<tr id="f-113" data-finding="f-113"><td><code>Claude-SearchBot</code></td><td>Anthropic</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-113</code></td></tr>
+<tr id="f-114" data-finding="f-114"><td><code>Google-Extended</code></td><td>Google</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-114</code></td></tr>
+<tr id="f-115" data-finding="f-115"><td><code>PerplexityBot</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-115</code></td></tr>
+<tr id="f-116" data-finding="f-116"><td><code>Perplexity-User</code></td><td>Perplexity</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-116</code></td></tr>
+<tr id="f-117" data-finding="f-117"><td><code>CCBot</code></td><td>Common Crawl</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-117</code></td></tr>
+<tr id="f-118" data-finding="f-118"><td><code>Applebot-Extended</code></td><td>Apple</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-118</code></td></tr>
+<tr id="f-119" data-finding="f-119"><td><code>Amazonbot</code></td><td>Amazon</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-119</code></td></tr>
+<tr id="f-120" data-finding="f-120"><td><code>Meta-ExternalAgent</code></td><td>Meta</td><td>allowed</td><td>none (robots.txt answered 404)</td><td></td><td><code>f-120</code></td></tr>
+</tbody>
+</table>
+</div>
 <h4>Observed (14)</h4>
-<details id="f-107" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>*</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows general crawlers (*) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-107</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-108" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>GPTBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-108</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-109" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ChatGPT-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-109</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-110" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>OAI-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-110</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-111" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>ClaudeBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-111</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-112" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-112</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-113" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Claude-SearchBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-113</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-114" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Google-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-114</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-115" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>PerplexityBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-115</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-116" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Perplexity-User</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-116</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-117" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>CCBot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-117</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-118" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Applebot-Extended</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-118</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-119" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Amazonbot</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-119</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
-<details id="f-120" class="finding finding-observed"><summary><span class="badge badge-observed">Observed</span> <span class="actor">AUTHOR</span><code>epi.robots.access</code> <code>Meta-ExternalAgent</code> <span class="summary-text">robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.</span></summary>
-<dl class="detail"><dt>Finding</dt>
-<dd><code>f-120</code></dd>
-<dt>Check version</dt>
-<dd><code>epi.robots.access 2+c1+m2</code></dd>
-<dt>Evidence</dt>
-<dd><ul class="evidence"><li><code>https://blog.example.com/robots.txt</code>: <code>404</code> (<a href="#r-003">receipt r-003</a>)</li>
-</ul>
-</dd>
-</dl>
-</details>
+<p class="muted">14 of these are shown only in the tables above.</p>
 <h4>Not determinable (non liquet) (20)</h4>
 <details id="f-049" class="finding finding-not-determinable"><summary><span class="badge badge-not-determinable">Not determinable</span> <span class="actor">UNKNOWN</span><code>peri.canonical.present</code> <span class="summary-text">Whether the page declares a canonical link is not determinable: the request timed out.</span></summary>
 <dl class="detail"><dt>Finding</dt>

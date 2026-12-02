@@ -204,7 +204,7 @@ class LedgerStore:
         with self._ledger() as ledger:
             try:
                 read = [
-                    (entry.sequence, entry.sieved_content, entry.idempotency_key)
+                    (entry.sequence, entry.sieved_content, entry.idempotency_key, entry.entry_hash)
                     for entry in ledger.iter_entries()
                 ]
             except LedgerIntegrityError as exc:
@@ -213,7 +213,7 @@ class LedgerStore:
                 ) from exc
             except _LEDGER_ERRORS as exc:
                 raise StoreError(f"cannot read the ledger {self.ledger_path}: {exc}") from exc
-        parsed = (parse_entry(sequence, content, key) for sequence, content, key in read)
+        parsed = (parse_entry(*item) for item in read)
         return [entry for entry in parsed if entry is not None]
 
     def read_anchor(self) -> tuple[StoreTip | None, str]:
@@ -398,10 +398,11 @@ class _LedgerWriter:
             return "unreadable" if self._store.anchor_path.exists() else "missing"
         return "verified" if before.entries_checked else "empty"
 
-    def record(self, run: Run) -> Recorded:
+    def record(self, run: Run, *, command: str | None = None) -> Recorded:
         """Append a completed run, then anchor the new tip.
 
         :param run: The run.
+        :param command: The command that made it, kept in the run record.
         :return: What was recorded.
         :raises StoreIntegrityError: If the ledger fails verification first;
             it takes no new entries then.
@@ -420,7 +421,7 @@ class _LedgerWriter:
                 before.failure_reason or "FAILED",
                 f"run {run.id} was not recorded",
             )
-        prepared = run_entries(run, anchor_status=self._anchor_status(before))
+        prepared = run_entries(run, anchor_status=self._anchor_status(before), command=command)
         try:
             todo = plan_appends(run, prepared, self._recorded(run))
         except UnicodeError as exc:

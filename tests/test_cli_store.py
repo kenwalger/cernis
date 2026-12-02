@@ -106,7 +106,8 @@ def test_a_run_is_recorded_and_its_tip_printed_and_reported(
     anchor = json.loads(LedgerStore(tmp_path / "store").anchor_path.read_text(encoding="utf-8"))
     tip = f"tip {anchor['sequence']} {anchor['entry_hash']}"
     assert tip in captured.err
-    assert f"Ledger: recorded, {tip}" in captured.out
+    entry = f"Ledger: recorded, entry {anchor['sequence']}, hash {anchor['entry_hash']}"
+    assert entry in captured.out
 
 
 def test_the_json_report_records_the_ledger_tip(
@@ -197,7 +198,7 @@ def test_a_failed_write_is_reported_and_exits_1(
     """The report still goes out, saying the run was not recorded and why; never silence."""
     serve(monkeypatch)
 
-    def refuse(self: object, run: object) -> object:
+    def refuse(self: object, run: object, command: str) -> object:
         raise StoreError("the disk is full")
 
     monkeypatch.setattr(cli, "_record", refuse)
@@ -417,7 +418,7 @@ def test_a_run_whose_anchor_cannot_be_written_says_recorded_and_exits_1(
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "Ledger: recorded, tip " in captured.out
+    assert "Ledger: recorded, entry " in captured.out
     assert "the anchor could not be written" in captured.out
     assert "read-only file system" in captured.err
 

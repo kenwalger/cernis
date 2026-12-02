@@ -16,7 +16,7 @@ uses [Semantic Versioning](https://semver.org/).
   links. Each finding is a `<details>` element with a stable anchor, and
   recommendations link to the observations they rest on. Light and dark
   themes, phone width, and print. See `docs/REPORTS.md` and
-  `docs/examples/report-example.html`.
+  `docs/examples/report-after.html`.
 - **What you can act on**, in the Markdown and HTML reports, after Summary
   and Site: every `AUTHOR` defect and `AUTHOR` recommendation, by page with
   pairs together, or "Nothing here for you to act on."
@@ -29,8 +29,47 @@ uses [Semantic Versioning](https://semver.org/).
   README; exit 2 is a URL Cernis will not request at all, while a page that
   times out is a not-determinable finding.
 
+- **`cernis report --run <id>`** renders a stored run's report again from
+  the receipt store alone, with no request, after verifying the store. JSON
+  is the report the run wrote, byte for byte; Markdown and HTML add
+  "Rendered from the store by Cernis <version> on <date>." and say "not
+  recorded" where an older run's record lacks something. JSON from such a run
+  is refused with exit 3, naming what is missing. `--fail-on` and
+  `--expanded` work here too.
+- **`cernis runs --limit N`**, and each run's command and page count.
+- **`--expanded`** for HTML on `audit`, `pair`, `pairs`, and `report`: every
+  `<details>` open, for printing and reading without clicking.
+- **An example map**, `docs/examples/cernis-map.toml`, shown in full by
+  `cernis pairs --help` and in the README. A missing, unreadable, or invalid
+  map is named in words (the file, the line, or the key) and points to it.
+- **Example reports before and after** a structured-data fix:
+  `docs/examples/report-before.html` (rendered from the store) and
+  `docs/examples/report-after.html` (renamed from `report-example.html`).
+
 ### Changed
 
+- **Entry schema 2.** A new run record keeps the command that made it, and
+  each source's `receipt_ids` and `notes`, so a run from `--from-sitemap` or
+  `--from-dev-user` re-renders as its JSON report exactly. Schema 1 entries
+  are still read and never rewritten. The JSON report itself is unchanged
+  (`format_version` 1).
+- **What you can act on counts things to do:** each item is a recommendation
+  with the observations it rests on inside it, or a defect no recommendation
+  covers. `--fail-on author-actionable` reads the same findings as before.
+- **Per-target findings as tables:** on each page, `epi.robots.access` (per
+  crawler) and `epi.links.resolve` (per link) are one table each, every row
+  keeping its anchor; defects, blocked crawlers, and not-determinable rows
+  are also listed in full. Counts are unchanged.
+- **The ledger line** reads "Ledger: recorded, entry <n>, hash <hash>".
+- **Every report says, in Sites,** that Cernis audits each URL as an
+  article, and that article recommendations may not apply to a page that
+  is not one.
+- **A pair's heading leads with its original:** "Pair: <original> and its
+  copy at <copy>".
+- **The HTML report** shows code spans in Cernis's own prose (the assumed-site
+  note) as `<code>`, not backticks, and lists a run's sources in Sites.
+- **A map saved with a byte-order mark** (Windows PowerShell 5.1's
+  `Set-Content -Encoding utf8`) is read.
 - The Markdown report has the new "What you can act on" section. Its layout
   has no version (`docs/REPORTS.md`); the JSON report is unchanged and is
   still `format_version` 1.

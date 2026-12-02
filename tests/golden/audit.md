@@ -12,6 +12,8 @@ Subjects:
 
 Sites:
 
+Cernis audits each URL as an article. On pages that aren't articles, such as a home page, article recommendations may not apply.
+
 - https://dev.to: Site type: dev (host).
 - https://blog.example.com: Site type: wordpress (declared).
 
@@ -35,56 +37,83 @@ Articles with at least one AUTHOR defect: 2 of 3.
   https://blog.example.com/llms.txt answered 404: there is no llms.txt there. llms.txt is a proposal (llmstxt.org), not a standard.
   Evidence: `HTTP status`: `404` (receipt r-016)
 
-## What you can act on (10)
+## What you can act on (6)
 
 ### https://dev.to/example-author/a-synthetic-post-1a2b
 
-- DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
-  The link https://www.example.org/paper answers 404, so it leads to no page.
-  Evidence: `HTTP status`: `404` (receipt r-010)
+- Update or remove the article's link to https://www.example.org/paper. (epi.links.resolve)
+  Based on:
+  - DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
+    The link https://www.example.org/paper answers 404, so it leads to no page.
+    Evidence: `HTTP status`: `404` (receipt r-010)
 
-- DEFECT · AUTHOR · epi.links.resolve · https://dev.to/example-author/another-post-3c4d
-  The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.
-  Evidence: `HTTP status`: `404` (receipt r-011)
-
-- epi.links.resolve
-  Update or remove the article's link to https://www.example.org/paper.
-  Based on: epi.links.resolve (The link https://www.example.org/paper answers 404, so it leads to no page.)
-
-- epi.links.resolve
-  Update or remove the article's link to https://dev.to/example-author/another-post-3c4d.
-  Based on: epi.links.resolve (The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.)
+- Update or remove the article's link to https://dev.to/example-author/another-post-3c4d. (epi.links.resolve)
+  Based on:
+  - DEFECT · AUTHOR · epi.links.resolve · https://dev.to/example-author/another-post-3c4d
+    The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to no page.
+    Evidence: `HTTP status`: `404` (receipt r-011)
 
 ### https://blog.example.com/two-canonicals/
 
-- DEFECT · AUTHOR · peri.canonical.single
-  The page declares 2 canonical links that name different URLs.
-  Evidence: `head > link[rel="canonical"] href`: `https://blog.example.com/two-canonicals/` (receipt r-004)
-  Evidence: `head > link[rel="canonical"] href`: `https://dev.to/example-author/two-canonicals-5e6f` (receipt r-004)
+- Remove the extra canonical links so that the page declares one canonical URL, the page's preferred URL. (peri.canonical.single)
+  Based on:
+  - DEFECT · AUTHOR · peri.canonical.single
+    The page declares 2 canonical links that name different URLs.
+    Evidence: `head > link[rel="canonical"] href`: `https://blog.example.com/two-canonicals/` (receipt r-004)
+    Evidence: `head > link[rel="canonical"] href`: `https://dev.to/example-author/two-canonicals-5e6f` (receipt r-004)
 
-- peri.canonical.single
-  Remove the extra canonical links so that the page declares one canonical URL, the page's preferred URL.
-  Based on: peri.canonical.single (The page declares 2 canonical links that name different URLs.)
+- Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image. (peri.jsonld.article)
+  Based on:
+  - AUTHOR · peri.jsonld.article
+    The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.
+    Evidence: `the whole document`: searched for a JSON-LD item whose @type is Article, BlogPosting, NewsArticle, or TechArticle (top level, in a top-level array, or in an @graph), found none (receipt r-004)
 
-- peri.jsonld.article
-  Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author (with a name), datePublished, dateModified, and image.
-  Based on: peri.jsonld.article (The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle item.)
+- Add the article's author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item. (peri.author)
+  Based on:
+  - AUTHOR · peri.author · agreement
+    The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.
+    Evidence: `the whole document`: searched for \<meta name="author"\>, found none (receipt r-004)
+    Evidence: `the whole document`: searched for \<meta property="article:author"\>, found none (receipt r-004)
+    Evidence: `the whole document`: searched for author in an article-type JSON-LD item, found none (receipt r-004)
+    Evidence: `the whole document`: searched for an \<a\> or \<link\> with rel="author", found none (receipt r-004)
 
-- peri.author
-  Add the article's author to its structured data, as author with a name (a Person or Organization) on its Article or BlogPosting item.
-  Based on: peri.author (The page names no author in any source Cernis reads: the author meta tag, article:author, JSON-LD author, and rel=author links. Visible bylines are not read.)
-
-- DEFECT · AUTHOR · epi.canonical.resolves · https://dev.to/example-author/two-canonicals-5e6f
-  The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.
-  Evidence: `HTTP status`: `404` (receipt r-012)
-
-- epi.canonical.resolves
-  Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists.
-  Based on: epi.canonical.resolves (The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.)
+- Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page that exists. (epi.canonical.resolves)
+  Based on:
+  - DEFECT · AUTHOR · epi.canonical.resolves · https://dev.to/example-author/two-canonicals-5e6f
+    The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.
+    Evidence: `HTTP status`: `404` (receipt r-012)
 
 ## Observed (94)
 
 ### https://dev.to/example-author/a-synthetic-post-1a2b
+
+robots.txt, per crawler (epi.robots.access, 14):
+
+| Crawler | Operator | Access | Group | Rule | Finding |
+|---|---|---|---|---|---|
+| \* | general crawlers | allowed | none (robots.txt answered 404) |  | f-069 |
+| GPTBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-070 |
+| ChatGPT-User | OpenAI | allowed | none (robots.txt answered 404) |  | f-071 |
+| OAI-SearchBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-072 |
+| ClaudeBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-073 |
+| Claude-User | Anthropic | allowed | none (robots.txt answered 404) |  | f-074 |
+| Claude-SearchBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-075 |
+| Google-Extended | Google | allowed | none (robots.txt answered 404) |  | f-076 |
+| PerplexityBot | Perplexity | allowed | none (robots.txt answered 404) |  | f-077 |
+| Perplexity-User | Perplexity | allowed | none (robots.txt answered 404) |  | f-078 |
+| CCBot | Common Crawl | allowed | none (robots.txt answered 404) |  | f-079 |
+| Applebot-Extended | Apple | allowed | none (robots.txt answered 404) |  | f-080 |
+| Amazonbot | Amazon | allowed | none (robots.txt answered 404) |  | f-081 |
+| Meta-ExternalAgent | Meta | allowed | none (robots.txt answered 404) |  | f-082 |
+
+Links in the article, per link (epi.links.resolve, 2):
+
+| Link | Outcome | Status | Finding |
+|---|---|---|---|
+| https://www.example.org/paper | 404 (leads to no page) | observed | f-083 |
+| https://dev.to/example-author/another-post-3c4d | 404 (leads to no page) | observed | f-084 |
+
+14 of these are shown only in the tables above.
 
 - AUTHOR · peri.canonical.present
   The page declares a canonical link.
@@ -204,62 +233,6 @@ Articles with at least one AUTHOR defect: 2 of 3.
   Evidence: `HTTP status`: `200` (receipt r-008)
   Evidence: `Content-Type`: `image/png` (receipt r-008)
 
-- PLATFORM · epi.robots.access · \*
-  robots.txt answered 404, so under RFC 9309 it allows general crawlers (\*) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · GPTBot
-  robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · ChatGPT-User
-  robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · OAI-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · ClaudeBot
-  robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Claude-User
-  robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Claude-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Google-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · PerplexityBot
-  robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Perplexity-User
-  robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · CCBot
-  robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Applebot-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Amazonbot
-  robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
-- PLATFORM · epi.robots.access · Meta-ExternalAgent
-  robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.
-  Evidence: `https://dev.to/robots.txt`: `404` (receipt r-001)
-
 - DEFECT · AUTHOR · epi.links.resolve · https://www.example.org/paper
   The link https://www.example.org/paper answers 404, so it leads to no page.
   Evidence: `HTTP status`: `404` (receipt r-010)
@@ -273,6 +246,27 @@ Articles with at least one AUTHOR defect: 2 of 3.
   Evidence: `article body links`: `1 fragment-only` (receipt r-002)
 
 ### https://blog.example.com/two-canonicals/
+
+robots.txt, per crawler (epi.robots.access, 14):
+
+| Crawler | Operator | Access | Group | Rule | Finding |
+|---|---|---|---|---|---|
+| \* | general crawlers | allowed | none (robots.txt answered 404) |  | f-091 |
+| GPTBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-092 |
+| ChatGPT-User | OpenAI | allowed | none (robots.txt answered 404) |  | f-093 |
+| OAI-SearchBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-094 |
+| ClaudeBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-095 |
+| Claude-User | Anthropic | allowed | none (robots.txt answered 404) |  | f-096 |
+| Claude-SearchBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-097 |
+| Google-Extended | Google | allowed | none (robots.txt answered 404) |  | f-098 |
+| PerplexityBot | Perplexity | allowed | none (robots.txt answered 404) |  | f-099 |
+| Perplexity-User | Perplexity | allowed | none (robots.txt answered 404) |  | f-100 |
+| CCBot | Common Crawl | allowed | none (robots.txt answered 404) |  | f-101 |
+| Applebot-Extended | Apple | allowed | none (robots.txt answered 404) |  | f-102 |
+| Amazonbot | Amazon | allowed | none (robots.txt answered 404) |  | f-103 |
+| Meta-ExternalAgent | Meta | allowed | none (robots.txt answered 404) |  | f-104 |
+
+14 of these are shown only in the tables above.
 
 - AUTHOR · peri.canonical.present
   The page declares 2 canonical links.
@@ -365,62 +359,6 @@ Articles with at least one AUTHOR defect: 2 of 3.
   The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it names no page.
   Evidence: `HTTP status`: `404` (receipt r-012)
 
-- AUTHOR · epi.robots.access · \*
-  robots.txt answered 404, so under RFC 9309 it allows general crawlers (\*) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · GPTBot
-  robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · ChatGPT-User
-  robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · OAI-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · ClaudeBot
-  robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Claude-User
-  robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Claude-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Google-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · PerplexityBot
-  robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Perplexity-User
-  robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · CCBot
-  robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Applebot-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Amazonbot
-  robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Meta-ExternalAgent
-  robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
 - AUTHOR · epi.sitemap.listed
   No sitemap was found: Cernis looked in robots.txt and at https://blog.example.com/sitemap.xml (answered 404); https://blog.example.com/wp-sitemap.xml (answered 404).
   Evidence: `robots.txt`: searched for a Sitemap: line, found none (receipt r-003)
@@ -433,61 +371,26 @@ Articles with at least one AUTHOR defect: 2 of 3.
 
 ### https://blog.example.com/gone/
 
-- AUTHOR · epi.robots.access · \*
-  robots.txt answered 404, so under RFC 9309 it allows general crawlers (\*) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
+robots.txt, per crawler (epi.robots.access, 14):
 
-- AUTHOR · epi.robots.access · GPTBot
-  robots.txt answered 404, so under RFC 9309 it allows GPTBot (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
+| Crawler | Operator | Access | Group | Rule | Finding |
+|---|---|---|---|---|---|
+| \* | general crawlers | allowed | none (robots.txt answered 404) |  | f-107 |
+| GPTBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-108 |
+| ChatGPT-User | OpenAI | allowed | none (robots.txt answered 404) |  | f-109 |
+| OAI-SearchBot | OpenAI | allowed | none (robots.txt answered 404) |  | f-110 |
+| ClaudeBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-111 |
+| Claude-User | Anthropic | allowed | none (robots.txt answered 404) |  | f-112 |
+| Claude-SearchBot | Anthropic | allowed | none (robots.txt answered 404) |  | f-113 |
+| Google-Extended | Google | allowed | none (robots.txt answered 404) |  | f-114 |
+| PerplexityBot | Perplexity | allowed | none (robots.txt answered 404) |  | f-115 |
+| Perplexity-User | Perplexity | allowed | none (robots.txt answered 404) |  | f-116 |
+| CCBot | Common Crawl | allowed | none (robots.txt answered 404) |  | f-117 |
+| Applebot-Extended | Apple | allowed | none (robots.txt answered 404) |  | f-118 |
+| Amazonbot | Amazon | allowed | none (robots.txt answered 404) |  | f-119 |
+| Meta-ExternalAgent | Meta | allowed | none (robots.txt answered 404) |  | f-120 |
 
-- AUTHOR · epi.robots.access · ChatGPT-User
-  robots.txt answered 404, so under RFC 9309 it allows ChatGPT-User (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · OAI-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows OAI-SearchBot (OpenAI) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · ClaudeBot
-  robots.txt answered 404, so under RFC 9309 it allows ClaudeBot (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Claude-User
-  robots.txt answered 404, so under RFC 9309 it allows Claude-User (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Claude-SearchBot
-  robots.txt answered 404, so under RFC 9309 it allows Claude-SearchBot (Anthropic) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Google-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Google-Extended (Google) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · PerplexityBot
-  robots.txt answered 404, so under RFC 9309 it allows PerplexityBot (Perplexity) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Perplexity-User
-  robots.txt answered 404, so under RFC 9309 it allows Perplexity-User (Perplexity) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · CCBot
-  robots.txt answered 404, so under RFC 9309 it allows CCBot (Common Crawl) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Applebot-Extended
-  robots.txt answered 404, so under RFC 9309 it allows Applebot-Extended (Apple) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Amazonbot
-  robots.txt answered 404, so under RFC 9309 it allows Amazonbot (Amazon) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
-
-- AUTHOR · epi.robots.access · Meta-ExternalAgent
-  robots.txt answered 404, so under RFC 9309 it allows Meta-ExternalAgent (Meta) to fetch this page.
-  Evidence: `https://blog.example.com/robots.txt`: `404` (receipt r-003)
+14 of these are shown only in the tables above.
 
 ## Recommendations (8)
 

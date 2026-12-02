@@ -149,12 +149,19 @@ def test_the_sections_come_in_order(tmp_path: Path) -> None:
 
 
 def test_every_finding_is_a_details_element_with_a_stable_anchor(tmp_path: Path) -> None:
-    """One <details id="f-NNN"> per finding; recommendations link to what they rest on."""
+    """Each finding is a <details id="f-NNN">, or, shown only in a table, a row with that id.
+
+    Recommendations link to what they rest on (Session 14 put per-target
+    findings that do not matter only in their table rows).
+    """
     result = golden_run(tmp_path)
     text = report_html(result)
 
     for finding in result.findings:
-        assert f'<details id="{finding.id}" class="finding' in text
+        assert (
+            f'<details id="{finding.id}" class="finding' in text
+            or f'<tr id="{finding.id}" data-finding="{finding.id}"' in text
+        )
     recommendation = next(f for f in result.findings if f.status is Status.RECOMMENDATION)
     for ref in recommendation.based_on:
         assert f'href="#{ref}"' in text

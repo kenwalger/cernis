@@ -32,11 +32,21 @@ from cernis.report.json_report import (
     snapshot_as_dict,
 )
 
-ENTRY_SCHEMA_VERSION = 1
-"""The entry schema's version.
+ENTRY_SCHEMA_VERSION = 2
+"""The entry schema's version that new entries are written in.
 
-Removing or renaming a field, or changing a value's meaning, bumps it.
+Removing or renaming a field, or changing a value's meaning, bumps it, and so
+did Session 14's additions to the run record (``command``, and each source's
+``receipt_ids`` and ``notes``), at the Owner's request, so a reader can tell a
+record that lacks them because it predates them. Version 1 entries are still
+read: they are the same but for those keys.
 """
+
+READABLE_SCHEMA_VERSIONS = (1, 2)
+"""The entry schema versions Cernis reads. Past entries are never rewritten."""
+
+COMMANDS = ("audit", "pair", "pairs")
+"""The commands that record runs, as a run record names them (schema 2)."""
 
 KINDS = ("receipt", "snapshot", "finding", "run")
 """The kinds of entry, in the order a run writes them."""
@@ -148,6 +158,7 @@ class StoredEntry:
     :param record: The record, as the JSON report writes it.
     :param schema_version: The entry schema version it was written in.
     :param idempotency_key: The key it was written with.
+    :param entry_hash: The entry's hash in the chain, in lowercase hex.
     """
 
     sequence: int
@@ -156,6 +167,7 @@ class StoredEntry:
     record: Mapping[str, object]
     schema_version: int
     idempotency_key: str
+    entry_hash: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -212,10 +224,12 @@ class LedgerStatus:
 class RunWriter(Protocol):
     """Records runs, while it holds a store's single writer."""
 
-    def record(self, run: Run) -> Recorded:
+    def record(self, run: Run, *, command: str | None = None) -> Recorded:
         """Record a completed run.
 
         :param run: The run; a :class:`~cernis.model.Run` is valid by construction.
+        :param command: The command that made it (:data:`COMMANDS`), kept in
+            the run record; ``None`` when not made by a command.
         :return: What was recorded.
         """
         ...
@@ -284,18 +298,23 @@ def _entry(run_id: str, kind: str, local_id: str, record: Mapping[str, object]) 
     )
 
 
-def run_entries(run: Run, *, anchor_status: str) -> list[PreparedEntry]:
+def run_entries(run: Run, *, anchor_status: str, command: str | None = None) -> list[PreparedEntry]:
     """Prepare every entry of a run, the run record last.
 
     :param run: The run.
     :param anchor_status: What the check before writing found about the
         store's anchor (:data:`ANCHOR_STATUSES`). It goes in the run record,
         so a run that started with no anchor stays on record in the chain.
+    :param command: The command that made the run (:data:`COMMANDS`), or
+        ``None``; the run record keeps it (schema 2).
     :return: One entry per receipt, snapshot, and finding, then the run record.
-    :raises ValueError: If ``anchor_status`` is not one of :data:`ANCHOR_STATUSES`.
+    :raises ValueError: If ``anchor_status`` is not one of :data:`ANCHOR_STATUSES`,
+        or ``command`` is not ``None`` or one of :data:`COMMANDS`.
     """
     if anchor_status not in ANCHOR_STATUSES:
         raise ValueError(f"anchor_status must be one of {ANCHOR_STATUSES}, got {anchor_status!r}")
+    if command is not None and command not in COMMANDS:
+        raise ValueError(f"command must be one of {COMMANDS} or None, got {command!r}")
     entries = [_entry(run.id, "receipt", r.id, receipt_as_dict(r)) for r in run.receipts]
     entries += [
         _entry(run.id, "snapshot", s.receipt_id, snapshot_as_dict(s)) for s in run.snapshots
@@ -308,10 +327,19 @@ def run_entries(run: Run, *, anchor_status: str) -> list[PreparedEntry]:
         "cernis_version": run.cernis_version,
         "subjects": list(run.subjects),
         "pairs": [{"original": pair.original, "copy": pair.copy} for pair in run.pairs],
+        # Schema 2 keeps everything the JSON report says about a source, so a
+        # stored run re-renders as that report exactly (Session 14).
         "sources": [
-            {"kind": source.kind, "query": source.query, "listed": list(source.listed)}
+            {
+                "kind": source.kind,
+                "query": source.query,
+                "receipt_ids": list(source.receipt_ids),
+                "listed": list(source.listed),
+                "notes": [{"url": note.url, "note": note.note} for note in source.notes],
+            }
             for source in run.sources
         ],
+        "command": command,
         "counts": section_counts(run),
         "sites": [site_as_dict(site) for site in run.sites],
         "platform_skips": [skip_as_dict(skip) for skip in run.platform_skips],
@@ -366,12 +394,15 @@ def plan_appends(
     return todo
 
 
-def parse_entry(sequence: int, content: str, key: str | None) -> StoredEntry | None:
+def parse_entry(
+    sequence: int, content: str, key: str | None, entry_hash: str
+) -> StoredEntry | None:
     """Read a stored entry's content back.
 
     :param sequence: The entry's sequence number.
     :param content: Its stored content.
     :param key: Its idempotency key.
+    :param entry_hash: Its hash in the chain.
     :return: The entry, or ``None`` if it was not written by Cernis.
     :raises StoreError: If it is a Cernis entry Cernis cannot read.
     """
@@ -381,8 +412,13 @@ def parse_entry(sequence: int, content: str, key: str | None) -> StoredEntry | N
         value = json.loads(content)
     except ValueError as exc:
         raise StoreError(f"entry {sequence} ({key}) is not JSON: {exc}") from exc
-    if not isinstance(value, dict) or value.get("cernis_entry") != ENTRY_SCHEMA_VERSION:
-        raise StoreError(f"entry {sequence} ({key}) is not in entry schema {ENTRY_SCHEMA_VERSION}")
+    version = value.get("cernis_entry") if isinstance(value, dict) else None
+    if not isinstance(value, dict) or version not in READABLE_SCHEMA_VERSIONS:
+        raise StoreError(
+            f"entry {sequence} ({key}) is not in an entry schema Cernis reads "
+            f"({', '.join(map(str, READABLE_SCHEMA_VERSIONS))})"
+        )
+    assert isinstance(version, int)
     kind, run_id, record = value.get("kind"), value.get("run_id"), value.get("record")
     if kind not in KINDS or not isinstance(run_id, str) or not isinstance(record, dict):
         raise StoreError(f"entry {sequence} ({key}) is malformed")
@@ -391,6 +427,7 @@ def parse_entry(sequence: int, content: str, key: str | None) -> StoredEntry | N
         kind=kind,
         run_id=run_id,
         record=record,
-        schema_version=ENTRY_SCHEMA_VERSION,
+        schema_version=version,
         idempotency_key=key,
+        entry_hash=entry_hash,
     )

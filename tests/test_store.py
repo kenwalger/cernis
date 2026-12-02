@@ -226,7 +226,7 @@ def test_entries_are_canonical_json_keyed_by_the_event(tmp_path: Path) -> None:
         )
         assert parsed["cernis_entry"] == ENTRY_SCHEMA_VERSION
         assert entry.payload_hash == hashlib.sha256(entry.content.encode("utf-8")).hexdigest()
-    assert prepared[0].content.startswith('{"cernis_entry":1,"kind":"receipt","record":{')
+    assert prepared[0].content.startswith('{"cernis_entry":2,"kind":"receipt","record":{')
 
 
 def test_a_completed_run_id_reused_with_new_entries_is_refused() -> None:

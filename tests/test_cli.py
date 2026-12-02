@@ -519,7 +519,7 @@ def test_pair_audits_both_pages_and_the_pair(
     out = capsys.readouterr().out
     assert code == 0
     assert f"Copy: {COPY}\nOriginal: {ORIGINAL}\n" in out
-    assert f"### Pair: {COPY} (copy of {ORIGINAL})" in out
+    assert f"### Pair: {ORIGINAL} and its copy at {COPY}" in out
     assert "epi.pair.canonical" in out
     assert "extractor wordpress.entry 2+n4, declared" in out
     assert "extractor dev.article 2+n4, host" in out
@@ -621,7 +621,7 @@ def test_pairs_audits_every_pair_in_the_map_fetching_each_url_once(
     # A page in two pairs is shown under the first pair only.
     observed = out.split("## Observed", 1)[1].split("## Recommendations", 1)[0]
     assert observed.count(f"#### Original: {ORIGINAL}") == 1
-    assert f"### Pair: {second} (copy of {ORIGINAL})" in out
+    assert f"### Pair: {ORIGINAL} and its copy at {second}" in out
     assert "extractor generic 2+n4, declared" in out
 
 
