@@ -69,7 +69,9 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **Release 0.2.0 prepared (session 15b, 2026-12-08).** Version `0.2.0` (`pyproject.toml`, `uv.lock`), `CHANGELOG.md` `[0.2.0] - 2026-12-08`, README Status 0.2.0. The examples are the home-page runs `20261208T230302Z-b47b7c` (before) and `20261209T000051Z-ac3866` (after), same build and check versions, rendered from the store. Not tagged or published: the Owner releases (`docs/sessions/SESSION-15b.md`). After it, `uv version 0.3.0.dev0`.
 
-**Next:** C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
+**C-2d pinned to the published build (session 16, 2026-12-09).** Amendment 1 of `docs/experiments/2026-12-c2d.md`, before any data: every run and every diff uses `uvx --python 3.12 --exclude-newer 2026-12-09T01:00:00Z cernis@0.2.0`, from `$HOME\cernis-c2d` with its own store, never the working copy; the recorded build (wheel SHA-256, check versions, `+n5`, classifier `4+h2+p2`) and a per-run check that voids a mismatched run. The instruction sheet is `docs/experiments/2026-12-c2d-instructions.md`. No code changed.
+
+**Next:** C-2d's five runs from the instruction sheet, suggested December 25 to 29 at 18:00 UTC, with December 30 to January 1 spare; the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)
 
