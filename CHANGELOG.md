@@ -6,49 +6,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
-
-- **`epi.links.resolve` version 5: one finding per link target.** An article
-  that linked to one URL twice, in forms differing only in a trailing slash
-  or the percent-encoding of an unreserved character (`/a/` and `/a`, `~`
-  and `%7E`), made two findings with one key, and `audit`, `pair`, and
-  `pairs` crashed with a `RunError` after every fetch. The check now
-  deduplicates links by the URL the finding key normalizes them to, and the
-  finding's evidence lists every occurrence, each `href` as written, in page
-  order. Cernis 0.1.0 has the same crash. History reads the version change
-  as a `CHECKER` change.
-- **`pairs --from-dev-user` listed nothing on any run after the first.**
-  DEV's API answered the cached listing's conditional request with 304, and
-  the listing treated 304 as its end. A 304 now means the cached copy, which
-  the receipt records with the cached body's hash and the source's notes
-  name. Cernis 0.1.0 has the same bug.
-- **"Nothing to audit" says why** for `pairs --from-dev-user`: how many
-  articles were listed, how many were not cross-posted, how many cross-posts
-  name a canonical no `[[site]]` covers, where the listing stopped early, and
-  that `--list-only` shows the listing.
-- **A cached run reports what the first run reported.** With a warm cache,
-  a request is conditional, and a server's 304 repeats neither the status nor
-  headers such as Content-Type and X-Robots-Tag. The cache now keeps each
-  response's status and recorded headers, and on a 304 the checks read them,
-  while the receipt still records the 304. Before, `epi.canonical.resolves`
-  said "answers 304", `epi.llms_txt` "answered 304 with no Content-Type",
-  `peri.robots.directives` missed a directive given only in a header, and a
-  page whose charset was only in its Content-Type header was decoded
-  differently, so `cernis diff` showed changes on an unchanged site. A cache
-  entry from before this release is not used (the next request is
-  unconditional). Cernis 0.1.0 has the same behavior.
-- **`epi.canonical.resolves` version 4**, **`epi.llms_txt` version 3**, and
-  **`peri.robots.directives` version 4**, for the fix above: each now reports
-  the cached answer a 304 validated. **Normalization version 5** (every
-  extractor's version ends `+n5`): a cached page is decoded with its cached
-  charset, which changes what every page check reads on a cached run, so
-  history reads those changes as `CHECKER`.
-- **No tracebacks.** An internal error (an exception Cernis did not expect)
-  now ends in one line saying what it was and how to report it, and exit
-  code 70. `--debug`, anywhere on the command line, shows the traceback.
-
 ### Added
 
+- **A summary at a terminal.** `audit`, `pair`, `pairs`, and `report --run`
+  print a short plain-text summary when the format is Markdown, there is no
+  `--output`, and standard output is a terminal: the sites, What you can act
+  on (each item's summary and check id, no evidence), the platform's defects
+  by check, plain counts, and the command that shows everything. Piped
+  output and `--output` are the full report, unchanged. `--full` prints the
+  full report at a terminal; `--summary` prints the summary anywhere; both
+  at once, or `--summary` with html or json, is a usage error. Text from a
+  page is stripped of control characters and Unicode bidirectional
+  controls, so a page cannot rewrite the terminal or reorder a line. The summary is for people, not a contract; the JSON
+  report is unchanged (`format_version` 1).
 - **An HTML report:** `--format html` on `audit`, `pair`, and `pairs`, to
   standard output or `--output`, always UTF-8. One self-contained file: no
   script, no external request of any kind, a strict Content-Security-Policy

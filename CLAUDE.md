@@ -65,6 +65,8 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **0.1.1 released (2026-12-02)** from `release/0.1.x` (worktree `..\cernis-0.1.x`), recorded in `main`'s history by a `-s ours` merge so the publish workflow's on-`main` check passes; the procedure is `docs/RELEASING.md`, "Patch releases from a maintenance branch". `.gitattributes` keeps `tests/fixtures` and `tests/golden` at LF, so a default Windows clone passes the tests.
 
+**The summary at a terminal (session 15, 2026-12-08).** `src/cernis/report/summary.py`: `audit`, `pair`, `pairs`, and `report --run` print a plain-text summary only for Markdown, no `--output`, and a terminal; `--full` and `--summary` override (both at once, or `--summary` with html or json, exit 2). Piped and `--output` output is unchanged. Page text is stripped of control and bidirectional characters, not Markdown-escaped. Goldens `tests/golden/summary-*.txt`. No check changed. DESIGN.md is at draft 2.25.
+
 **Next:** C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)

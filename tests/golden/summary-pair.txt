@@ -1,0 +1,58 @@
+Cernis audit: run 20261030T120000Z-0a1b2c · Cernis <CERNIS_VERSION>
+Title: A Synthetic Post About Fixtures – Example Blog
+
+Sites
+  https://blog.example.com: wordpress (declared)
+  https://dev.to: dev (host)
+
+Cernis audits each URL as an article. On pages that aren't articles, such as a home page, article
+recommendations may not apply.
+
+What you can act on (8)
+
+Pair: https://blog.example.com/2026/10/a-synthetic-post/ and its copy at
+  https://dev.to/example-author/a-synthetic-post-1a2b
+  Original: https://blog.example.com/2026/10/a-synthetic-post/
+    - Add dateModified to the Article item in the page's JSON-LD (block 1), giving the date and time
+      the article was last modified, with a time zone. (peri.jsonld.article)
+      Based on: dateModified is absent from the Article item in JSON-LD block 1 (@graph[0]).
+                (peri.jsonld.article)
+    - Add image to the Article item in the page's JSON-LD (block 1), giving the URL of an image
+      representative of the article. (peri.jsonld.article)
+      Based on: image is absent from the Article item in JSON-LD block 1 (@graph[0]).
+                (peri.jsonld.article)
+    - Add the article's author to its structured data, as author with a name (a Person or
+      Organization) on its Article item (JSON-LD block 1). (peri.author)
+      Based on: The page names no author in any source Cernis reads: the author meta tag,
+                article:author, JSON-LD author, and rel=author links. Visible bylines are not read.
+                (peri.author)
+    - Set og:image to the URL of an image that exists. (epi.og.image.resolves)
+      Based on: og:image https://blog.example.com/wp-content/uploads/2026/10/cover.png answers 404,
+                so the page names no image. (epi.og.image.resolves)
+    - Update or remove the article's link to https://www.example.org/paper. (epi.links.resolve)
+      Based on: The link https://www.example.org/paper answers 404, so it leads to no page.
+                (epi.links.resolve)
+    - Update or remove the article's link to https://blog.example.com/2026/09/an-earlier-post/.
+      (epi.links.resolve)
+      Based on: The link https://blog.example.com/2026/09/an-earlier-post/ answers 404, so it leads
+                to no page. (epi.links.resolve)
+  Copy: https://dev.to/example-author/a-synthetic-post-1a2b
+    - Update or remove the article's link to https://www.example.org/paper. (epi.links.resolve)
+      Based on: The link https://www.example.org/paper answers 404, so it leads to no page.
+                (epi.links.resolve)
+    - Update or remove the article's link to https://dev.to/example-author/another-post-3c4d.
+      (epi.links.resolve)
+      Based on: The link https://dev.to/example-author/another-post-3c4d answers 404, so it leads to
+                no page. (epi.links.resolve)
+
+Other people's to fix
+
+- DEV: 1 page has a defect in the check 'og:url agrees with the canonical URL'
+  (peri.og.url_matches_canonical).
+
+Observed findings: 91.
+Not-determinable findings: 0.
+
+To see everything, with the evidence for every finding:
+  cernis report --run 20261030T120000Z-0a1b2c --format html --output report.html
+  cernis report --run 20261030T120000Z-0a1b2c --output report.md

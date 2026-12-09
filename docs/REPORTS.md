@@ -1,6 +1,6 @@
 # Report formats
 
-Cernis writes three report formats. **HTML and Markdown are for people; JSON is the contract.** Markdown is the default; `--format html` writes one self-contained page; `--format json` is for programs. Session 12, 2026-12-02, for release 0.1.0; the HTML report and "What you can act on" were added in Session 13, 2026-12-02.
+Cernis writes three report formats, and a summary for a terminal. **HTML, Markdown, and the summary are for people; JSON is the contract.** Markdown is the default; `--format html` writes one self-contained page; `--format json` is for programs. Session 12, 2026-12-02, for release 0.1.0; the HTML report and "What you can act on" were added in Session 13, 2026-12-02.
 
 ## The reports for people
 
@@ -17,6 +17,16 @@ The Markdown and HTML reports present the same run in the same order: the header
 - **Light by default, dark with `prefers-color-scheme`**, in BRAND.md's palettes; every text color passes WCAG 2.2 AA (4.5:1) on every background it is used on, and the brand blue is used for borders, never for text. It reads at phone width and has a print stylesheet (printed in the light palette).
 
 Neither report for people has a version: its layout may change in any release. Script against the JSON.
+
+## The summary at a terminal
+
+At a terminal, `audit`, `pair`, `pairs`, and `report --run` print a short plain-text summary instead of the Markdown report (Session 15, `src/cernis/report/summary.py`). **The summary is for people, not a contract: JSON is the contract.** Its layout may change in any release, and it holds nothing the reports do not.
+
+- **When:** the format is Markdown (the default), there is no `--output`, and standard output is a terminal. In every other case (a pipe, a redirect to a file, `--output`, `--format html` or `json`) the output is the full report, byte for byte what it was before Session 15.
+- **Overrides:** `--full` prints the full Markdown report at a terminal; `--summary` prints the summary anywhere, `--output` included (for a log). Both at once is a usage error (exit 2), and so is `--summary` with `--format html` or `json`.
+- **What it says, in order:** one header line (the run id and the Cernis version that made the run), then the page's title when the report would show one; each site, its type, and how it was selected, and once, if any site was assumed, "Some pages were assumed to be yours; declare them to confirm."; the article-only sentence; **What you can act on**, the same items as the reports' section, by page with pairs together and the original first, each with its summary and check id and the summaries of the observations it rests on, never evidence (or only "Nothing here for you to act on."); **Other people's to fix**, every `PLATFORM` defect, one line per check and platform, naming the check by what it expects, as in "DEV: 1 page has a defect in the check 'og:url agrees with the canonical URL' (peri.og.url_matches_canonical)." (left out when there are none); the counts of observed and not-determinable findings; and the command that shows everything: `cernis report --run <id> --format html --output report.html` (and the Markdown form, with `--store` when the store is not the default) for a recorded run, or, when the run was not recorded, why, and to run the command again with `--output`.
+- **Width:** lines wrap at the terminal's width (100 columns when it cannot be read), never inside a word, so a URL is never cut: a URL longer than the line runs past it. A command is never wrapped, so it can be copied.
+- **Terminal safety:** the summary is plain text for a terminal, so it is not Markdown-escaped. From every value taken from the run (summaries, URLs, titles, site origins), every control character is removed: C0 controls but newline, DEL, and C1 controls (`0x9B` is a one-byte CSI to some terminals), and every Unicode bidirectional control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069). A page cannot move the cursor, retitle the window, rewrite what the terminal shows, or reorder a line. The Markdown and HTML reports keep their own escaping.
 
 ## Re-rendering a stored run
 
@@ -54,6 +64,6 @@ The fields after them, as of version 1: `run` (id, start and finish times, Cerni
 - **Every bump is listed in `CHANGELOG.md`**, with what changed.
 - **If you script against the JSON, check `format` and `format_version` first**, and stop or warn on a version you do not know, rather than reading fields that may have moved.
 
-The Markdown and HTML reports have no version: they are for reading, and their layout may change in any release. Script against the JSON. The JSON report did not change in Sessions 13 or 14 and is still `format_version` 1.
+The Markdown and HTML reports have no version: they are for reading, and their layout may change in any release. Script against the JSON. The JSON report did not change in Sessions 13, 14, or 15 and is still `format_version` 1.
 
 The finding model itself (the three statuses, `OBSERVED`, `RECOMMENDATION`, and `NOT_DETERMINABLE`, the actors, `AUTHOR`, `PLATFORM`, and `UNKNOWN`, and a finding's evidence and receipt) is the stable part, and changes to it are recorded as ADR amendments.

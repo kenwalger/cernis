@@ -37,15 +37,63 @@ uv tool install cernis        # or: pipx install cernis
 cernis audit https://example.com/blog/your-post/
 ```
 
-Or run it once without installing: `uvx cernis audit <your post's URL>`. The
-report opens with **What you can act on** (your defects and the
-recommendations for them, or "Nothing here for you to act on."), then has
-three sections: **Observed** (what Cernis verified, with evidence),
-**Recommendations** (a change to consider, each resting on an observation), and
-**Not determinable** (what it could not answer, and why). If Cernis does not
-recognize your site, it assumes the site is yours ("owned, assumed") and says
-so; declare `--site-type` to confirm or correct it. Audit only what you are
-authorized to: your own pages, or a client's with their permission.
+Or run it once without installing: `uvx cernis audit <your post's URL>`. At a
+terminal, Cernis prints a short summary: the sites and how each was typed,
+**What you can act on** (each recommendation to you with the observations it
+rests on, and each defect of yours, by page), what other people (the platform)
+have to fix, plain counts, and the command that shows everything. For a
+synthetic page on a site Cernis did not recognize:
+
+```text
+Cernis audit: run 20261030T120000Z-0a1b2c · Cernis 0.2.0
+Title: A Post With Two Canonicals
+
+Sites
+  https://blog.example.com: owned (assumed)
+Some pages were assumed to be yours; declare them to confirm.
+
+Cernis audits each URL as an article. On pages that aren't articles, such as a home page, article
+recommendations may not apply.
+
+What you can act on (4)
+
+- Remove the extra canonical links so that the page declares one canonical URL, the page's preferred
+  URL. (peri.canonical.single)
+  Based on: The page declares 2 canonical links that name different URLs. (peri.canonical.single)
+- Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page
+  that exists. (epi.canonical.resolves)
+  Based on: The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it
+            names no page. (epi.canonical.resolves)
+[two more items]
+
+Observed findings: 37.
+Not-determinable findings: 0.
+
+To see everything, with the evidence for every finding:
+  cernis report --run 20261030T120000Z-0a1b2c --format html --output report.html
+  cernis report --run 20261030T120000Z-0a1b2c --output report.md
+```
+
+The full report has the run's header, Subjects, Sites, Summary (plain
+counts), Site (findings about the set of articles), and **What you can act
+on**, then every finding, in three sections: **Observed** (what Cernis
+verified, with evidence), **Recommendations** (a change to consider, each
+resting on an observation), and **Not determinable** (what it could not
+answer, and why).
+
+- **At a terminal**, with the Markdown format (the default) and no
+  `--output`, you get the summary. `--full` prints the full Markdown report
+  instead.
+- **Anywhere else** (piped to another program or a file, or with
+  `--output`), you get the full report, exactly as before. `--summary` prints
+  the summary there too, for a log.
+- `--full` and `--summary` together are a usage error, and `--summary` is for
+  Markdown only. Both work on `audit`, `pair`, `pairs`, and `report --run`.
+
+If Cernis does not recognize your site, it assumes the site is yours ("owned,
+assumed") and says so; declare `--site-type` to confirm or correct it. Audit
+only what you are authorized to: your own pages, or a client's with their
+permission.
 
 ## An example report
 
@@ -97,11 +145,14 @@ None.
 A missing meta description is a fact, not a defect: no published standard
 requires one. An absent `llms.txt` is a fact too, since llms.txt is a
 proposal. A page that needs nothing gets no recommendations, and the report
-says so.
+says so. This excerpt is from 0.1.0: since then, the full report also has
+**What you can act on** between Site and Observed (here it would say
+"Nothing here for you to act on."), and Sites says that Cernis audits each
+URL as an article.
 
 ## Status
 
-**0.1.0, alpha.** Working today:
+**0.1.1, alpha** (the latest release). Working today:
 
 - single-page audits;
 - the cross-post pair check;
@@ -248,6 +299,21 @@ cernis pairs --from-dev-user <user> --map cernis-map.toml
 cernis audit --from-sitemap https://www.example.com/sitemap.xml --include-prefix https://www.example.com/blog/
 ```
 
+`cernis sample dev-crossposts` is a research tool, for measuring cross-posts
+on DEV as a whole rather than auditing your own (claims C-7 and C-1b in
+[docs/DESIGN.md](https://github.com/kenwalger/cernis/blob/main/docs/DESIGN.md)).
+It reads one finished UTC day of DEV's public latest-articles feed, at one
+request per second or slower, never fetches an article, and writes plain
+counts and a pair map of at most `--limit` cross-posts (25 by default), one
+per author. It exits 0 when the sample is complete, 1 when it is not
+(nothing is written), and 2 for bad arguments. Auditing the map is auditing
+other people's pages: keep it to a small, polite sample, and report it in
+aggregate.
+
+```bash
+cernis sample dev-crossposts --date 2026-11-30 --output sample-map.toml --counts sample-counts.json
+```
+
 For a site you fully control that is neither DEV nor WordPress, `owned` is
 what Cernis assumes; declaring it (`--site-type owned`, or `type = "owned"`
 in the map) confirms it and removes the note from the report.
@@ -265,8 +331,9 @@ cernis fetch <url>                                       # fetch only, and print
 
 `audit`, `pair`, and `pairs` write one of three formats:
 
-- `--format md` (the default) and `--format html` are for people. Both start
-  with **What you can act on**: one item per thing to do, each a
+- `--format md` (the default) and `--format html` are for people. After the
+  header, Sites, Summary, and Site sections, both have **What you can act on**,
+  before the full findings: one item per thing to do, each a
   recommendation addressed to you with the observations it rests on (and
   their evidence) inside it, or a defect of yours that no recommendation
   covers, grouped by page with each pair together (the original first). If
@@ -289,6 +356,8 @@ cernis fetch <url>                                       # fetch only, and print
   a structured-data fix.
 - `--format json` is the contract for programs:
   [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md).
+- The terminal summary (see the quickstart) is for people too, and is not a
+  contract either: its layout may change in any release.
 
 ### Exit codes, for automation
 
@@ -333,7 +402,7 @@ cernis runs                      # every stored run: id, times, command, pages, 
 cernis runs --limit 5            # the five most recent
 cernis report --run <id> --format html --output report.html   # a stored run's report again
 cernis history <url>             # every stored run that audited the URL, its findings by key
-cernis store verify              # check the whole chain against the anchored tip
+cernis store verify              # check the whole chain against the anchored tip (exit 0, 1, or 3)
 cernis diff <url>                # what changed between its two most recent runs, and why
 cernis evaluate c4 --run <id>    # claim C-4's rules over one stored run
 ```
@@ -345,9 +414,15 @@ run wrote, byte for byte. As Markdown or HTML it adds one line, "Rendered from
 the store by Cernis <version> on <date>." Runs stored by older versions of
 Cernis lack some of what reports show now; the Markdown and HTML reports say
 "not recorded" where each would be, and JSON is refused for them (exit 3),
-naming what is missing. It exits 0, 1 when the store fails verification, 2
+naming what is missing. It exits 0, 1 when the store fails verification,
+cannot be read, or the run cannot be rebuilt from it, 2
 for a run id the store does not hold, 3 for JSON from an incomplete run, and
 4 for a met `--fail-on`, which means the same as for `audit`.
+
+`cernis store verify` exits 0 when every entry verifies and the anchored tip
+is still there, 1 when verification fails, and 3 when it is not determinable:
+the store has no anchor to check against (`--expected-tip SEQUENCE:HASH`
+checks a tip you kept elsewhere instead).
 
 Every command writes UTF-8. `runs`, `history`, `diff`, and `evaluate` take
 `--output <file>` too, which is the reliable way to save their output from
@@ -399,7 +474,8 @@ Checks around the page (epitext):
 | `epi.links.resolve` | Whether the links in the article body resolve (at most 100 per page and 5 per external host, configurable) |
 | `epi.llms_txt` | Whether the site has an `llms.txt`, and whether it starts with the heading the proposal requires (a site-level fact; llms.txt is a proposal, not a standard) |
 
-Every report starts with two sections before the findings for each page:
+Every full report has two sections before What you can act on and the
+findings for each page:
 
 - **Summary**: plain counts, never a score. It gives each article's number of
   author defects (defects you can fix), and how many of the audited articles

@@ -60,15 +60,15 @@ The workflow runs three jobs in order, and each must pass before the next starts
 
 Do both before every release, not only the first. The sovereign-sdk 2.0.0 release failed at upload because its project had no trusted publisher on PyPI; nothing in the workflow can detect that before the upload itself.
 
-1. **PyPI's trusted publisher.** On pypi.org, open **Your projects**, then **cernis**, then **Manage**, then **Publishing**, and confirm a GitHub publisher with owner `kenwalger`, repository `cernis`, workflow `publish.yml`, and environment `pypi`. If it is missing or differs, add or fix it with exactly those values (see "PyPI trusted publisher" above). The first Trusted Publishing upload of `cernis` (0.1.0) depends on it, since 0.0.1 was uploaded with a token.
+1. **PyPI's trusted publisher.** On pypi.org, open **Your projects**, then **cernis**, then **Manage**, then **Publishing**, and confirm a GitHub publisher with owner `kenwalger`, repository `cernis`, workflow `publish.yml`, and environment `pypi`. If it is missing or differs, add or fix it with exactly those values (see "PyPI trusted publisher" above). Every upload depends on it: 0.1.0 and 0.1.1 were uploaded through it (0.0.1 was uploaded with a token).
 2. **The package, as PyPI will show it.** Run `uv build --no-sources --out-dir <a folder outside the repository>` and `uvx twine check <that folder>/*`. Every link and image in `README.md` must be absolute (`https://github.com/...` or `https://raw.githubusercontent.com/...`): PyPI renders the README as the project description, and relative links break there. Delete the folder afterward.
 
 ### Steps
 
 1. **Set the version.** Run `uv version X.Y.Z`, then confirm that `uv version --short` and `uv run cernis --version` both show `X.Y.Z`.
-2. **Update the changelog.** In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and start a new empty `[Unreleased]` section above it.
+2. **Update the changelog and the README.** In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` with the real date, and start a new empty `[Unreleased]` section above it. Leave out of `[X.Y.Z]` anything already released in a patch from a maintenance branch (it has its own section), or say that it was. In `README.md`, set the Status line to `X.Y.Z`. Nothing in the workflow checks either file.
 3. **Run the full check list** from `CLAUDE.md` and confirm everything passes.
-4. **Commit** `pyproject.toml`, `uv.lock`, and `CHANGELOG.md`: `git commit -m "Release X.Y.Z"`, then push to `main`. Tag only a commit that is on `main`; the build job rejects any other.
+4. **Commit** `pyproject.toml`, `uv.lock`, `CHANGELOG.md`, and `README.md`: `git commit -m "Release X.Y.Z"`, then push to `main`. Tag only a commit that is on `main`; the build job rejects any other.
 5. **Tag** the release commit and push the tag:
 
    ```sh
@@ -76,13 +76,13 @@ Do both before every release, not only the first. The sovereign-sdk 2.0.0 releas
    git push origin vX.Y.Z
    ```
 
-6. **Publish a GitHub release.** On GitHub, open **Releases**, then **Draft a new release**, choose the `vX.Y.Z` tag, paste the changelog section as the notes, and click **Publish release**. Publishing (not drafting or saving) starts the workflow.
+6. **Publish a GitHub release.** On GitHub, open **Releases**, then **Draft a new release**, choose the `vX.Y.Z` tag, paste the changelog section as the notes, and click **Publish release**. Publishing (not drafting or saving) starts the workflow. From a shell instead: `gh release create vX.Y.Z --verify-tag --title "Cernis X.Y.Z" --notes-file <the section, saved to a file>`.
 7. **Approve the deployment.** The `checks` and `build` jobs run first, and the `publish` job then waits for approval on the `pypi` environment. Open the workflow run under **Actions** and check that both jobs passed. In the run summary, check that the commit equals the output of `git rev-parse "vX.Y.Z^{commit}"` on your machine and is the `Release X.Y.Z` commit you pushed, and note the SHA-256 of each file for step 8. Then click **Review deployments**, select `pypi`, and approve. Approve or reject each release before publishing the next one: GitHub keeps only one pending publish run at a time, so a third release published while one waits for approval and another is queued cancels the queued one.
 8. **Verify** that `https://pypi.org/project/cernis/X.Y.Z/` lists the two files with the SHA-256 values from the run summary, and that `uvx cernis@X.Y.Z --version` prints `cernis X.Y.Z`.
 
 ### After the release
 
-Run `uv version 0.2.0.dev0` (or the next development version), which updates `pyproject.toml` and `uv.lock` together, and commit both in a separate commit. Editing `pyproject.toml` by hand leaves `uv.lock` stale, and CI then fails on every run.
+Run `uv version X.Y+1.0.dev0` (the next minor version's development version, such as `0.3.0.dev0` after 0.2.0), which updates `pyproject.toml` and `uv.lock` together, and commit both in a separate commit. Editing `pyproject.toml` by hand leaves `uv.lock` stale, and CI then fails on every run.
 
 ### Patch releases from a maintenance branch
 

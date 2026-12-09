@@ -30,6 +30,7 @@ from cernis.report import report_html, report_json, report_markdown
 from cernis.report.actionable import FAIL_ON, any_assumed, fail_on_met
 from cernis.report.json_report import receipt_as_dict
 from cernis.report.layout import Rendered
+from cernis.report.summary import report_summary
 from cernis.sample import SampleError, counts_json, sample_dev_crossposts, write_map
 from cernis.sources import Listing, SourceError, from_dev_user, from_sitemap
 from cernis.store import (
@@ -151,6 +152,7 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="allow loopback addresses, for testing against a local server",
     )
+    _add_view_options(parser)
     _add_store_option(parser)
     parser.add_argument(
         "--max-links-per-page",
@@ -179,6 +181,79 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
             f"(default: {AuditLimits().sitemap_documents})"
         ),
     )
+
+
+def _add_view_options(parser: argparse.ArgumentParser) -> None:
+    """Add ``--full`` and ``--summary``, which choose what a Markdown report prints.
+
+    :param parser: The command's parser.
+    """
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument(
+        "--full",
+        dest="view",
+        action="store_const",
+        const="full",
+        default="auto",
+        help="md: print the full report at a terminal, not the summary",
+    )
+    view.add_argument(
+        "--summary",
+        dest="view",
+        action="store_const",
+        const="summary",
+        help=(
+            "md: print the summary even when standard output is not a terminal, or to "
+            "--output. Without either, a terminal gets the summary and anything else "
+            "(a pipe, a file, --output) the full report"
+        ),
+    )
+
+
+def _stdout_is_terminal() -> bool:
+    """Tell whether standard output is a terminal.
+
+    :return: Whether it is; ``False`` for a stream with no ``isatty``.
+    """
+    isatty = getattr(sys.stdout, "isatty", None)
+    return bool(isatty()) if callable(isatty) else False
+
+
+def _wants_summary(output_format: str, output: Path | None, view: str) -> bool:
+    """Choose between the summary and the full Markdown report (Session 15).
+
+    :param output_format: The report format.
+    :param output: The output file, or ``None`` for standard output.
+    :param view: ``auto``, ``full`` (``--full``), or ``summary`` (``--summary``).
+    :return: Whether to print the summary: when asked, or for Markdown to a
+        terminal with no ``--output`` unless ``--full`` was given.
+    """
+    if output_format != "md" or view == "full":
+        return False
+    return view == "summary" or (output is None and _stdout_is_terminal())
+
+
+def _summary_refused(command: str, output_format: str, view: str) -> bool:
+    """Refuse ``--summary`` with a format other than Markdown, a usage error.
+
+    :param command: The command name, for the message.
+    :param output_format: The report format.
+    :param view: The view option.
+    :return: Whether the command must stop (exit 2).
+    """
+    if view != "summary" or output_format == "md":
+        return False
+    print(f"cernis {command}: --summary is for --format md, not {output_format}", file=sys.stderr)
+    return True
+
+
+def _named_store(store: Path) -> Path | None:
+    """Name a store in the summary's command only when it is not the default.
+
+    :param store: The store directory.
+    :return: The store, or ``None`` for the default.
+    """
+    return None if store == DEFAULT_STORE_DIR else store
 
 
 def _add_output_option(parser: argparse.ArgumentParser) -> None:
@@ -450,6 +525,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument(
         "--expanded", action="store_true", help="html: render every finding open, for printing"
     )
+    _add_view_options(report)
     report.add_argument(
         "--fail-on",
         choices=FAIL_ON,
@@ -800,6 +876,8 @@ class RunOptions:
     :param store: The receipt store directory.
     :param fail_on: The ``--fail-on`` condition.
     :param expanded: For HTML, render every finding open (``--expanded``).
+    :param view: ``auto``, ``full``, or ``summary``: what Markdown prints
+        (:func:`_wants_summary`).
     """
 
     command: str
@@ -811,6 +889,7 @@ class RunOptions:
     store: Path = DEFAULT_STORE_DIR
     fail_on: str = "never"
     expanded: bool = False
+    view: str = "auto"
 
 
 def _load_map(pair_map: Path | None, command: str) -> PairMap | None:
@@ -1059,6 +1138,8 @@ def _audit_and_write(
         text = report_json(run, ledger=status)
     elif options.output_format == "html":
         text = report_html(run, ledger=status, expanded=options.expanded)
+    elif _wants_summary(options.output_format, options.output, options.view):
+        text = report_summary(run, ledger=status, store=_named_store(options.store))
     else:
         text = report_markdown(run, ledger=status)
     written = _write(options, text)
@@ -1476,6 +1557,7 @@ def run_report(
     *,
     fail_on: str = "never",
     expanded: bool = False,
+    view: str = "auto",
 ) -> int:
     """Render a stored run's report from the store alone, with no request.
 
@@ -1490,6 +1572,7 @@ def run_report(
     :param fail_on: The ``--fail-on`` condition, with the auditing commands'
         meanings.
     :param expanded: For HTML, render every ``<details>`` open.
+    :param view: ``auto``, ``full``, or ``summary``, as for the auditing commands.
     :return: 0; 1 when the store failed verification or could not be read,
         or the run cannot be rebuilt; 2 for a run the store does not hold or
         an output file that cannot be written; :data:`EXIT_NOT_DETERMINABLE`
@@ -1526,11 +1609,14 @@ def run_report(
         text = report_json(run, ledger=stored.ledger)
     else:
         rendered = Rendered(version=__version__, on=_run_clock().date(), missing=stored.missing)
-        text = (
-            report_html(run, ledger=stored.ledger, rendered=rendered, expanded=expanded)
-            if output_format == "html"
-            else report_markdown(run, ledger=stored.ledger, rendered=rendered)
-        )
+        if output_format == "html":
+            text = report_html(run, ledger=stored.ledger, rendered=rendered, expanded=expanded)
+        elif _wants_summary(output_format, output, view):
+            text = report_summary(
+                run, ledger=stored.ledger, store=_named_store(store), rendered=rendered
+            )
+        else:
+            text = report_markdown(run, ledger=stored.ledger, rendered=rendered)
     code = _emit("report", output, text)
     if code == 0 and fail_on_met(run, fail_on):
         if any_assumed(run):
@@ -1742,7 +1828,10 @@ def _main(argv: Sequence[str]) -> int:
             store=args.store,
             fail_on=args.fail_on,
             expanded=args.expanded,
+            view=args.view,
         )
+        if _summary_refused(args.command, options.output_format, options.view):
+            return 2
         if args.command == "pair":
             return run_pair(
                 args.original, args.copy, args.original_site, args.copy_site, args.map, options
@@ -1772,13 +1861,17 @@ def _main(argv: Sequence[str]) -> int:
     if args.command == "runs":
         return run_runs(args.store, args.format, args.output, args.limit)
     if args.command == "report":
+        output_format = "md" if args.format == "markdown" else args.format
+        if _summary_refused("report", output_format, args.view):
+            return 2
         return run_report(
             args.run,
             args.store,
-            "md" if args.format == "markdown" else args.format,
+            output_format,
             args.output,
             fail_on=args.fail_on,
             expanded=args.expanded,
+            view=args.view,
         )
     if args.command == "history":
         return run_history_command(args.url, args.store, args.format, args.output)

@@ -1,0 +1,18 @@
+Cernis audit: run 20261030T120000Z-0a1b2c · Cernis <CERNIS_VERSION>
+
+Sites
+  https://blog.example.com: wordpress (declared)
+
+Cernis audits each URL as an article. On pages that aren't articles, such as a home page, article
+recommendations may not apply.
+
+What you can act on (0)
+
+Nothing here for you to act on.
+
+Observed findings: 15.
+Not-determinable findings: 20.
+
+To see everything, with the evidence for every finding:
+  cernis report --run 20261030T120000Z-0a1b2c --format html --output report.html
+  cernis report --run 20261030T120000Z-0a1b2c --output report.md

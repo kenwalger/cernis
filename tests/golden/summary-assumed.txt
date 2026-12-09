@@ -1,0 +1,35 @@
+Cernis audit: run 20261030T120000Z-0a1b2c · Cernis <CERNIS_VERSION>
+Title: A Post With Two Canonicals
+
+Sites
+  https://blog.example.com: owned (assumed)
+Some pages were assumed to be yours; declare them to confirm.
+
+Cernis audits each URL as an article. On pages that aren't articles, such as a home page, article
+recommendations may not apply.
+
+What you can act on (4)
+
+- Remove the extra canonical links so that the page declares one canonical URL, the page's preferred
+  URL. (peri.canonical.single)
+  Based on: The page declares 2 canonical links that name different URLs. (peri.canonical.single)
+- Add Article or BlogPosting structured data to the page as a JSON-LD block, with headline, author
+  (with a name), datePublished, dateModified, and image. (peri.jsonld.article)
+  Based on: The page has no JSON-LD, so it has no Article, BlogPosting, NewsArticle, or TechArticle
+            item. (peri.jsonld.article)
+- Add the article's author to its structured data, as author with a name (a Person or Organization)
+  on its Article or BlogPosting item. (peri.author)
+  Based on: The page names no author in any source Cernis reads: the author meta tag,
+            article:author, JSON-LD author, and rel=author links. Visible bylines are not read.
+            (peri.author)
+- Change the canonical URL https://dev.to/example-author/two-canonicals-5e6f to the URL of a page
+  that exists. (epi.canonical.resolves)
+  Based on: The canonical URL https://dev.to/example-author/two-canonicals-5e6f answers 404, so it
+            names no page. (epi.canonical.resolves)
+
+Observed findings: 37.
+Not-determinable findings: 0.
+
+To see everything, with the evidence for every finding:
+  cernis report --run 20261030T120000Z-0a1b2c --format html --output report.html
+  cernis report --run 20261030T120000Z-0a1b2c --output report.md
