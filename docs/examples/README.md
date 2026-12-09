@@ -1,54 +1,33 @@
 # Example reports
 
-Two HTML reports of the author's own content (DESIGN.md section 2, principle 9), and an example map. To view a report, download the file and open it in a browser; GitHub shows HTML files as source. Neither report makes a request of any kind (no script, no font, no image from anywhere), so both work offline, and both follow your system's light or dark setting.
+Two HTML reports of the author's own site (DESIGN.md section 2, principle 9), and an example map. To view a report, download the file and open it in a browser; GitHub shows HTML files as source. Neither report makes a request of any kind (no script, no font, no image from anywhere), so both work offline, and both follow your system's light or dark setting.
 
-## `report-before.html`: December 1, before the structured-data fix
-
-Run `20261201T184701Z-750291`, made by Cernis 0.1.0.dev0 on 2026-12-01 with `cernis pairs --from-dev-user kenwalger`: 22 of the author's cross-posts, 44 pages, 2,025 findings. It was rendered from the receipt store, with no request, by `cernis report` (Session 14):
+Both are audits of one page, the home page https://www.kenwalger.com/, before and after the author changed it, made by the same build of Cernis (0.2.0.dev0, the build released as 0.2.0) with `cernis audit` and the site declared `owned`. Both were rendered from the receipt store, with no request, by `cernis report` (Session 14), on 2026-12-09 (UTC) by Cernis 0.2.0, and each header says so:
 
 ```bash
-cernis report --run 20261201T184701Z-750291 --format html --output docs/examples/report-before.html
+cernis report --run 20261208T230302Z-b47b7c --format html --output docs/examples/report-before.html
+cernis report --run 20261209T000051Z-ac3866 --format html --output docs/examples/report-after.html
 ```
 
-The header says so ("Rendered from the store by Cernis 0.2.0.dev0 on 2026-12-02."), and the run keeps its own Cernis version and every check version it was recorded with. The store's record of this run predates some of what reports show now, and the report says so where each would be: "Site types: not recorded", "Platform plugins skipped: not recorded", and the DEV source's "receipts not recorded" and "Notes: not recorded".
+## `report-before.html`: December 8, before the change
 
-## `report-after.html`: after the fix
+Run `20261208T230302Z-b47b7c`, 2026-12-08 at 23:03 UTC: one page, 39 findings (32 observed, 4 recommendations, 3 not determinable).
 
-Run `20261202T155228Z-5e7363`, made by Cernis 0.2.0.dev0 on 2026-12-02 (Session 13) with `cernis audit <post> --site-type wordpress`, into a temporary store that was then deleted: one page, the post below, 55 findings. Its report was written as the run was made, by Session 13's renderer, so it does not have Session 14's report changes (the tables, the paired action items, the article sentence). Rendering it again would need the post to be audited again.
+## `report-after.html`: December 9, after the change
 
-## What changed for the one post in both
+Run `20261209T000051Z-ac3866`, 2026-12-09 at 00:00 UTC, about an hour later: one page, 37 findings (32 observed, 2 recommendations, 3 not determinable).
 
-The post is https://www.kenwalger.com/blog/ai-engineering/do-you-need-an-ai-review-panel/. These are plain counts of the two reports' findings about it.
+## What changed
 
-- **Action items:** 2 before (the recommendations from `peri.jsonld.article` and `peri.author`, to add Article structured data and its author), 0 after.
-- **Findings:** 47 about the post before; 55 in the after report, of which 1 is the site-level `epi.llms_txt` finding (in the before run, the site's `epi.llms_txt` findings were recorded once, against another of its pages, so none is about this post).
+**Every check version is the same in both runs**, so a changed finding is a change in what the page and its site served, not in Cernis. The 17 checks with findings, in both runs: `peri.canonical.present` 2, `peri.canonical.single` 3, `peri.meta.description` 2, `peri.og.core` 5, `peri.og.url_matches_canonical` 4, `peri.lang` 4, `peri.jsonld.parses` 4, `peri.title` 3, `peri.robots.directives` 4, `peri.jsonld.article` 2, `peri.dates` 3, `peri.author` 2, `peri.content.served` 3, `epi.robots.access` 2+c1+m2, `epi.sitemap.listed` 3, `epi.links.resolve` 5, and `epi.llms_txt` 3. The page was read by the same extractor in both, `generic` 2+n5.
 
-**Check versions differ for every check in the comparison**, so by the rule this comparison follows, no check's findings are counted as a change in the page: a finding from a check at a different version may differ because the check changed, not the page.
+- **Action items:** 4 before, 2 after.
+- **Checks whose findings changed:** two, each by one finding and its recommendation.
+  - `peri.lang`: before, "The page does not declare a language (no lang attribute on `<html>`); WCAG 2 success criterion 3.1.1 (Language of Page, Level A) requires one.", a defect, with the recommendation to add one. After, "The page declares its language as 'en'.", and no recommendation.
+  - `epi.sitemap.listed`: before, the sitemap read (`/blog/sitemap-1.xml` and `/blog/image-sitemap-1.xml`) did not list the page, a defect, with the recommendation to add it. After, "The sitemap https://www.kenwalger.com/sitemap.xml lists the page.", and no recommendation.
+- **Every other finding is the same** in status, actor, defect, and summary, by its key.
 
-| Check | Before | After |
-|---|---|---|
-| `epi.canonical.resolves` | 2 | 3 |
-| `epi.links.resolve` | 2 | 4 |
-| `epi.llms_txt` | 1 (recorded against another page of the site) | 2 |
-| `epi.og.image.resolves` | 3 | 4 |
-| `epi.robots.access` | 1+c1+m2 | 2+c1+m2 |
-| `epi.sitemap.listed` | 2 | 3 |
-| `peri.author` | 1 | 2 |
-| `peri.canonical.absolute` | 2 | 3 |
-| `peri.canonical.present` | 1 | 2 |
-| `peri.canonical.single` | 2 | 3 |
-| `peri.content.served` | 1 | 3 |
-| `peri.dates` | 1 | 3 |
-| `peri.jsonld.article` | 1 | 2 |
-| `peri.jsonld.parses` | 3 | 4 |
-| `peri.lang` | 3 | 4 |
-| `peri.meta.description` | 1 | 2 |
-| `peri.og.core` | 4 | 5 |
-| `peri.og.url_matches_canonical` | 3 | 4 |
-| `peri.robots.directives` | 2 | 3 |
-| `peri.title` | 2 | 3 |
-
-Same-version checks with changed findings: none, because no check is at the same version in both runs. The two action items before and none after is a fact about these two reports, not a measure of the page alone. A like-for-like comparison would need two runs of the same Cernis version, before and after a change to the page.
+The two action items left, from `peri.jsonld.article` and `peri.author`, recommend Article structured data and its author. A home page is not an article, and every report says that article recommendations may not apply to a page that is not one: Cernis audits each URL as an article, since it cannot tell which pages are not.
 
 ## `cernis-map.toml`
 

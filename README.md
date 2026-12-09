@@ -152,7 +152,7 @@ URL as an article.
 
 ## Status
 
-**0.1.1, alpha** (the latest release). Working today:
+**0.2.0, alpha.** Working today:
 
 - single-page audits;
 - the cross-post pair check;
@@ -353,7 +353,8 @@ cernis fetch <url>                                       # fetch only, and print
   [a before-and-after pair of example reports](https://github.com/kenwalger/cernis/blob/main/docs/examples/README.md):
   [before](https://github.com/kenwalger/cernis/blob/main/docs/examples/report-before.html)
   and [after](https://github.com/kenwalger/cernis/blob/main/docs/examples/report-after.html)
-  a structured-data fix.
+  a home page gained a `lang` attribute and a sitemap listing it, both made
+  by the same build, with every check at the same version.
 - `--format json` is the contract for programs:
   [docs/REPORTS.md](https://github.com/kenwalger/cernis/blob/main/docs/REPORTS.md).
 - The terminal summary (see the quickstart) is for people too, and is not a

@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+Reports made for reading: a summary at a terminal, an HTML report, and
+**What you can act on** first, with `--fail-on` for CI and `cernis report
+--run` to render any stored run again. No check changed since 0.1.1, whose
+four fixes are all in this release (see `[0.1.1]`). The JSON report is still
+`format_version` 1.
+
 ### Added
 
 - **A summary at a terminal.** `audit`, `pair`, `pairs`, and `report --run`
@@ -53,9 +61,11 @@ uses [Semantic Versioning](https://semver.org/).
 - **An example map**, `docs/examples/cernis-map.toml`, shown in full by
   `cernis pairs --help` and in the README. A missing, unreadable, or invalid
   map is named in words (the file, the line, or the key) and points to it.
-- **Example reports before and after** a structured-data fix:
-  `docs/examples/report-before.html` (rendered from the store) and
-  `docs/examples/report-after.html` (renamed from `report-example.html`).
+- **Example reports before and after** a change to one page (a home page
+  gained a `lang` attribute and a sitemap listing it), both runs made by the
+  same build with every check at the same version, and both rendered from
+  the store: `docs/examples/report-before.html` and
+  `docs/examples/report-after.html`.
 
 ### Changed
 

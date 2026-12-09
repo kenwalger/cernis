@@ -67,6 +67,8 @@ Cernis is a content discoverability auditor for published articles. Given an art
 
 **The summary at a terminal (session 15, 2026-12-08).** `src/cernis/report/summary.py`: `audit`, `pair`, `pairs`, and `report --run` print a plain-text summary only for Markdown, no `--output`, and a terminal; `--full` and `--summary` override (both at once, or `--summary` with html or json, exit 2). Piped and `--output` output is unchanged. Page text is stripped of control and bidirectional characters, not Markdown-escaped. Goldens `tests/golden/summary-*.txt`. No check changed. DESIGN.md is at draft 2.25.
 
+**Release 0.2.0 prepared (session 15b, 2026-12-08).** Version `0.2.0` (`pyproject.toml`, `uv.lock`), `CHANGELOG.md` `[0.2.0] - 2026-12-08`, README Status 0.2.0. The examples are the home-page runs `20261208T230302Z-b47b7c` (before) and `20261209T000051Z-ac3866` (after), same build and check versions, rendered from the store. Not tagged or published: the Owner releases (`docs/sessions/SESSION-15b.md`). After it, `uv version 0.3.0.dev0`.
+
 **Next:** C-2d's five runs, in any quiet five days the Owner chooses (classifier `4+h2+p2`, so all five after this change); the rest of Phase 6 (DESIGN.md section 10).
 
 ## Principles (DESIGN.md section 2)
